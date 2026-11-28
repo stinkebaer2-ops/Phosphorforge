@@ -12,6 +12,7 @@ public class SignalEngineTests
         e.SetImmediate(EngineParam.ShapeSize, 0.5);
         e.SetImmediate(EngineParam.MasterVolume, 1.0);
         e.SetImmediate(EngineParam.DcBlocker, false);
+        e.SetImmediate(EngineParam.Oversampling, 1); // exakte Werte prüfen, ohne Filterlaufzeit
         return e;
     }
 
@@ -162,7 +163,7 @@ public class SignalEngineTests
 
     private sealed class ConstantScene(float x, float y) : CompiledScene
     {
-        public override void Sample(double phase, out float sx, out float sy)
+        public override void Sample(double phase, ref readonly SampleContext context, out float sx, out float sy)
         {
             sx = x;
             sy = y;

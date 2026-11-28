@@ -22,6 +22,7 @@ public class EngineWaveProviderTests
         engine.SetScene(CircleScene.Instance);
         engine.SetImmediate(EngineParam.ShapeSize, 1);
         engine.SetImmediate(EngineParam.MasterVolume, 0.5);
+        engine.SetImmediate(EngineParam.Oversampling, 1);
         engine.SetImmediate(EngineParam.DcBlocker, false);
         var provider = new EngineWaveProvider(engine, 48000);
 

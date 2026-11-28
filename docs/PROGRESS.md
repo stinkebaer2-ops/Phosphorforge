@@ -2,7 +2,7 @@
 
 Stand-Datei für nahtloses Weiterarbeiten. Abgehakt = funktioniert wirklich, Build + Tests grün.
 
-**Aktueller Meilenstein:** M4 (als Nächstes)
+**Aktueller Meilenstein:** M5 (als Nächstes)
 
 ## Verifikations-Hinweis
 Entwickelt wird in einer Linux-Cloud-Umgebung (.NET 10 SDK, `EnableWindowsTargeting`).
@@ -34,8 +34,15 @@ Diese Punkte sind pro Meilenstein unter „Auf Windows prüfen“ gelistet.
   - [x] Automatische Qualitätsanpassung, FPS-/ms-Anzeige, einfacher Modus als Fallback
   - Verifiziert (Linux): 50 Tests grün. Messung hier (4 geteilte Kerne, 1200×1000, 192 kHz-Lissajous): ~25 ms/Frame bei voller Auflösung → Auto-Qualität greift; auf einem Desktop deutlich schneller erwartet
   - **Auf Windows prüfen:** Kreis leuchtet mit Glow und Nachleuchten, FPS-Anzeige ≈ 60 (Monitor-Hz)
-- [ ] **M4 Shape-Engine** – alle Primitive, Formel-Shape (NCalc, gecacht), Multi-Shape-Szenen,
-      Transform, Trace, Gewichtung, Bogenlängen-Abtastung, Pfad-Optimierung, Ecken-Verweilen, Oversampling
+- [x] **M4 Shape-Engine**
+  - [x] 13 Primitive: Kreis, Ellipse, Linie, Rechteck, Vieleck, Stern, Spirale, Herz, Unendlich, Lissajous, Rosenkurve, Spirograph innen/außen
+  - [x] Formel-Shape x(t), y(t): NCalc-Syntaxbaum → eigener LINQ-Compiler → Delegate, gecacht, Fehler mit Position, nie Absturz
+  - [x] Transform (Position, Rotation, Skalierung, Scherung), Zeichnen ab/bis, Gewichtung, Multi-Shape-Szenen
+  - [x] Bogenlängen-Abtastung, Pfad-Optimierung (Nearest-Neighbor + 2-opt mit Umkehr), Blanking, Ecken-Verweilen
+  - [x] Oversampling 1x/2x/4x mit Halbband-Dezimation, weiche Überblendung bei Szenenwechsel
+  - [x] App: Shape-Liste (hinzufügen, duplizieren, löschen, sortieren, aktiv), Inspector mit allen Parametern, Formelfehler live
+  - Verifiziert (Linux): 132 Tests grün, 0 Byte Allokation auch mit Live-Formel und 4x Oversampling
+  - **Auf Windows prüfen:** Shapes hinzufügen/ändern ohne Knackser, Formelfehler wird rot markiert
 - [ ] **M5** Text (eigener Single-Stroke-Font), SVG-Import, Freihand
 - [ ] **M6** 3D-Meshes (8 eingebaut) + OBJ-Import, Kanten-Deduplizierung, Zug-Optimierung
 - [ ] **M7** Synth: MIDI, PC-Tastatur (QWERTZ), Klick-Klaviatur, 8 Stimmen, ADSR, Glide, Unisono, Drone
@@ -54,3 +61,4 @@ Diese Punkte sind pro Meilenstein unter „Auf Windows prüfen“ gelistet.
 - 2026-11-28: M1 abgeschlossen (Build Release 0 Warnungen, 13 Tests grün). App-Start nur auf Windows prüfbar.
 - 2026-11-28: M2 abgeschlossen (41 Tests grün). Ton/Scope nur auf Windows prüfbar.
 - 2026-11-28: M3 abgeschlossen (50 Tests grün). FPS auf echter Hardware noch zu bestätigen.
+- 2026-11-28: M4 abgeschlossen (132 Tests grün).

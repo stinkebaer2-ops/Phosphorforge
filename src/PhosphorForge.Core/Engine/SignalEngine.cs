@@ -23,6 +23,17 @@ public sealed class SignalEngine
 
     private CompiledScene _scene = EmptyScene.Instance;
     private CompiledScene? _pendingScene;
+    private CompiledScene? _fadeFrom;
+    private double _fadePos = 1;
+    private double _fadeStep = 1;
+    private double _crossfadeMs = 12;
+    private int _oversampling = 2;
+    private double _time;
+    private SampleContext _context;
+    private readonly HalfbandDecimator _decX1 = new();
+    private readonly HalfbandDecimator _decY1 = new();
+    private readonly HalfbandDecimator _decX2 = new();
+    private readonly HalfbandDecimator _decY2 = new();
 
     private int _sampleRate;
     private double _phase;
@@ -65,6 +76,9 @@ public sealed class SignalEngine
 
     public int SampleRate => _sampleRate;
 
+    /// <summary>Aktueller Oversampling-Faktor (1, 2, 4).</summary>
+    public int Oversampling => _oversampling;
+
     /// <summary>Aktuell vom Audio-Thread benutzte Szene (Momentaufnahme).</summary>
     public CompiledScene CurrentScene => Volatile.Read(ref _scene);
 
@@ -83,6 +97,13 @@ public sealed class SignalEngine
         _dcLeft = new DcBlocker(DcCutoffHz, sampleRate);
         _dcRight = new DcBlocker(DcCutoffHz, sampleRate);
         _phase = 0;
+        _time = 0;
+        _fadeFrom = null;
+        _fadePos = 1;
+        _decX1.Reset();
+        _decY1.Reset();
+        _decX2.Reset();
+        _decY2.Reset();
         _peakL = 0;
         _peakR = 0;
         _cpuLoad = 0;
@@ -125,11 +146,12 @@ public sealed class SignalEngine
         var pending = Interlocked.Exchange(ref _pendingScene, null);
         if (pending is not null)
         {
-            _scene = pending;
+            BeginSceneChange(pending);
         }
 
-        var scene = _scene;
         var invRate = 1.0 / _sampleRate;
+        var os = _oversampling;
+        var invInternalRate = invRate / os;
         var peakL = _peakL;
         var peakR = _peakR;
 
@@ -139,12 +161,33 @@ public sealed class SignalEngine
             var size = (float)_size.Next();
             var gain = (float)(_volume.Next() * _gate.Next());
 
-            scene.Sample(_phase, out var x, out var y);
-
-            _phase += freq * invRate;
-            if (_phase >= 1.0)
+            _context.Freq = freq;
+            float x;
+            float y;
+            if (os == 1)
             {
-                _phase -= Math.Floor(_phase);
+                Generate(freq, invInternalRate, out x, out y);
+            }
+            else
+            {
+                Generate(freq, invInternalRate, out var x0, out var y0);
+                Generate(freq, invInternalRate, out var x1, out var y1);
+                if (os == 2)
+                {
+                    x = (float)_decX1.Process(x0, x1);
+                    y = (float)_decY1.Process(y0, y1);
+                }
+                else
+                {
+                    Generate(freq, invInternalRate, out var x2, out var y2);
+                    Generate(freq, invInternalRate, out var x3, out var y3);
+                    var xa = _decX1.Process(x0, x1);
+                    var ya = _decY1.Process(y0, y1);
+                    var xb = _decX1.Process(x2, x3);
+                    var yb = _decY1.Process(y2, y3);
+                    x = (float)_decX2.Process(xa, xb);
+                    y = (float)_decY2.Process(ya, yb);
+                }
             }
 
             x *= size;
@@ -233,6 +276,65 @@ public sealed class SignalEngine
         Meters.Publish(peakL, peakR, _cpuLoad, _frames, load > 1f);
     }
 
+    /// <summary>Ein internes Sample (ggf. überabgetastet) erzeugen: Szene abtasten, Überblendung, Phase/Zeit fortschalten.</summary>
+    [System.Runtime.CompilerServices.MethodImpl(System.Runtime.CompilerServices.MethodImplOptions.AggressiveInlining)]
+    private void Generate(double freq, double invInternalRate, out float x, out float y)
+    {
+        _context.Time = _time;
+        _scene.Sample(_phase, ref _context, out x, out y);
+        // NaN/∞ aus Formeln dürfen nie in Filterzustände gelangen (würden sie dauerhaft vergiften).
+        if (!float.IsFinite(x))
+        {
+            x = 0;
+        }
+
+        if (!float.IsFinite(y))
+        {
+            y = 0;
+        }
+        if (_fadeFrom is not null)
+        {
+            _fadeFrom.Sample(_phase, ref _context, out var ox, out var oy);
+            ox = float.IsFinite(ox) ? ox : 0;
+            oy = float.IsFinite(oy) ? oy : 0;
+            var f = (float)_fadePos;
+            x = ox + ((x - ox) * f);
+            y = oy + ((y - oy) * f);
+            _fadePos += _fadeStep;
+            if (_fadePos >= 1)
+            {
+                _fadePos = 1;
+                _fadeFrom = null;
+            }
+        }
+
+        _phase += freq * invInternalRate;
+        if (_phase >= 1.0)
+        {
+            _phase -= Math.Floor(_phase);
+        }
+
+        _time += invInternalRate;
+    }
+
+    private void BeginSceneChange(CompiledScene next)
+    {
+        var fadeSamples = _crossfadeMs * 0.001 * _sampleRate * _oversampling;
+        if (fadeSamples < 1 || ReferenceEquals(_scene, EmptyScene.Instance))
+        {
+            _scene = next;
+            _fadeFrom = null;
+            _fadePos = 1;
+            return;
+        }
+
+        // Läuft noch eine Überblendung, wird von der aktuellen Zielszene weiter geblendet.
+        _fadeFrom = _scene;
+        _scene = next;
+        _fadePos = 0;
+        _fadeStep = 1.0 / fadeSamples;
+    }
+
     private void DrainCommands()
     {
         // Begrenzt, damit eine Command-Flut den Callback nicht blockieren kann.
@@ -289,6 +391,21 @@ public sealed class SignalEngine
                 break;
             case EngineParam.MonoCheck:
                 _monoCheck = on;
+                break;
+            case EngineParam.Oversampling:
+                var os = v >= 3 ? 4 : (v >= 1.5 ? 2 : 1);
+                if (os != _oversampling)
+                {
+                    _oversampling = os;
+                    _decX1.Reset();
+                    _decY1.Reset();
+                    _decX2.Reset();
+                    _decY2.Reset();
+                }
+
+                break;
+            case EngineParam.SceneCrossfadeMs:
+                _crossfadeMs = Math.Clamp(v, 0, 500);
                 break;
         }
     }

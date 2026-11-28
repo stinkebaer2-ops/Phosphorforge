@@ -35,7 +35,6 @@ public sealed partial class AudioViewModel : ObservableObject, IDisposable
         _meterTimer.Start();
 
         // Startzustand der Engine an die Regler angleichen.
-        _engine.SetScene(CircleScene.Instance);
         _engine.SetImmediate(EngineParam.Frequency, _frequency);
         _engine.SetImmediate(EngineParam.ShapeSize, _shapeSize);
         _engine.SetImmediate(EngineParam.MasterVolume, _volume);

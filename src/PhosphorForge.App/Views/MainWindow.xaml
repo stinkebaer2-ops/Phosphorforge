@@ -66,12 +66,54 @@
 
                 <!-- Links: Szenen & Shapes -->
                 <Border Grid.Column="0" Style="{StaticResource Panel}">
-                    <DockPanel>
+                    <DockPanel DataContext="{Binding Scene}">
                         <TextBlock DockPanel.Dock="Top" Style="{StaticResource PanelHeaderText}" Text="SZENEN &amp; SHAPES" />
-                        <StackPanel Margin="10,4">
-                            <TextBlock Text="Szene 1" />
-                            <TextBlock Margin="12,4,0,0" Foreground="{DynamicResource AccentBrush}" Text="○ Kreis" />
+                        <StackPanel DockPanel.Dock="Top" Margin="8,0,8,6">
+                            <TextBox Text="{Binding SceneName, UpdateSourceTrigger=PropertyChanged}" ToolTip="Name der Szene" />
+                            <Grid Margin="0,6,0,0">
+                                <ComboBox ItemsSource="{Binding ShapeTypes}" SelectedItem="{Binding ShapeTypeToAdd}"
+                                          DisplayMemberPath="DisplayName" ToolTip="Shape hinzufügen" />
+                                <TextBlock Margin="8,0,0,0" VerticalAlignment="Center" IsHitTestVisible="False"
+                                           Foreground="Black" Text="＋ Shape hinzufügen" />
+                            </Grid>
+                            <UniformGrid Margin="0,6,0,0" Columns="4">
+                                <Button Content="↑" Command="{Binding MoveUpCommand}" ToolTip="Nach oben (früher zeichnen)" Margin="0,0,2,0" />
+                                <Button Content="↓" Command="{Binding MoveDownCommand}" ToolTip="Nach unten (später zeichnen)" Margin="2,0" />
+                                <Button Content="⧉" Command="{Binding DuplicateShapeCommand}" ToolTip="Duplizieren" Margin="2,0" />
+                                <Button Content="✕" Command="{Binding RemoveShapeCommand}" ToolTip="Löschen (Entf)" Margin="2,0,0,0" />
+                            </UniformGrid>
                         </StackPanel>
+                        <TextBlock DockPanel.Dock="Bottom" Margin="8,4" FontSize="10" TextWrapping="Wrap"
+                                   Foreground="{StaticResource MutedTextBrush}" Text="{Binding CompileInfo}" />
+                        <ListBox ItemsSource="{Binding Shapes}" SelectedItem="{Binding SelectedShape}"
+                                 Background="Transparent" BorderThickness="0" Margin="4,0">
+                            <ListBox.InputBindings>
+                                <KeyBinding Key="Delete" Command="{Binding RemoveShapeCommand}" />
+                            </ListBox.InputBindings>
+                            <ListBox.ItemTemplate>
+                                <DataTemplate>
+                                    <DockPanel>
+                                        <CheckBox DockPanel.Dock="Left" IsChecked="{Binding Enabled}" VerticalAlignment="Center" Margin="0,0,6,0" ToolTip="Aktiv" />
+                                        <TextBlock DockPanel.Dock="Right" Text="⚠" Foreground="OrangeRed" Margin="4,0,0,0" ToolTip="Fehler – Details im Inspector">
+                                            <TextBlock.Style>
+                                                <Style TargetType="TextBlock">
+                                                    <Setter Property="Visibility" Value="Collapsed" />
+                                                    <Style.Triggers>
+                                                        <DataTrigger Binding="{Binding HasAnyError}" Value="True">
+                                                            <Setter Property="Visibility" Value="Visible" />
+                                                        </DataTrigger>
+                                                    </Style.Triggers>
+                                                </Style>
+                                            </TextBlock.Style>
+                                        </TextBlock>
+                                        <StackPanel>
+                                            <TextBlock Text="{Binding Name}" />
+                                            <TextBlock FontSize="10" Foreground="{StaticResource MutedTextBrush}" Text="{Binding TypeName}" />
+                                        </StackPanel>
+                                    </DockPanel>
+                                </DataTemplate>
+                            </ListBox.ItemTemplate>
+                        </ListBox>
                     </DockPanel>
                 </Border>
 
@@ -90,6 +132,88 @@
                         <TextBlock DockPanel.Dock="Top" Style="{StaticResource PanelHeaderText}" Text="EIGENSCHAFTEN" />
                         <ScrollViewer VerticalScrollBarVisibility="Auto">
                             <StackPanel>
+                            <StackPanel Margin="12,0,12,0" DataContext="{Binding Scene}">
+                                <StackPanel DataContext="{Binding SelectedShape}">
+                                    <StackPanel.Style>
+                                        <Style TargetType="StackPanel">
+                                            <Style.Triggers>
+                                                <Trigger Property="DataContext" Value="{x:Null}">
+                                                    <Setter Property="Visibility" Value="Collapsed" />
+                                                </Trigger>
+                                            </Style.Triggers>
+                                        </Style>
+                                    </StackPanel.Style>
+                                    <TextBlock Style="{StaticResource SectionHeader}">
+                                        <Run Text="SHAPE · " /><Run Text="{Binding TypeName, Mode=OneWay}" />
+                                    </TextBlock>
+                                    <TextBox Text="{Binding Name, UpdateSourceTrigger=PropertyChanged}" ToolTip="Name" />
+                                    <ItemsControl ItemsSource="{Binding TextParams}">
+                                        <ItemsControl.ItemTemplate>
+                                            <DataTemplate>
+                                                <StackPanel>
+                                                    <TextBlock Style="{StaticResource FieldLabel}" Text="{Binding Label}" />
+                                                    <TextBox Text="{Binding Text, UpdateSourceTrigger=PropertyChanged}" FontFamily="Consolas"
+                                                             AcceptsReturn="False" TextWrapping="Wrap">
+                                                        <TextBox.Style>
+                                                            <Style TargetType="TextBox">
+                                                                <Style.Triggers>
+                                                                    <DataTrigger Binding="{Binding HasError}" Value="True">
+                                                                        <Setter Property="BorderBrush" Value="OrangeRed" />
+                                                                        <Setter Property="BorderThickness" Value="2" />
+                                                                    </DataTrigger>
+                                                                </Style.Triggers>
+                                                            </Style>
+                                                        </TextBox.Style>
+                                                    </TextBox>
+                                                    <TextBlock Text="{Binding Error}" Foreground="OrangeRed" FontSize="11" TextWrapping="Wrap" Margin="0,2,0,0" />
+                                                </StackPanel>
+                                            </DataTemplate>
+                                        </ItemsControl.ItemTemplate>
+                                    </ItemsControl>
+                                    <TextBlock FontSize="10" TextWrapping="Wrap" Margin="0,4,0,0" Foreground="{StaticResource MutedTextBrush}"
+                                               Text="t läuft von 0 bis 1. Variablen: time, freq, note, velocity, lfo1–4, env, macro1–8, pi, tau. Funktionen: sin cos tan abs pow sqrt exp log noise saw tri square clamp lerp min max floor frac if.">
+                                        <TextBlock.Style>
+                                            <Style TargetType="TextBlock">
+                                                <Setter Property="Visibility" Value="Collapsed" />
+                                                <Style.Triggers>
+                                                    <DataTrigger Binding="{Binding IsFormula}" Value="True">
+                                                        <Setter Property="Visibility" Value="Visible" />
+                                                    </DataTrigger>
+                                                </Style.Triggers>
+                                            </Style>
+                                        </TextBlock.Style>
+                                    </TextBlock>
+                                    <ItemsControl ItemsSource="{Binding Params}">
+                                        <ItemsControl.ItemTemplate>
+                                            <DataTemplate>
+                                                <StackPanel>
+                                                    <DockPanel Margin="0,6,0,2" Background="Transparent" ToolTip="Doppelklick = Standardwert">
+                                                        <DockPanel.InputBindings>
+                                                            <MouseBinding Gesture="LeftDoubleClick"
+                                                                          Command="{Binding DataContext.Scene.ResetParamCommand, RelativeSource={RelativeSource AncestorType=Window}}"
+                                                                          CommandParameter="{Binding}" />
+                                                        </DockPanel.InputBindings>
+                                                        <TextBlock DockPanel.Dock="Right" FontSize="11" Text="{Binding DisplayValue}" />
+                                                        <TextBlock FontSize="11" Foreground="{StaticResource MutedTextBrush}" Text="{Binding Label}" />
+                                                    </DockPanel>
+                                                    <Slider Minimum="{Binding Min}" Maximum="{Binding Max}" Value="{Binding Value}"
+                                                            SmallChange="{Binding SmallChange}" LargeChange="{Binding SmallChange}"
+                                                            IsSnapToTickEnabled="{Binding IsInteger}" TickFrequency="1" />
+                                                </StackPanel>
+                                            </DataTemplate>
+                                        </ItemsControl.ItemTemplate>
+                                    </ItemsControl>
+                                </StackPanel>
+
+                                <TextBlock Style="{StaticResource SectionHeader}" Text="SZENE" />
+                                <CheckBox Content="Pfadreihenfolge optimieren" IsChecked="{Binding OptimizePaths}" />
+                                <TextBlock Style="{StaticResource FieldLabel}" Text="{Binding BlankingSpeed, StringFormat=Sprung-Tempo (Blanking): {0:0.0}x}" />
+                                <Slider Minimum="1" Maximum="30" SmallChange="0.5" LargeChange="2" Value="{Binding BlankingSpeed}" />
+                                <TextBlock Style="{StaticResource FieldLabel}" Text="{Binding CornerDwell, StringFormat=Ecken-Verweilen: {0:P0}}" />
+                                <Slider Minimum="0" Maximum="1" SmallChange="0.05" LargeChange="0.2" Value="{Binding CornerDwell}" />
+                                <TextBlock Style="{StaticResource FieldLabel}" Text="Oversampling (Anti-Aliasing)" />
+                                <ComboBox ItemsSource="{Binding OversamplingOptions}" SelectedItem="{Binding Oversampling}" ItemStringFormat="{}{0}x" />
+                            </StackPanel>
                             <StackPanel Margin="12,0,12,0" DataContext="{Binding Scope}">
                                 <TextBlock Style="{StaticResource SectionHeader}" Text="SCOPE" />
                                 <TextBlock Style="{StaticResource FieldLabel}" Text="Look" />

@@ -62,3 +62,22 @@ Jedes Sample-Intervall deponiert dieselbe Energie, verteilt über die Segmentlä
 langsame Strahlstellen automatisch heller und Sprünge fast unsichtbar (natürliches „Blanking“).
 Die Grundhelligkeit wird auf Bildgröße, Strahlbreite und Nachleuchtzeit normiert, damit diese
 Regler nicht gleichzeitig die Helligkeit verstellen.
+
+## D15 – Shapes als vorberechnete Zeit-Tabellen (LUT)
+Statische Shapes werden beim Kompilieren komplett in eine gleichmäßig in der Zeit abgetastete
+Tabelle (Standard 8192 Punkte) übersetzt: Transform → Pfad-Optimierung → Zuschnitt (Trace) →
+Zeitachse (Zeichnen ∝ Bogenlänge, Sprünge mit Blanking-Tempo, Ecken-Verweilen) → LUT.
+Im Audio-Thread bleibt nur eine Tabellen-Interpolation: extrem schnell und allokationsfrei.
+Formel-Shapes mit zeitabhängigen Variablen (time, lfo, …) werden stattdessen live pro Sample berechnet.
+
+## D16 – Weiche Überblendung bei jeder Szenenänderung
+Jede Änderung (Regler, neue Shape) erzeugt eine neue kompilierte Szene; die Engine blendet in
+12 ms über. So gibt es keine Klicks, ohne dass jeder Parameter einzeln geglättet werden muss.
+
+## D17 – Formeln: `^` bedeutet Potenz
+NCalc liest `^` als XOR. Für Formeln ist Potenz die erwartete Bedeutung, daher wird `^` (wie `**`)
+als Potenz übersetzt. `%` ist ein mathematisches Modulo (Ergebnis hat das Vorzeichen des Divisors).
+
+## D18 – Oversampling-Standard 2x
+2x kostet wenig und glättet Sprünge/Ecken hörbar sauberer; 4x ist wählbar, 1x für exakte Tests.
+Halbband-FIR (Blackman-Harris, 12 Taps je Seite) mit > 50 dB Unterdrückung im Alias-Band.

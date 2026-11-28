@@ -23,6 +23,7 @@ public static class ServiceRegistration
 
         services.AddSingleton<AudioViewModel>();
         services.AddSingleton<ScopeViewModel>();
+        services.AddSingleton<SceneViewModel>();
         services.AddSingleton<MainViewModel>();
         services.AddSingleton<MainWindow>();
 

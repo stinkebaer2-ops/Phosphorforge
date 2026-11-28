@@ -32,6 +32,12 @@ public enum EngineParam : byte
 
     /// <summary>Ton an/aus (0/1), mit Ein-/Ausblenden.</summary>
     Gate,
+
+    /// <summary>Oversampling-Faktor der internen Erzeugung (1, 2 oder 4).</summary>
+    Oversampling,
+
+    /// <summary>Überblendzeit beim Szenenwechsel in Millisekunden (0 = harter Wechsel).</summary>
+    SceneCrossfadeMs,
 }
 
 public enum EngineCommandType : byte
