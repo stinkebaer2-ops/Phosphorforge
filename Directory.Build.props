@@ -1,0 +1,17 @@
+<Project>
+  <!-- Zentrale Versionsnummer und gemeinsame Build-Einstellungen. -->
+  <PropertyGroup>
+    <Version>0.1.0</Version>
+    <Product>PhosphorForge</Product>
+    <Company>PhosphorForge</Company>
+    <Copyright>© 2026 PhosphorForge</Copyright>
+    <LangVersion>latest</LangVersion>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <AnalysisLevel>latest</AnalysisLevel>
+    <EnableWindowsTargeting>true</EnableWindowsTargeting>
+    <TreatWarningsAsErrors Condition="'$(Configuration)' == 'Release'">true</TreatWarningsAsErrors>
+    <ManagePackageVersionsCentrally>true</ManagePackageVersionsCentrally>
+    <SatelliteResourceLanguages>en;de</SatelliteResourceLanguages>
+  </PropertyGroup>
+</Project>
