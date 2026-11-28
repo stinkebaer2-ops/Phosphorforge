@@ -1,8 +1,10 @@
 using System.Collections.ObjectModel;
+using System.Numerics;
 using System.Windows.Threading;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using PhosphorForge.Core.Engine;
+using PhosphorForge.Core.Import;
 using PhosphorForge.Core.Infrastructure;
 using PhosphorForge.Core.Shapes;
 
@@ -140,6 +142,92 @@ public sealed partial class SceneViewModel : ObservableObject
 
     [RelayCommand]
     private static void ResetParam(ParamViewModel? param) => param?.Reset();
+
+    /// <summary>
+    /// Legt eine SVG-Shape mit dem Dateiinhalt an. Gibt eine Meldung zurück, wenn die Datei nicht
+    /// (oder nur teilweise) verwendbar ist; null = alles in Ordnung.
+    /// </summary>
+    public string? ImportSvg(string content, string sourceName)
+    {
+        var result = SvgImporter.Import(content);
+        if (result.Paths.Paths.Count == 0)
+        {
+            return string.Join(Environment.NewLine, result.Warnings);
+        }
+
+        var shape = ShapeRegistry.Create("svg", UniqueName(sourceName));
+        shape.SetText(SvgShapeType.SvgKey, content);
+        shape.SetText(SvgShapeType.SourceNameKey, sourceName);
+        SelectedShape = AddShapeInternal(shape);
+        ScheduleCompile();
+        return result.Warnings.Count == 0 ? null : string.Join(Environment.NewLine, result.Warnings);
+    }
+
+    // ---------- Freihand-Zeichnen auf dem Scope ----------
+    // Eine Zeichensitzung (Modus an → aus) füllt genau eine neue Freihand-Shape; jeder Mausstrich
+    // wird ein eigener Teilpfad. Koordinaten kommen bereits in Scope-Einheiten (−1…1, Y nach oben).
+    private const float MinPointDistance = 0.004f;
+    private readonly List<List<Vector2>> _drawStrokes = [];
+    private ShapeItemViewModel? _drawTarget;
+
+    [ObservableProperty]
+    private bool _isDrawing;
+
+    partial void OnIsDrawingChanged(bool value)
+    {
+        _drawTarget = null;
+        _drawStrokes.Clear();
+    }
+
+    public void BeginStroke(Vector2 p)
+    {
+        if (_drawTarget is null || !Shapes.Contains(_drawTarget))
+        {
+            _drawStrokes.Clear();
+            var shape = ShapeRegistry.Create("freehand", UniqueName("Zeichnung"));
+            shape.SetText(FreehandShapeType.PointsKey, string.Empty);
+            _drawTarget = AddShapeInternal(shape);
+            SelectedShape = _drawTarget;
+        }
+
+        _drawStrokes.Add([p]);
+    }
+
+    public void ContinueStroke(Vector2 p)
+    {
+        if (_drawStrokes.Count == 0)
+        {
+            return;
+        }
+
+        var stroke = _drawStrokes[^1];
+        if (Vector2.Distance(stroke[^1], p) >= MinPointDistance)
+        {
+            stroke.Add(p);
+            UpdateDrawing();
+        }
+    }
+
+    public void EndStroke()
+    {
+        if (_drawStrokes.Count > 0 && _drawStrokes[^1].Count < 2)
+        {
+            _drawStrokes.RemoveAt(_drawStrokes.Count - 1);
+        }
+
+        UpdateDrawing();
+    }
+
+    private void UpdateDrawing()
+    {
+        if (_drawTarget is null)
+        {
+            return;
+        }
+
+        _drawTarget.Model.SetText(FreehandShapeType.PointsKey, FreehandShapeType.Serialize(_drawStrokes.Where(s => s.Count >= 2)));
+        ScheduleCompile();
+    }
 
     partial void OnSceneNameChanged(string value) => Model.Name = value;
 

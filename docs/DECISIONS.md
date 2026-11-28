@@ -81,3 +81,24 @@ als Potenz übersetzt. `%` ist ein mathematisches Modulo (Ergebnis hat das Vorze
 ## D18 – Oversampling-Standard 2x
 2x kostet wenig und glättet Sprünge/Ecken hörbar sauberer; 4x ist wählbar, 1x für exakte Tests.
 Halbband-FIR (Blackman-Harris, 12 Taps je Seite) mit > 50 dB Unterdrückung im Alias-Band.
+
+## D19 – Eigene Single-Stroke-Schrift „PhosphorStroke“ im Textformat
+Ein Strahl kann nur Linien ziehen, keine Flächen füllen. Outline-Fonts (TTF) würden jeden
+Buchstaben doppelt umfahren. Daher eine eigene Einstrich-Schrift, entworfen auf einem Raster mit
+Versalhöhe 1, gespeichert als lesbare Textdatei (`Zeichen Breite: M/L/A-Befehle`) und als
+Ressource eingebettet. Neue Zeichen lassen sich ohne Werkzeug ergänzen. Kopie unter `assets/fonts/`.
+
+## D20 – Laufschrift als Live-Teil statt als riesige LUT
+Lange Texte ergäben eine sehr lange Zeichnung. Die Laufschrift kennt die Zeitspanne jedes Glyphs
+und zeichnet nur die Glyphen im sichtbaren Fenster (Binärsuche), geschoben über die Zeit.
+
+## D21 – SVG-Inhalt wird in der Shape gespeichert
+Die SVG-Datei wird als Text in der Shape abgelegt (nicht nur der Pfad zur Datei). So bleibt ein
+Projekt auch ohne die Originaldatei vollständig. Eigener Importer (XmlReader ohne DTD/externe
+Ressourcen): Pfade inkl. Bögen, Grundformen, verschachtelte Transformationen; Unbekanntes wird
+mit Hinweis übersprungen.
+
+## D22 – Freihand: eine Zeichensitzung = eine Shape
+Im Zeichenmodus wird beim ersten Strich eine neue Freihand-Shape angelegt; weitere Striche bis zum
+Ausschalten des Modus landen in derselben Shape. Punkte werden ausgedünnt (≥ 0,004 Einheiten,
+danach Vereinfachung) und per Chaikin geglättet (Regler „Glättung“).

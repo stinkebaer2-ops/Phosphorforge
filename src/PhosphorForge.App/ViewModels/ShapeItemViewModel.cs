@@ -20,7 +20,7 @@ public sealed partial class ShapeItemViewModel : ObservableObject
             Params.Add(new ParamViewModel(model, p, changed));
         }
 
-        foreach (var t in model.Type.TextParams)
+        foreach (var t in model.Type.TextParams.Where(p => p.Kind != TextParamKind.Data))
         {
             TextParams.Add(new TextParamViewModel(model, t, changed));
         }
@@ -142,6 +142,9 @@ public sealed partial class TextParamViewModel : ObservableObject
     public string Label => Descriptor.DisplayName;
 
     public bool IsFormula => Descriptor.Kind == TextParamKind.Formula;
+
+    /// <summary>Text-Shapes dürfen mehrzeilig sein (Enter = neue Zeile), Formeln nicht.</summary>
+    public bool AcceptsReturn => Descriptor.Kind == TextParamKind.Text;
 
     public string Text
     {

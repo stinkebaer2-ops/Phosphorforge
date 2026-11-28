@@ -37,6 +37,21 @@ public sealed class ScopeController : IDisposable
     /// <summary>Aktuelle interne Auflösung relativ zum Bildschirm.</summary>
     public float InternalScale => _phosphor.InternalScale;
 
+    /// <summary>
+    /// Rechnet eine Position auf der Scope-Fläche (gleiche Einheit wie width/height) in
+    /// Signal-Koordinaten um: Mitte = 0, Rand des Rasters = ±1, Y nach oben.
+    /// </summary>
+    public System.Numerics.Vector2 ToSignal(double x, double y, double width, double height)
+    {
+        var size = Math.Min(width, height) * 0.46 * Settings.Zoom;
+        if (size <= 0)
+        {
+            return System.Numerics.Vector2.Zero;
+        }
+
+        return new System.Numerics.Vector2((float)((x - (width * 0.5)) / size), (float)(((height * 0.5) - y) / size));
+    }
+
     public void Render(SKCanvas canvas, int width, int height)
     {
         var now = Stopwatch.GetTimestamp();

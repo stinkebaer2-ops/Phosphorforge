@@ -20,6 +20,9 @@ public enum TextParamKind
 {
     Text,
     Formula,
+
+    /// <summary>Eingebettete Daten (SVG-Inhalt, Freihand-Punkte) – nicht im Inspector bearbeitbar.</summary>
+    Data,
 }
 
 /// <summary>Beschreibt einen Text-Parameter (Formel, Schrifttext).</summary>

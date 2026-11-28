@@ -94,7 +94,12 @@ public static class PathTimeline
     public static Vector2[] BuildLut(IReadOnlyList<Polyline> paths, TimelineOptions options, int lutSize, Vector2? nextStart = null)
     {
         ArgumentOutOfRangeException.ThrowIfLessThan(lutSize, 2);
-        var segments = BuildSegments(paths, options, nextStart);
+        return SampleSegments(BuildSegments(paths, options, nextStart), lutSize);
+    }
+
+    /// <summary>Tastet eine fertige Segmentliste gleichmäßig in der Zeit ab.</summary>
+    internal static Vector2[] SampleSegments(List<TimedSegment> segments, int lutSize)
+    {
         var lut = new Vector2[lutSize];
         if (segments.Count == 0)
         {

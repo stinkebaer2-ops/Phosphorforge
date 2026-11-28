@@ -87,6 +87,14 @@ public static class SceneCompiler
         var weight = shape.Get(CommonParams.Weight);
         var transform = shape.GetTransform();
 
+        var live = type.CreateLivePart(shape, timeline, transform);
+        if (live is not null)
+        {
+            var ctx0 = default(SampleContext);
+            live.Sample(0, ref ctx0, out var sx, out var sy);
+            return new Prepared(null, live, timeline, weight, new Vector2(sx, sy));
+        }
+
         if (type is FormulaShapeType)
         {
             var (fx, fy) = FormulaShapeType.CompileFormulas(shape);
@@ -133,7 +141,7 @@ public static class SceneCompiler
         return new Prepared(paths, null, timeline, weight, paths[0].Start);
     }
 
-    private sealed record Prepared(List<Polyline>? Paths, FormulaPart? Dynamic, TimelineOptions Timeline, double Weight, Vector2 StartPoint);
+    private sealed record Prepared(List<Polyline>? Paths, ScenePart? Dynamic, TimelineOptions Timeline, double Weight, Vector2 StartPoint);
 }
 
 /// <summary>Ein Abschnitt des Bildzyklus (eine Shape).</summary>

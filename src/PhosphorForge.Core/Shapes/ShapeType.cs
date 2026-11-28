@@ -16,6 +16,12 @@ public abstract class ShapeType
 
     public virtual IReadOnlyList<TextParamDescriptor> TextParams => [];
 
+    /// <summary>
+    /// Optional: liefert einen live berechneten Abschnitt (z. B. Laufschrift), statt die Shape vorab zu tabellieren.
+    /// null = normale, statische Verarbeitung über <see cref="Build"/>.
+    /// </summary>
+    public virtual ScenePart? CreateLivePart(ShapeDefinition shape, Geometry.TimelineOptions timeline, System.Numerics.Matrix3x2 transform) => null;
+
     /// <summary>Erzeugt die Pfade. Darf bei ungültigen Werten nie werfen, sondern liefert dann eine leere Menge.</summary>
     public abstract PathSet Build(ShapeDefinition shape);
 
@@ -37,6 +43,9 @@ public static class ShapeRegistry
         }
 
         Register(new FormulaShapeType());
+        Register(new Text.TextShapeType());
+        Register(new Import.SvgShapeType());
+        Register(new Import.FreehandShapeType());
     }
 
     public static IEnumerable<ShapeType> All => Types.Values;

@@ -2,7 +2,7 @@
 
 Stand-Datei für nahtloses Weiterarbeiten. Abgehakt = funktioniert wirklich, Build + Tests grün.
 
-**Aktueller Meilenstein:** M5 (als Nächstes)
+**Aktueller Meilenstein:** M6 (als Nächstes)
 
 ## Verifikations-Hinweis
 Entwickelt wird in einer Linux-Cloud-Umgebung (.NET 10 SDK, `EnableWindowsTargeting`).
@@ -43,7 +43,13 @@ Diese Punkte sind pro Meilenstein unter „Auf Windows prüfen“ gelistet.
   - [x] App: Shape-Liste (hinzufügen, duplizieren, löschen, sortieren, aktiv), Inspector mit allen Parametern, Formelfehler live
   - Verifiziert (Linux): 132 Tests grün, 0 Byte Allokation auch mit Live-Formel und 4x Oversampling
   - **Auf Windows prüfen:** Shapes hinzufügen/ändern ohne Knackser, Formelfehler wird rot markiert
-- [ ] **M5** Text (eigener Single-Stroke-Font), SVG-Import, Freihand
+- [x] **M5 Text, SVG-Import, Freihand**
+  - [x] Eigene Single-Stroke-Schrift „PhosphorStroke“ (A–Z, a–z, Umlaute, ß, Ziffern, Satzzeichen), Text-Shape mit Ausrichtung, Zeichen-/Zeilenabstand, mehrzeilig
+  - [x] Laufschrift (Marquee) mit Fensterbreite und Tempo
+  - [x] SVG-Import: path (alle Befehle inkl. Bögen), rect/circle/ellipse/line/polyline/polygon, verschachtelte Transformationen, Normalisierung; Dialog „SVG importieren…“
+  - [x] Freihand-Zeichnen direkt auf dem Scope (Modus „✎ Zeichnen“), geglättet, mehrere Striche
+  - Verifiziert (Linux): Build 0 Warnungen, 155 Tests grün
+  - **Auf Windows prüfen:** Text-Shape tippen (Enter = neue Zeile), SVG laden, auf dem Scope zeichnen
 - [ ] **M6** 3D-Meshes (8 eingebaut) + OBJ-Import, Kanten-Deduplizierung, Zug-Optimierung
 - [ ] **M7** Synth: MIDI, PC-Tastatur (QWERTZ), Klick-Klaviatur, 8 Stimmen, ADSR, Glide, Unisono, Drone
 - [ ] **M8** Modulation: 4+ LFOs, Matrix, 8 Makros, MIDI-Learn, Kontextmenü an jedem Regler
@@ -62,3 +68,4 @@ Diese Punkte sind pro Meilenstein unter „Auf Windows prüfen“ gelistet.
 - 2026-11-28: M2 abgeschlossen (41 Tests grün). Ton/Scope nur auf Windows prüfbar.
 - 2026-11-28: M3 abgeschlossen (50 Tests grün). FPS auf echter Hardware noch zu bestätigen.
 - 2026-11-28: M4 abgeschlossen (132 Tests grün).
+- 2026-11-28: M5 abgeschlossen (155 Tests grün).
