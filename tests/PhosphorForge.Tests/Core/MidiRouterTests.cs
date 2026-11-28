@@ -43,9 +43,11 @@ public class MidiRouterTests
         cmd.Type.Should().Be(EngineCommandType.AllNotesOff);
         evt.Kind.Should().Be(MidiEventKind.AllNotesOff);
 
-        // Andere Controller erzeugen keinen Command, aber ein Ereignis (für MIDI-Learn).
-        MidiRouter.TryTranslate(Msg(0xB0, 1, 99), 0, out _, out evt).Should().BeFalse();
-        evt.Should().Be(new MidiInputEvent(MidiEventKind.ControlChange, 1, 1, 99));
+        // Modrad geht an die Engine; andere Controller nur als Ereignis (für MIDI-Learn).
+        MidiRouter.TryTranslate(Msg(0xB0, 1, 127), 0, out cmd, out _).Should().BeTrue();
+        cmd.Should().Be(EngineCommand.Set(EngineParam.ModWheel, 1.0));
+        MidiRouter.TryTranslate(Msg(0xB0, 74, 99), 0, out _, out evt).Should().BeFalse();
+        evt.Should().Be(new MidiInputEvent(MidiEventKind.ControlChange, 1, 74, 99));
     }
 
     [Fact]

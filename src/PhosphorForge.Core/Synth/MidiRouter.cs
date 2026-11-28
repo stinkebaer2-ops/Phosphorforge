@@ -70,6 +70,9 @@ public static class MidiRouter
                 evt = new MidiInputEvent(MidiEventKind.ControlChange, channel, d1, d2);
                 switch (d1)
                 {
+                    case CcModWheel:
+                        command = EngineCommand.Set(EngineParam.ModWheel, d2 / 127.0);
+                        return true;
                     case CcSustain:
                         command = EngineCommand.Set(EngineParam.SustainPedal, d2 >= 64);
                         return true;

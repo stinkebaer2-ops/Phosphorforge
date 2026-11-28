@@ -4,6 +4,7 @@ using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Controls.Primitives;
 using System.Windows.Input;
+using PhosphorForge.App.Controls;
 using PhosphorForge.App.Services;
 using PhosphorForge.App.ViewModels;
 
@@ -14,7 +15,7 @@ public partial class MainWindow : Window
     private readonly MainViewModel _viewModel;
     private const long MaxImportBytes = 20L * 1024 * 1024;
     private readonly ScopeController _scope;
-    private GridLength _lastTimelineHeight = new(160);
+    private GridLength _lastTimelineHeight = new(230);
     private bool _strokeActive;
 
     public MainWindow(MainViewModel viewModel, ScopeController scope)
@@ -23,6 +24,7 @@ public partial class MainWindow : Window
         _viewModel = viewModel;
         DataContext = viewModel;
         _scope = scope;
+        ParamMenu.Host = viewModel.Modulation;
         viewModel.PropertyChanged += OnViewModelPropertyChanged;
         viewModel.Scene.PropertyChanged += OnScenePropertyChanged;
         PianoKeys.NotePressed += (_, k) => viewModel.Synth.NoteOn(k.Note, k.Velocity);

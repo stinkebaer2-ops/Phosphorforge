@@ -9,7 +9,11 @@ namespace PhosphorForge.Core.Shapes;
 public sealed record ShapeDiagnostic(Guid ShapeId, string Message, string? TextKey = null, int? Position = null);
 
 /// <summary>Ergebnis des Szenen-Compilers.</summary>
-public sealed record SceneCompileResult(CompiledScene Scene, IReadOnlyList<ShapeDiagnostic> Diagnostics);
+public sealed record SceneCompileResult(CompiledScene Scene, IReadOnlyList<ShapeDiagnostic> Diagnostics)
+{
+    /// <summary>Shape-Id je kompiliertem Abschnitt (Index = Abschnitt, für Live-Modulation).</summary>
+    public IReadOnlyList<Guid> PartShapeIds { get; init; } = [];
+}
 
 /// <summary>
 /// Übersetzt eine <see cref="Scene"/> in eine <see cref="CompiledScene"/> für den Audio-Thread.
@@ -38,6 +42,7 @@ public static class SceneCompiler
             try
             {
                 var p = Prepare(shape, type, settings, diagnostics);
+                p = p is null ? null : p with { ShapeId = shape.Id, Pivot = new Vector2(shape.GetF(CommonParams.PosX), shape.GetF(CommonParams.PosY)) };
                 if (p is not null)
                 {
                     prepared.Add(p);
@@ -72,7 +77,11 @@ public static class SceneCompiler
         }
 
         ends[^1] = 1.0;
-        return new SceneCompileResult(new CompiledShapeScene(parts, ends), diagnostics);
+        var pivots = prepared.Select(p => p.Pivot).ToArray();
+        return new SceneCompileResult(new CompiledShapeScene(parts, ends, pivots), diagnostics)
+        {
+            PartShapeIds = prepared.Select(p => p.ShapeId).ToArray(),
+        };
     }
 
     private static Prepared? Prepare(ShapeDefinition shape, ShapeType type, SceneRenderSettings settings, List<ShapeDiagnostic> diagnostics)
@@ -141,7 +150,12 @@ public static class SceneCompiler
         return new Prepared(paths, null, timeline, weight, paths[0].Start);
     }
 
-    private sealed record Prepared(List<Polyline>? Paths, ScenePart? Dynamic, TimelineOptions Timeline, double Weight, Vector2 StartPoint);
+    private sealed record Prepared(List<Polyline>? Paths, ScenePart? Dynamic, TimelineOptions Timeline, double Weight, Vector2 StartPoint)
+    {
+        public Guid ShapeId { get; init; }
+
+        public Vector2 Pivot { get; init; }
+    }
 }
 
 /// <summary>Ein Abschnitt des Bildzyklus (eine Shape).</summary>
@@ -239,9 +253,11 @@ public sealed class CompiledShapeScene : CompiledScene
 {
     private readonly ScenePart[] _parts;
     private readonly double[] _ends;
+    private readonly Vector2[] _pivots;
 
-    public CompiledShapeScene(ScenePart[] parts, double[] ends)
+    public CompiledShapeScene(ScenePart[] parts, double[] ends, Vector2[]? pivots = null)
     {
+        _pivots = pivots ?? new Vector2[parts.Length];
         if (parts.Length == 0 || parts.Length != ends.Length)
         {
             throw new ArgumentException("Abschnitte und Grenzen passen nicht zusammen.");
@@ -267,5 +283,35 @@ public sealed class CompiledShapeScene : CompiledScene
         var span = _ends[i] - start;
         var u = span > 0 ? (phase - start) / span : 0;
         _parts[i].Sample(u, in context, out x, out y);
+
+        // Live-Modulation des Shape-Transforms: um den Shape-Mittelpunkt drehen/skalieren, dann verschieben.
+        var mods = context.ShapeMods;
+        if (context.HasShapeMods && mods is not null)
+        {
+            const int n = 5; // ShapeLiveParam-Anzahl
+            var b = i * n;
+            if (b + n <= mods.Length)
+            {
+                var dx = mods[b];
+                var dy = mods[b + 1];
+                var rot = mods[b + 2];
+                var sx = mods[b + 3];
+                var sy = mods[b + 4];
+                if (rot != 0 || sx != 0 || sy != 0)
+                {
+                    var pv = _pivots[i];
+                    var px = (x - pv.X) * (float)(1 + sx);
+                    var py = (y - pv.Y) * (float)(1 + sy);
+                    var a = rot * (Math.PI / 180);
+                    var c = (float)Math.Cos(a);
+                    var s = (float)Math.Sin(a);
+                    x = pv.X + ((px * c) - (py * s));
+                    y = pv.Y + ((px * s) + (py * c));
+                }
+
+                x += (float)dx;
+                y += (float)dy;
+            }
+        }
     }
 }

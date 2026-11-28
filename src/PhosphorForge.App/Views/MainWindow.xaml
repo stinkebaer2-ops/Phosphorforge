@@ -72,7 +72,7 @@
             <Grid.RowDefinitions>
                 <RowDefinition Height="*" MinHeight="240" />
                 <RowDefinition x:Name="TimelineSplitterRow" Height="4" />
-                <RowDefinition x:Name="TimelineRow" Height="160" MinHeight="0" />
+                <RowDefinition x:Name="TimelineRow" Height="230" MinHeight="0" />
             </Grid.RowDefinitions>
 
             <Grid Grid.Row="0">
@@ -387,12 +387,128 @@
 
             <GridSplitter x:Name="TimelineSplitter" Grid.Row="1" ResizeDirection="Rows" />
 
-            <!-- Unten: Timeline (Strg+T ein-/ausklappen) -->
+            <!-- Unten: Modulation und Timeline (Strg+T ein-/ausklappen) -->
             <Border x:Name="TimelinePanel" Grid.Row="2" Style="{StaticResource Panel}">
-                <DockPanel>
-                    <TextBlock DockPanel.Dock="Top" Style="{StaticResource PanelHeaderText}" Text="TIMELINE" />
-                    <TextBlock Margin="10" Foreground="{StaticResource MutedTextBrush}" Text="Die Timeline folgt in Meilenstein 10." />
-                </DockPanel>
+                <TabControl>
+                    <TabItem Header="MODULATION">
+                        <ScrollViewer HorizontalScrollBarVisibility="Auto" VerticalScrollBarVisibility="Auto" DataContext="{Binding Modulation}">
+                            <StackPanel Orientation="Horizontal" Margin="8,6">
+                                <!-- LFOs -->
+                                <ItemsControl ItemsSource="{Binding Lfos}">
+                                    <ItemsControl.ItemsPanel>
+                                        <ItemsPanelTemplate>
+                                            <StackPanel Orientation="Horizontal" />
+                                        </ItemsPanelTemplate>
+                                    </ItemsControl.ItemsPanel>
+                                    <ItemsControl.ItemTemplate>
+                                        <DataTemplate>
+                                            <Border Width="150" Margin="0,0,8,0" Padding="8,4" Background="{StaticResource PanelHeaderBrush}">
+                                                <StackPanel>
+                                                    <DockPanel>
+                                                        <ProgressBar DockPanel.Dock="Right" Width="50" Height="5" Minimum="-1" Maximum="1"
+                                                                     Value="{Binding Value, Mode=OneWay}" Foreground="{DynamicResource AccentBrush}"
+                                                                     Background="{StaticResource BorderBrush}" BorderThickness="0" />
+                                                        <TextBlock FontWeight="SemiBold" Text="{Binding Title}" />
+                                                    </DockPanel>
+                                                    <ComboBox Margin="0,4,0,0" ItemsSource="{Binding ShapeNames}" SelectedIndex="{Binding ShapeIndex}" />
+                                                    <TextBlock Style="{StaticResource FieldLabel}" Text="{Binding RateText, StringFormat=Tempo: {0}}" />
+                                                    <Slider Minimum="-2" Maximum="1.7" SmallChange="0.02" LargeChange="0.2" Value="{Binding RateLog}" />
+                                                    <TextBlock Style="{StaticResource FieldLabel}" Text="{Binding PhaseText}" />
+                                                    <Slider Minimum="0" Maximum="1" SmallChange="0.01" LargeChange="0.125" Value="{Binding Phase}" />
+                                                    <CheckBox Content="Bipolar (−1 … +1)" IsChecked="{Binding Bipolar}" />
+                                                </StackPanel>
+                                            </Border>
+                                        </DataTemplate>
+                                    </ItemsControl.ItemTemplate>
+                                </ItemsControl>
+
+                                <!-- Makros -->
+                                <Border Width="190" Margin="0,0,8,0" Padding="8,4" Background="{StaticResource PanelHeaderBrush}">
+                                    <StackPanel>
+                                        <TextBlock FontWeight="SemiBold" Text="Makros" />
+                                        <ItemsControl ItemsSource="{Binding Macros}">
+                                            <ItemsControl.ItemTemplate>
+                                                <DataTemplate>
+                                                    <DockPanel Margin="0,2,0,0">
+                                                        <TextBox DockPanel.Dock="Left" Width="70" FontSize="11" Text="{Binding Name, UpdateSourceTrigger=PropertyChanged}" ToolTip="Name des Makros" />
+                                                        <TextBlock DockPanel.Dock="Right" Width="34" FontSize="10" TextAlignment="Right" Text="{Binding ValueText}" />
+                                                        <Slider Margin="4,0" Minimum="0" Maximum="1" SmallChange="0.01" LargeChange="0.1" Value="{Binding Value}" ToolTip="{Binding Name}" />
+                                                    </DockPanel>
+                                                </DataTemplate>
+                                            </ItemsControl.ItemTemplate>
+                                        </ItemsControl>
+                                    </StackPanel>
+                                </Border>
+
+                                <!-- Matrix -->
+                                <Border MinWidth="430" Margin="0,0,8,0" Padding="8,4" Background="{StaticResource PanelHeaderBrush}">
+                                    <StackPanel>
+                                        <DockPanel>
+                                            <Button DockPanel.Dock="Right" Content="LFOs neu starten" Padding="8,1" Command="{Binding ResetLfosCommand}" />
+                                            <Button DockPanel.Dock="Right" Content="＋ Route" Padding="8,1" Margin="0,0,4,0" Command="{Binding AddRouteCommand}" />
+                                            <TextBlock FontWeight="SemiBold" Text="Modulationsmatrix" />
+                                        </DockPanel>
+                                        <ItemsControl Margin="0,4,0,0" ItemsSource="{Binding Routes}">
+                                            <ItemsControl.ItemTemplate>
+                                                <DataTemplate>
+                                                    <DockPanel Margin="0,2">
+                                                        <ComboBox DockPanel.Dock="Left" Width="110" FontSize="11"
+                                                                  ItemsSource="{Binding Owner.Sources}" SelectedValuePath="Source" SelectedValue="{Binding Source}" />
+                                                        <TextBlock DockPanel.Dock="Left" Margin="4,0" VerticalAlignment="Center" Text="→" />
+                                                        <ComboBox DockPanel.Dock="Left" Width="170" FontSize="11"
+                                                                  ItemsSource="{Binding Owner.Targets}" SelectedItem="{Binding Target}" />
+                                                        <Button DockPanel.Dock="Right" Content="✕" Padding="5,0" Margin="4,0,0,0" ToolTip="Route löschen"
+                                                                Command="{Binding Owner.RemoveRouteCommand}" CommandParameter="{Binding}" />
+                                                        <TextBlock DockPanel.Dock="Right" Width="40" FontSize="10" TextAlignment="Right" VerticalAlignment="Center" Text="{Binding AmountText}" />
+                                                        <Slider Margin="6,0,0,0" Minimum="-1" Maximum="1" SmallChange="0.01" LargeChange="0.1" Value="{Binding Amount}" ToolTip="Menge" />
+                                                    </DockPanel>
+                                                </DataTemplate>
+                                            </ItemsControl.ItemTemplate>
+                                        </ItemsControl>
+                                        <TextBlock Style="{StaticResource FieldLabel}" TextWrapping="Wrap" MaxWidth="420" HorizontalAlignment="Left"
+                                                   Text="Transform-Ziele (Position, Rotation, Skalierung) und Gesamtbild wirken sofort. Form-Parameter (z. B. Zacken) werden etwa 30-mal pro Sekunde neu berechnet." />
+                                    </StackPanel>
+                                </Border>
+
+                                <!-- MIDI-Learn -->
+                                <Border Width="240" Padding="8,4" Background="{StaticResource PanelHeaderBrush}">
+                                    <StackPanel>
+                                        <TextBlock FontWeight="SemiBold" Text="MIDI-Zuordnungen" />
+                                        <TextBlock Style="{StaticResource FieldLabel}" TextWrapping="Wrap" Text="{Binding LearnStatus}" />
+                                        <Button Content="Lernen abbrechen" Padding="8,1" Margin="0,4,0,0" HorizontalAlignment="Left"
+                                                Command="{Binding CancelLearnCommand}">
+                                            <Button.Style>
+                                                <Style TargetType="Button">
+                                                    <Setter Property="Visibility" Value="Collapsed" />
+                                                    <Style.Triggers>
+                                                        <DataTrigger Binding="{Binding IsLearning}" Value="True">
+                                                            <Setter Property="Visibility" Value="Visible" />
+                                                        </DataTrigger>
+                                                    </Style.Triggers>
+                                                </Style>
+                                            </Button.Style>
+                                        </Button>
+                                        <ItemsControl Margin="0,4,0,0" ItemsSource="{Binding MidiMappings}">
+                                            <ItemsControl.ItemTemplate>
+                                                <DataTemplate>
+                                                    <DockPanel Margin="0,1">
+                                                        <Button DockPanel.Dock="Right" Content="✕" Padding="5,0" ToolTip="Zuordnung löschen"
+                                                                Command="{Binding DataContext.RemoveMappingCommand, RelativeSource={RelativeSource AncestorType=ItemsControl}}"
+                                                                CommandParameter="{Binding}" />
+                                                        <TextBlock FontSize="11" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" Text="{Binding Display}" />
+                                                    </DockPanel>
+                                                </DataTemplate>
+                                            </ItemsControl.ItemTemplate>
+                                        </ItemsControl>
+                                    </StackPanel>
+                                </Border>
+                            </StackPanel>
+                        </ScrollViewer>
+                    </TabItem>
+                    <TabItem Header="TIMELINE">
+                        <TextBlock Margin="10" Foreground="{StaticResource MutedTextBrush}" Text="Die Timeline folgt in Meilenstein 10." />
+                    </TabItem>
+                </TabControl>
             </Border>
         </Grid>
     </DockPanel>

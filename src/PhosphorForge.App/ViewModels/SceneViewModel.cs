@@ -325,20 +325,41 @@ public sealed partial class SceneViewModel : ObservableObject
         }
     }
 
-    private void CompileNow()
+    /// <summary>Zuletzt kompilierte Szene (für die Zuordnung Shape → Abschnitt bei Live-Modulation).</summary>
+    public SceneCompileResult? LastCompile { get; private set; }
+
+    /// <summary>Nach jedem Kompilieren (UI-Thread).</summary>
+    public event EventHandler? Compiled;
+
+    /// <summary>Optional: liefert eine modulierte Kopie der Szene (Form-Parameter), die statt des Modells kompiliert wird.</summary>
+    public Func<Scene, Scene>? Modulate { get; set; }
+
+    /// <summary>Neu kompilieren, weil sich modulierte Form-Parameter geändert haben.</summary>
+    public void RecompileForModulation() => CompileNow(quiet: true);
+
+    private void CompileNow() => CompileNow(quiet: false);
+
+    private void CompileNow(bool quiet)
     {
         _compileTimer.Stop();
         try
         {
             var sw = System.Diagnostics.Stopwatch.StartNew();
-            var result = SceneCompiler.Compile(Model);
+            var source = Modulate?.Invoke(Model) ?? Model;
+            var result = SceneCompiler.Compile(source);
+            LastCompile = result;
             _engine.SetScene(result.Scene);
             foreach (var s in Shapes)
             {
                 s.ApplyDiagnostics(result.Diagnostics);
             }
 
-            CompileInfo = $"{Model.Shapes.Count(s => s.Enabled)} aktive Shape(s) · kompiliert in {sw.Elapsed.TotalMilliseconds:0.0} ms";
+            if (!quiet)
+            {
+                CompileInfo = $"{Model.Shapes.Count(s => s.Enabled)} aktive Shape(s) · kompiliert in {sw.Elapsed.TotalMilliseconds:0.0} ms";
+            }
+
+            Compiled?.Invoke(this, EventArgs.Empty);
         }
         catch (Exception ex)
         {

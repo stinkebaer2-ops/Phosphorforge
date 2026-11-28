@@ -26,6 +26,7 @@ public static class ServiceRegistration
         services.AddSingleton<ScopeViewModel>();
         services.AddSingleton<SceneViewModel>();
         services.AddSingleton<SynthViewModel>();
+        services.AddSingleton<ModulationViewModel>();
         services.AddSingleton<MainViewModel>();
         services.AddSingleton<MainWindow>();
 

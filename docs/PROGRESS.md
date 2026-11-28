@@ -2,7 +2,7 @@
 
 Stand-Datei für nahtloses Weiterarbeiten. Abgehakt = funktioniert wirklich, Build + Tests grün.
 
-**Aktueller Meilenstein:** M8 (als Nächstes)
+**Aktueller Meilenstein:** M9 (als Nächstes)
 
 ## Verifikations-Hinweis
 Entwickelt wird in einer Linux-Cloud-Umgebung (.NET 10 SDK, `EnableWindowsTargeting`).
@@ -65,7 +65,13 @@ Diese Punkte sind pro Meilenstein unter „Auf Windows prüfen“ gelistet.
   - [x] MIDI-Eingang (Gerät + Kanal wählbar, neu einlesen), PC-Tastatur (QWERTZ, Bild auf/ab = Oktave), Klick-Klaviatur mit Glissando und Anzeige aller klingenden Noten
   - Verifiziert (Linux): Build 0 Warnungen, 199 Tests grün (u. a. 440 Hz exakt, Stimmenklau, Legato, Haltepedal, 0 Byte Allokation mit 8 Stimmen × 4 Unisono × 4x Oversampling)
   - **Auf Windows prüfen:** Tastatur Y–M spielt Töne, Klaviatur klicken, MIDI-Keyboard anschließen und auswählen, Dauerton aus/an
-- [ ] **M8** Modulation: 4+ LFOs, Matrix, 8 Makros, MIDI-Learn, Kontextmenü an jedem Regler
+- [x] **M8 Modulation**
+  - [x] 4 LFOs (7 Wellenformen, 0,01–50 Hz, Phase, bi-/unipolar, Neustart), 8 benennbare Makros, Modrad (CC1)
+  - [x] Modulationsmatrix: Quellen LFO/Makro/Modrad/Anschlag/Hüllkurve/Key-Track/Pitch-Bend → Tonhöhe, Größe, Lautstärke, Gesamtbild (X/Y/Drehen/Skalieren), jeder Shape-Parameter
+  - [x] Transform-Ziele live im Audio-Thread, Form-Parameter per Neuberechnung (~30 Hz) auf einer Kopie
+  - [x] Kontextmenü an jedem Regler: Standardwert, MIDI-Learn, Zuordnung entfernen, „Modulieren mit …“; Liste der MIDI-Zuordnungen
+  - Verifiziert (Linux): Build 0 Warnungen, 215 Tests grün (u. a. LFO-Tempo exakt, Makro → Oktave, Shape-Drehung um den Mittelpunkt, 0 Byte Allokation mit Modulation)
+  - **Auf Windows prüfen:** Rechtsklick auf Regler, „Modulieren mit LFO 1“, MIDI-Learn mit einem Drehregler, Reiter „Modulation“ unten
 - [ ] **M9** Effektkette pro Shape + Master, Drag & Drop, Bypass
 - [ ] **M10** Timeline, Automation (linear/ease/step), Piano-Roll, Transport, Metronom
 - [ ] **M11** Projekte (.pfproj), Presets (.pfpreset), Preset-Browser, Autosave, Undo/Redo komplett
@@ -84,3 +90,4 @@ Diese Punkte sind pro Meilenstein unter „Auf Windows prüfen“ gelistet.
 - 2026-11-28: M5 abgeschlossen (155 Tests grün).
 - 2026-11-28: M6 abgeschlossen (180 Tests grün).
 - 2026-11-28: M7 abgeschlossen (199 Tests grün).
+- 2026-11-28: M8 abgeschlossen (215 Tests grün).

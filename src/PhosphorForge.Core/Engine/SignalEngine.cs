@@ -1,6 +1,7 @@
 using System.Diagnostics;
 using PhosphorForge.Core.Dsp;
 using PhosphorForge.Core.Infrastructure;
+using PhosphorForge.Core.Modulation;
 using PhosphorForge.Core.Synth;
 
 namespace PhosphorForge.Core.Engine;
@@ -49,6 +50,7 @@ public sealed class SignalEngine
     // Synth: Stimmen werden von der Engine abgetastet (Szene × Stimme × Unisono).
     private const double AmpEpsilon = 1e-5;
     private readonly PolySynth _synth = new();
+    private readonly ModulationState _mod = new();
     private readonly SynthVoice[] _voiceArray;
     private double _sliceMs = 2;
     private int _sliceSamples = 96;
@@ -78,6 +80,7 @@ public sealed class SignalEngine
         _gate = new SmoothedValue(1, GateSmoothingMs, sampleRate);
         _drone = new SmoothedValue(1, GateSmoothingMs, sampleRate);
         _voiceArray = [.. _synth.Voices];
+        _context.ShapeMods = _mod.ShapeMods;
         Prepare(sampleRate);
     }
 
@@ -91,6 +94,12 @@ public sealed class SignalEngine
 
     /// <summary>Stimmenverwaltung. Nur im Audio-Thread oder ohne laufenden Callback benutzen (Tests, Offline).</summary>
     public PolySynth Synth => _synth;
+
+    /// <summary>Modulation (LFOs, Makros, Matrix). Routen über <see cref="ModulationState.SetRoutes"/> (thread-sicher).</summary>
+    public ModulationState Modulation => _mod;
+
+    /// <summary>Aktuelle Quellwerte für die UI (pro Block aktualisiert).</summary>
+    public ModulationMonitor ModMonitor { get; } = new();
 
     public int SampleRate => _sampleRate;
 
@@ -191,17 +200,37 @@ public sealed class SignalEngine
                 _droneNote = PolySynth.FrequencyToNote(freq);
             }
 
+            // Modulation (einmal pro Frame): Quellen → Matrix → Live-Ziele.
+            var hasLead = _synth.TryGetLeadVoice(out var leadVel, out var leadEnv, out var leadPitch);
+            _mod.Tick(invRate, leadVel, leadEnv, hasLead ? leadPitch : _droneNote, _synth.PitchBend / Math.Max(_synth.PitchBendRange, 1e-9));
+            var mods = _mod.EngineMods;
+            var modPitch = mods[(int)EngineModTarget.Pitch];
+            _synth.ModPitch = modPitch;
+            var droneFreq = modPitch == 0 ? freq : Math.Clamp(freq * Math.Pow(2, modPitch / 12.0), MinFrequency, MaxFrequency);
+            var src = _mod.Sources;
+            for (var l = 0; l < ModulationState.LfoCount; l++)
+            {
+                _context.Lfo[l] = src[(int)ModSource.Lfo1 + l];
+            }
+
+            for (var m = 0; m < ModulationState.MacroCount; m++)
+            {
+                _context.Macro[m] = src[(int)ModSource.Macro1 + m];
+            }
+
+            _context.HasShapeMods = _mod.HasShapeMods;
+
             _synth.Tick();
             float x;
             float y;
             if (os == 1)
             {
-                Generate(freq, drone, _droneNote, invInternalRate, out x, out y);
+                Generate(droneFreq, drone, _droneNote, invInternalRate, out x, out y);
             }
             else
             {
-                Generate(freq, drone, _droneNote, invInternalRate, out var x0, out var y0);
-                Generate(freq, drone, _droneNote, invInternalRate, out var x1, out var y1);
+                Generate(droneFreq, drone, _droneNote, invInternalRate, out var x0, out var y0);
+                Generate(droneFreq, drone, _droneNote, invInternalRate, out var x1, out var y1);
                 if (os == 2)
                 {
                     x = (float)_decX1.Process(x0, x1);
@@ -209,8 +238,8 @@ public sealed class SignalEngine
                 }
                 else
                 {
-                    Generate(freq, drone, _droneNote, invInternalRate, out var x2, out var y2);
-                    Generate(freq, drone, _droneNote, invInternalRate, out var x3, out var y3);
+                    Generate(droneFreq, drone, _droneNote, invInternalRate, out var x2, out var y2);
+                    Generate(droneFreq, drone, _droneNote, invInternalRate, out var x3, out var y3);
                     var xa = _decX1.Process(x0, x1);
                     var ya = _decY1.Process(y0, y1);
                     var xb = _decX1.Process(x2, x3);
@@ -218,6 +247,33 @@ public sealed class SignalEngine
                     x = (float)_decX2.Process(xa, xb);
                     y = (float)_decY2.Process(ya, yb);
                 }
+            }
+
+            // Gesamtbild-Transform aus der Modulation (Drehen, Skalieren, Verschieben).
+            var mRot = mods[(int)EngineModTarget.Rotation];
+            var mScale = mods[(int)EngineModTarget.Scale];
+            if (mRot != 0 || mScale != 0)
+            {
+                var a = mRot * (Math.PI / 180);
+                var sc = 1 + mScale;
+                var c = (float)(Math.Cos(a) * sc);
+                var s = (float)(Math.Sin(a) * sc);
+                (x, y) = ((x * c) - (y * s), (x * s) + (y * c));
+            }
+
+            x += (float)mods[(int)EngineModTarget.OffsetX];
+            y += (float)mods[(int)EngineModTarget.OffsetY];
+
+            var modSize = mods[(int)EngineModTarget.Size];
+            var modVolume = mods[(int)EngineModTarget.Volume];
+            if (modSize != 0)
+            {
+                size *= (float)Math.Clamp(1 + modSize, 0, 2);
+            }
+
+            if (modVolume != 0)
+            {
+                gain *= (float)Math.Clamp(1 + modVolume, 0, 2);
             }
 
             x *= size;
@@ -304,6 +360,7 @@ public sealed class SignalEngine
         var load = blockSeconds > 0 ? (float)(elapsed / blockSeconds) : 0f;
         _cpuLoad += (load - _cpuLoad) * 0.1f;
         Meters.Publish(peakL, peakR, _cpuLoad, _frames, load > 1f);
+        ModMonitor.Publish(_mod.Sources);
     }
 
     /// <summary>
@@ -518,6 +575,9 @@ public sealed class SignalEngine
             case EngineCommandType.PitchBend:
                 _synth.SetPitchBend(double.IsFinite(cmd.Value) ? cmd.Value : 0);
                 return;
+            case EngineCommandType.ResetLfos:
+                _mod.ResetPhases();
+                return;
         }
 
         var v = double.IsFinite(cmd.Value) ? cmd.Value : 0;
@@ -619,6 +679,24 @@ public sealed class SignalEngine
                 break;
             case EngineParam.SustainPedal:
                 _synth.SetSustainPedal(on);
+                break;
+            case EngineParam.Macro:
+                _mod.SetMacro(cmd.Note, v);
+                break;
+            case EngineParam.ModWheel:
+                _mod.ModWheel = Math.Clamp(v, 0, 1);
+                break;
+            case EngineParam.LfoRate:
+                _mod.LfoAt(cmd.Note).Rate = Math.Clamp(v, 0, 100);
+                break;
+            case EngineParam.LfoShape:
+                _mod.LfoAt(cmd.Note).Shape = (LfoShape)Math.Clamp((int)v, 0, (int)LfoShape.SmoothRandom);
+                break;
+            case EngineParam.LfoPhase:
+                _mod.LfoAt(cmd.Note).PhaseOffset = v - Math.Floor(v);
+                break;
+            case EngineParam.LfoBipolar:
+                _mod.LfoAt(cmd.Note).Bipolar = on;
                 break;
         }
     }

@@ -152,3 +152,25 @@ Kopie für die Tastenanzeige. Geräte werden per Name geöffnet (Index ändert s
 Untere Reihe Y…M = C…H (schwarze Tasten S D G H J), obere Reihe Q…P eine Oktave höher (schwarze
 Tasten auf 2 3 5 6 7 9 0). Bild auf/ab = Oktave. Beim Tippen in Textfeldern und mit Strg/Alt
 bleibt die Tastatur normal. Verliert das Fenster den Fokus, werden alle Noten beendet.
+
+## D32 – Modulation: Live-Ziele und Form-Parameter getrennt
+Alles, was das Bild nur verschiebt, dreht oder skaliert (Shape-Transform, Gesamtbild) und Tonhöhe,
+Größe, Lautstärke wird im Audio-Thread pro Frame moduliert – sofort und ohne Neuberechnung.
+Form-Parameter (z. B. Zackenzahl, Spiralwindungen) ändern die Geometrie; sie werden auf einer Kopie
+der Szene mit ~30 Hz neu kompiliert (die Engine blendet weich über). Das Modell des Nutzers wird
+dabei nie verändert, Speichern und Undo sehen nur die Grundwerte.
+Menge 1 × Quelle 1 = gesamter Regelbereich (Form-Parameter) bzw. ±24 Halbtöne, ±180°, ±1.
+
+## D33 – LFOs und Makros im Audio-Thread
+4 LFOs (Sinus, Dreieck, Säge auf/ab, Rechteck, Zufall gestuft/weich; 0,01–50 Hz; Phase; bi-/unipolar)
+und 8 Makros laufen in der Engine und stehen auch Formeln als lfo1–4/macro1–8 zur Verfügung.
+Quellen „Anschlag“, „Hüllkurve“, „Key-Track“ beziehen sich auf die zuletzt angeschlagene Stimme.
+Die Routing-Tabelle ist unveränderlich und wird atomar getauscht (wie Szenen).
+
+## D34 – Kontextmenü an jedem Regler über die Bindung
+Alle Slider bekommen per Style ein Kontextmenü. Das Ziel wird aus der Datenbindung des Reglers
+ermittelt (Quelle + Eigenschaft): MIDI-Learn funktioniert so für jeden Regler, „Modulieren mit …“
+für alle Shape-Parameter sowie Tonhöhe, Größe und Lautstärke. Scope-Einstellungen sind bewusst
+nicht modulierbar (reine Darstellung, kein Teil des Signals).
+Offsets wirken auf ein Audiosignal: langsame Verschiebungen werden vom DC-Blocker entfernt –
+für stehende Verschiebungen den DC-Blocker ausschalten.

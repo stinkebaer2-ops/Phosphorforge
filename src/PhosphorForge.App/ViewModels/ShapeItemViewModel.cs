@@ -88,6 +88,10 @@ public sealed partial class ParamViewModel : ObservableObject
 
     public ParamDescriptor Descriptor { get; }
 
+    public Guid ShapeId => _shape.Id;
+
+    public string Key => Descriptor.Key;
+
     public string Label => Descriptor.DisplayName;
 
     public string Group => Descriptor.Group;

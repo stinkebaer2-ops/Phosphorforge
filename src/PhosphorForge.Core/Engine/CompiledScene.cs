@@ -22,6 +22,12 @@ public struct SampleContext
 
     public Values8 Macro;
 
+    /// <summary>Live-Modulation der Shape-Transforms (Abschnitt × 5 + Parameter), siehe <see cref="Modulation.ShapeLiveParam"/>.</summary>
+    public double[]? ShapeMods;
+
+    /// <summary>true, wenn <see cref="ShapeMods"/> gerade benutzt wird.</summary>
+    public bool HasShapeMods;
+
     [System.Runtime.CompilerServices.InlineArray(4)]
     public struct Values4
     {

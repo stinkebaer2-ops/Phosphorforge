@@ -83,6 +83,24 @@ public enum EngineParam : byte
 
     /// <summary>Haltepedal (0/1).</summary>
     SustainPedal,
+
+    /// <summary>Makro setzen: <c>Note</c> = Index 0..7, Wert 0..1.</summary>
+    Macro,
+
+    /// <summary>Modulationsrad 0..1.</summary>
+    ModWheel,
+
+    /// <summary>LFO-Tempo in Hz: <c>Note</c> = LFO-Index 0..3.</summary>
+    LfoRate,
+
+    /// <summary>LFO-Wellenform (<see cref="Modulation.LfoShape"/>): <c>Note</c> = LFO-Index.</summary>
+    LfoShape,
+
+    /// <summary>LFO-Phasenversatz 0..1: <c>Note</c> = LFO-Index.</summary>
+    LfoPhase,
+
+    /// <summary>LFO bipolar (0/1): <c>Note</c> = LFO-Index.</summary>
+    LfoBipolar,
 }
 
 public enum EngineCommandType : byte
@@ -101,6 +119,9 @@ public enum EngineCommandType : byte
 
     /// <summary>Pitch-Bend: <c>Value</c> = −1..1.</summary>
     PitchBend,
+
+    /// <summary>Alle LFOs auf Phase 0 setzen.</summary>
+    ResetLfos,
 }
 
 /// <summary>Command von UI/MIDI an den Audio-Thread. Unmanaged struct, damit die Queue nicht allokiert.</summary>
@@ -119,6 +140,9 @@ public readonly record struct EngineCommand(EngineCommandType Type, EngineParam 
     public static EngineCommand Set(EngineParam param, bool value) => new(EngineCommandType.SetParam, param, value ? 1 : 0);
 
     public static EngineCommand ResetPhase() => new(EngineCommandType.ResetPhase, default, 0);
+
+    /// <summary>Parameter mit Index (Makro-Nummer, LFO-Nummer).</summary>
+    public static EngineCommand SetIndexed(EngineParam param, int index, double value) => new(EngineCommandType.SetParam, param, value, index);
 }
 
 /// <summary>Ein Stereo-Sample für den Scope (X = links, Y = rechts).</summary>

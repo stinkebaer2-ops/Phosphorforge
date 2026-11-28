@@ -184,6 +184,9 @@ public sealed class PolySynth
 
     public double PitchBendRange { get; set; } = 2;
 
+    /// <summary>Zusätzliche Tonhöhe aus der Modulation (Halbtöne), wirkt wie Pitch-Bend.</summary>
+    public double ModPitch { get; set; }
+
     public int Unison => _unison;
 
     public double UnisonDetuneCents => _detuneCents;
@@ -382,7 +385,7 @@ public sealed class PolySynth
     /// </summary>
     public void Tick()
     {
-        var bend = PitchBend;
+        var bend = PitchBend + ModPitch;
         var unison = _unison;
         for (var i = 0; i < MaxVoices; i++)
         {
@@ -419,6 +422,32 @@ public sealed class PolySynth
                 }
             }
         }
+    }
+
+    /// <summary>Zuletzt angeschlagene klingende Stimme (für Modulationsquellen Anschlag/Hüllkurve/Tonhöhe).</summary>
+    public bool TryGetLeadVoice(out double velocity, out double envelope, out double pitch)
+    {
+        SynthVoice? lead = null;
+        foreach (var v in _voices)
+        {
+            if (v.IsActive && (lead is null || v.Order > lead.Order))
+            {
+                lead = v;
+            }
+        }
+
+        if (lead is null)
+        {
+            velocity = 0;
+            envelope = 0;
+            pitch = 60;
+            return false;
+        }
+
+        velocity = lead.Velocity;
+        envelope = lead.Envelope.Level;
+        pitch = lead.Pitch;
+        return true;
     }
 
     public static double NoteToFrequency(double note) => 440.0 * Math.Pow(2.0, (note - 69.0) / 12.0);
