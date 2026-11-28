@@ -12,6 +12,7 @@
     <ProjectReference Include="..\PhosphorForge.Audio\PhosphorForge.Audio.csproj" />
     <ProjectReference Include="..\PhosphorForge.Rendering\PhosphorForge.Rendering.csproj" />
     <PackageReference Include="CommunityToolkit.Mvvm" />
+    <PackageReference Include="SkiaSharp" />
     <PackageReference Include="Microsoft.Extensions.DependencyInjection" />
     <PackageReference Include="Serilog" />
     <PackageReference Include="Serilog.Sinks.File" />

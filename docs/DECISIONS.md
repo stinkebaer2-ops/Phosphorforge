@@ -28,3 +28,22 @@ Thread-IDs u. Ä. sind im Log nicht nötig; jedes zusätzliche Paket kostet Plat
 
 ## D7 – Timeline ein-/ausklappen per Strg+T
 Die Spezifikation nennt kein Kürzel dafür; Strg+T ist frei und naheliegend. Wird in der F1-Übersicht gelistet.
+
+## D8 – Eigener `SkiaHost` statt SkiaSharp.Views.WPF
+Das WPF-View-Paket bringt OpenTK + GLWpfControl mit und verlangt ein Windows-SDK-Zielframework
+(größere Downloads, mehr Platz). Unser `SkiaHost` rendert direkt in den Backbuffer einer
+`WriteableBitmap` (≈100 Zeilen, keine Zusatzpakete). Die GPU-Frage wird in M3 anhand der
+gemessenen Bildrate entschieden.
+
+## D9 – Shared-Modus nutzt die Samplerate des Windows-Mixers
+Würde Windows resampeln, verschmiert das XY-Bild an Ecken. Daher rendert die Engine im
+Shared-Modus mit der Mixer-Rate des Geräts; die gewählte Samplerate gilt im Exklusiv-Modus.
+
+## D10 – Kein automatischer Ton beim Start
+Ton startet erst mit Play/Leertaste (Lautstärke-Überraschungen vermeiden).
+
+## D11 – Frequenzregler logarithmisch
+Tonhöhe wird in Oktaven geregelt (20 Hz … 2,5 kHz), damit tiefe Bereiche fein einstellbar sind.
+
+## D12 – Render-Methode mit `AggressiveOptimization`
+Verhindert Tiered-JIT-Neukompilierung (mit Allokationen) während der ersten Callbacks.

@@ -7,13 +7,14 @@ namespace PhosphorForge.App.ViewModels;
 /// <summary>ViewModel des Hauptfensters.</summary>
 public sealed partial class MainViewModel : ObservableObject
 {
+    public MainViewModel(AudioViewModel audio) => Audio = audio;
+
     public string Title => $"{AppInfo.Name} {AppInfo.Version}";
+
+    public AudioViewModel Audio { get; }
 
     [ObservableProperty]
     private bool _isTimelineVisible = true;
-
-    [ObservableProperty]
-    private string _statusText = "Bereit";
 
     [RelayCommand]
     private void ToggleTimeline() => IsTimelineVisible = !IsTimelineVisible;

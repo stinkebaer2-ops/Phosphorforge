@@ -10,7 +10,6 @@
     <PackageVersion Include="NAudio.Midi" Version="2.2.1" />
     <PackageVersion Include="NAudio.Asio" Version="2.2.1" />
     <PackageVersion Include="SkiaSharp" Version="3.119.1" />
-    <PackageVersion Include="SkiaSharp.Views.WPF" Version="3.119.1" />
     <PackageVersion Include="SkiaSharp.NativeAssets.Linux.NoDependencies" Version="3.119.1" />
     <PackageVersion Include="NCalc" Version="7.2.0" />
     <PackageVersion Include="Microsoft.NET.Test.Sdk" Version="17.14.1" />

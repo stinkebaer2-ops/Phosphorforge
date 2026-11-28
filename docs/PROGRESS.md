@@ -2,7 +2,7 @@
 
 Stand-Datei für nahtloses Weiterarbeiten. Abgehakt = funktioniert wirklich, Build + Tests grün.
 
-**Aktueller Meilenstein:** M2 (als Nächstes)
+**Aktueller Meilenstein:** M3 (als Nächstes)
 
 ## Verifikations-Hinweis
 Entwickelt wird in einer Linux-Cloud-Umgebung (.NET 10 SDK, `EnableWindowsTargeting`).
@@ -19,9 +19,13 @@ Diese Punkte sind pro Meilenstein unter „Auf Windows prüfen“ gelistet.
   - [x] build/build.ps1, .gitignore, erster Commit
   - Verifiziert (Linux): `dotnet build -c Release` 0 Warnungen, `dotnet test` 13/13 grün
   - **Auf Windows prüfen:** `build\build.ps1`, App startet mit dunklem Fenster, Log unter `%APPDATA%\PhosphorForge\logs`
-- [ ] **M2 Audio-Engine + Kreis + einfacher Scope** → Ton hörbar, Kreis sichtbar
-  - Lock-free Command-Queue + SPSC-Scope-Ring, SmoothedParam, WASAPI-Ausgabe, Gerätewahl,
-    Kreis-Shape, Phasen-Akkumulator (float64), DC-Blocker/Limiter/Volume, einfacher Scope
+- [x] **M2 Audio-Engine + Kreis + einfacher Scope** → Ton hörbar, Kreis sichtbar
+  - [x] Lock-free MPSC-Command-Queue + SPSC-Scope-Ring, SmoothedValue, Phase in float64
+  - [x] SignalEngine: Kreis, Größe, Frequenz, Gate, DC-Blocker, Soft-Clip, Volume, Swap/Invert, Mono-Check, Meter, CPU-Last
+  - [x] WASAPI Shared/Exclusive, Gerätewahl, MMCSS „Pro Audio“, Wiederanlauf bei Geräteverlust/Standardwechsel
+  - [x] Einfacher Scope (SkiaSharp → WriteableBitmap, Bildschirm-synchron), Regler im Inspector, Leertaste = Play/Stopp
+  - Verifiziert (Linux): Build 0 Warnungen, 41 Tests grün (u. a. Kreisradius, Frequenz, keine Sprünge, 0 Byte Allokation im Render)
+  - **Auf Windows prüfen:** Play drücken → Ton hörbar + grüner Kreis; Gerät abstecken → kein Absturz, Neustart; Exklusiv-Modus
 - [ ] **M3 Phosphor-Renderer** → Glow + Nachleuchten, 60 FPS
   - HDR-Akkumulation, Geschwindigkeits-Intensität, Persistence, Bloom, Tonemap, Look-Presets, CRT
 - [ ] **M4 Shape-Engine** – alle Primitive, Formel-Shape (NCalc, gecacht), Multi-Shape-Szenen,
@@ -42,3 +46,4 @@ Diese Punkte sind pro Meilenstein unter „Auf Windows prüfen“ gelistet.
 ## Log
 - 2026-11-28: Spezifikation gelesen, ARCHITECTURE.md + PROGRESS.md angelegt, M1 begonnen.
 - 2026-11-28: M1 abgeschlossen (Build Release 0 Warnungen, 13 Tests grün). App-Start nur auf Windows prüfbar.
+- 2026-11-28: M2 abgeschlossen (41 Tests grün). Ton/Scope nur auf Windows prüfbar.

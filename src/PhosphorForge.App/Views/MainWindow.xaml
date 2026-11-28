@@ -4,6 +4,7 @@
         xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
         xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
         xmlns:vm="clr-namespace:PhosphorForge.App.ViewModels"
+        xmlns:controls="clr-namespace:PhosphorForge.App.Controls"
         mc:Ignorable="d"
         d:DataContext="{d:DesignInstance Type=vm:MainViewModel}"
         Title="{Binding Title}"
@@ -16,13 +17,34 @@
     </Window.InputBindings>
 
     <DockPanel>
+        <!-- Transportleiste -->
+        <Border DockPanel.Dock="Top" Background="{StaticResource PanelHeaderBrush}"
+                BorderBrush="{StaticResource BorderBrush}" BorderThickness="0,0,0,1" Padding="10,6">
+            <DockPanel>
+                <Button DockPanel.Dock="Left" Style="{StaticResource TransportButton}"
+                        Content="{Binding Audio.PlayButtonText}" Command="{Binding Audio.TogglePlayCommand}"
+                        ToolTip="Ton an/aus (Leertaste)" />
+                <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" VerticalAlignment="Center">
+                    <StackPanel Margin="0,0,12,0" VerticalAlignment="Center">
+                        <ProgressBar Style="{StaticResource MeterBar}" Value="{Binding Audio.PeakLeft, Mode=OneWay}" ToolTip="Pegel L (X)" />
+                        <ProgressBar Style="{StaticResource MeterBar}" Value="{Binding Audio.PeakRight, Mode=OneWay}" ToolTip="Pegel R (Y)" />
+                    </StackPanel>
+                    <TextBlock VerticalAlignment="Center" FontSize="11" MinWidth="70"
+                               Foreground="{StaticResource MutedTextBrush}" Text="{Binding Audio.CpuText}" />
+                </StackPanel>
+                <TextBlock Margin="14,0" VerticalAlignment="Center" FontSize="13">
+                    <Run Text="{Binding Audio.Frequency, StringFormat={}{0:0.##} Hz, Mode=OneWay}" />
+                </TextBlock>
+            </DockPanel>
+        </Border>
+
         <!-- Statusleiste -->
         <Border DockPanel.Dock="Bottom" Background="{StaticResource PanelHeaderBrush}"
                 BorderBrush="{StaticResource BorderBrush}" BorderThickness="0,1,0,0" Height="24">
             <DockPanel Margin="10,0">
                 <TextBlock DockPanel.Dock="Right" VerticalAlignment="Center" FontSize="11"
                            Foreground="{StaticResource MutedTextBrush}" Text="{Binding Title}" />
-                <TextBlock VerticalAlignment="Center" FontSize="11" Text="{Binding StatusText}" />
+                <TextBlock VerticalAlignment="Center" FontSize="11" Text="{Binding Audio.StatusText}" />
             </DockPanel>
         </Border>
 
@@ -30,24 +52,26 @@
             <Grid.RowDefinitions>
                 <RowDefinition Height="*" MinHeight="240" />
                 <RowDefinition x:Name="TimelineSplitterRow" Height="4" />
-                <RowDefinition x:Name="TimelineRow" Height="200" MinHeight="0" />
+                <RowDefinition x:Name="TimelineRow" Height="160" MinHeight="0" />
             </Grid.RowDefinitions>
 
             <Grid Grid.Row="0">
                 <Grid.ColumnDefinitions>
-                    <ColumnDefinition Width="240" MinWidth="160" />
+                    <ColumnDefinition Width="220" MinWidth="160" />
                     <ColumnDefinition Width="4" />
                     <ColumnDefinition Width="*" MinWidth="320" />
                     <ColumnDefinition Width="4" />
-                    <ColumnDefinition Width="300" MinWidth="200" />
+                    <ColumnDefinition Width="300" MinWidth="220" />
                 </Grid.ColumnDefinitions>
 
                 <!-- Links: Szenen & Shapes -->
                 <Border Grid.Column="0" Style="{StaticResource Panel}">
                     <DockPanel>
                         <TextBlock DockPanel.Dock="Top" Style="{StaticResource PanelHeaderText}" Text="SZENEN &amp; SHAPES" />
-                        <TextBlock Margin="10" TextWrapping="Wrap" Foreground="{StaticResource MutedTextBrush}"
-                                   Text="Noch keine Szene." />
+                        <StackPanel Margin="10,4">
+                            <TextBlock Text="Szene 1" />
+                            <TextBlock Margin="12,4,0,0" Foreground="{StaticResource AccentBrush}" Text="○ Kreis" />
+                        </StackPanel>
                     </DockPanel>
                 </Border>
 
@@ -55,10 +79,7 @@
 
                 <!-- Mitte: Scope -->
                 <Border Grid.Column="2" Background="Black" BorderBrush="{StaticResource BorderBrush}" BorderThickness="1">
-                    <Grid x:Name="ScopeHost">
-                        <TextBlock HorizontalAlignment="Center" VerticalAlignment="Center"
-                                   Foreground="{StaticResource MutedTextBrush}" Text="Scope" />
-                    </Grid>
+                    <controls:SkiaHost x:Name="Scope" IsAnimating="True" />
                 </Border>
 
                 <GridSplitter Grid.Column="3" ResizeDirection="Columns" />
@@ -67,8 +88,41 @@
                 <Border Grid.Column="4" Style="{StaticResource Panel}">
                     <DockPanel>
                         <TextBlock DockPanel.Dock="Top" Style="{StaticResource PanelHeaderText}" Text="EIGENSCHAFTEN" />
-                        <TextBlock Margin="10" TextWrapping="Wrap" Foreground="{StaticResource MutedTextBrush}"
-                                   Text="Nichts ausgewählt." />
+                        <ScrollViewer VerticalScrollBarVisibility="Auto">
+                            <StackPanel Margin="12,0,12,12" DataContext="{Binding Audio}">
+                                <TextBlock Style="{StaticResource SectionHeader}" Text="KLANG / BILD" />
+                                <TextBlock Style="{StaticResource FieldLabel}"
+                                           Text="{Binding Frequency, StringFormat=Tonhöhe: {0:0.##} Hz}" />
+                                <Slider Minimum="4.32" Maximum="11.29" SmallChange="0.0833" LargeChange="1"
+                                        Value="{Binding FrequencyOctave}"
+                                        ToolTip="Wiederholfrequenz des Bildes = Tonhöhe (20 Hz … 2,5 kHz)" />
+                                <TextBlock Style="{StaticResource FieldLabel}"
+                                           Text="{Binding ShapeSize, StringFormat=Größe: {0:P0}}" />
+                                <Slider Minimum="0" Maximum="1" SmallChange="0.01" LargeChange="0.1" Value="{Binding ShapeSize}" />
+
+                                <TextBlock Style="{StaticResource SectionHeader}" Text="MASTER" />
+                                <TextBlock Style="{StaticResource FieldLabel}"
+                                           Text="{Binding Volume, StringFormat=Lautstärke: {0:P0}}" />
+                                <Slider Minimum="0" Maximum="1" SmallChange="0.01" LargeChange="0.1" Value="{Binding Volume}" />
+                                <CheckBox Content="DC-Blocker" IsChecked="{Binding DcBlocker}" />
+                                <CheckBox Content="Soft-Clip / Limiter" IsChecked="{Binding Limiter}" />
+                                <CheckBox Content="X/Y tauschen" IsChecked="{Binding SwapXY}" />
+                                <CheckBox Content="X invertieren" IsChecked="{Binding InvertX}" />
+                                <CheckBox Content="Y invertieren" IsChecked="{Binding InvertY}" />
+                                <CheckBox Content="Mono-Check" IsChecked="{Binding MonoCheck}"
+                                          ToolTip="Hört, wie es auf einer Mono-Anlage klingt (Bild wird zur Linie)" />
+
+                                <TextBlock Style="{StaticResource SectionHeader}" Text="AUDIO-GERÄT" />
+                                <ComboBox ItemsSource="{Binding Devices}" SelectedItem="{Binding SelectedDevice}" />
+                                <CheckBox Content="Exklusiver Modus (niedrigste Latenz)" IsChecked="{Binding Exclusive}" />
+                                <TextBlock Style="{StaticResource FieldLabel}" Text="Samplerate (nur exklusiv; Shared nutzt die Windows-Einstellung)" TextWrapping="Wrap" />
+                                <ComboBox ItemsSource="{Binding SampleRates}" SelectedItem="{Binding SampleRate}" IsEnabled="{Binding Exclusive}" />
+                                <TextBlock Style="{StaticResource FieldLabel}" Text="Puffergröße (Samples)" />
+                                <ComboBox ItemsSource="{Binding BufferSizes}" SelectedItem="{Binding BufferSize}" />
+                                <Button Margin="0,8,0,0" HorizontalAlignment="Left" Padding="10,2"
+                                        Content="Geräte neu einlesen" Command="{Binding RefreshDevicesCommand}" />
+                            </StackPanel>
+                        </ScrollViewer>
                     </DockPanel>
                 </Border>
             </Grid>
@@ -79,7 +133,7 @@
             <Border x:Name="TimelinePanel" Grid.Row="2" Style="{StaticResource Panel}">
                 <DockPanel>
                     <TextBlock DockPanel.Dock="Top" Style="{StaticResource PanelHeaderText}" Text="TIMELINE" />
-                    <TextBlock Margin="10" Foreground="{StaticResource MutedTextBrush}" Text="Leer." />
+                    <TextBlock Margin="10" Foreground="{StaticResource MutedTextBrush}" Text="Die Timeline folgt in Meilenstein 10." />
                 </DockPanel>
             </Border>
         </Grid>

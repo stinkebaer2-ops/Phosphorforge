@@ -1,5 +1,9 @@
 using System.ComponentModel;
 using System.Windows;
+using System.Windows.Controls;
+using System.Windows.Controls.Primitives;
+using System.Windows.Input;
+using PhosphorForge.App.Services;
 using PhosphorForge.App.ViewModels;
 
 namespace PhosphorForge.App.Views;
@@ -7,14 +11,35 @@ namespace PhosphorForge.App.Views;
 public partial class MainWindow : Window
 {
     private readonly MainViewModel _viewModel;
-    private GridLength _lastTimelineHeight = new(200);
+    private GridLength _lastTimelineHeight = new(160);
 
-    public MainWindow(MainViewModel viewModel)
+    public MainWindow(MainViewModel viewModel, ScopeController scope)
     {
         InitializeComponent();
         _viewModel = viewModel;
         DataContext = viewModel;
         viewModel.PropertyChanged += OnViewModelPropertyChanged;
+        Scope.PaintSurface += (_, e) => scope.Render(e.Canvas, e.Width, e.Height);
+    }
+
+    protected override void OnPreviewKeyDown(KeyEventArgs e)
+    {
+        // Leertaste = Play/Stopp, außer beim Tippen in Textfeldern oder Bedienen von Listen.
+        if (e.Key == Key.Space && Keyboard.Modifiers == ModifierKeys.None
+            && e.OriginalSource is not TextBox and not ComboBox and not ComboBoxItem and not ToggleButton)
+        {
+            _viewModel.Audio.TogglePlayCommand.Execute(null);
+            e.Handled = true;
+            return;
+        }
+
+        base.OnPreviewKeyDown(e);
+    }
+
+    protected override void OnClosed(EventArgs e)
+    {
+        _viewModel.Audio.Dispose();
+        base.OnClosed(e);
     }
 
     private void OnViewModelPropertyChanged(object? sender, PropertyChangedEventArgs e)
