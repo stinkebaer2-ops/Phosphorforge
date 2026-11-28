@@ -11,9 +11,14 @@ public sealed record ParamDescriptor(
     double Default,
     bool IsInteger = false,
     string Unit = "",
-    string Group = "Form")
+    string Group = "Form",
+    IReadOnlyList<string>? Choices = null)
 {
     public double Clamp(double v) => double.IsFinite(v) ? Math.Clamp(IsInteger ? Math.Round(v) : v, Min, Max) : Default;
+
+    /// <summary>Auswahlparameter: ganzzahlig 0..Choices.Count-1, im Inspector als Liste.</summary>
+    public static ParamDescriptor Choice(string key, string displayName, IReadOnlyList<string> choices, int defaultIndex = 0, string group = "Form") =>
+        new(key, displayName, 0, choices.Count - 1, defaultIndex, IsInteger: true, Group: group, Choices: choices);
 }
 
 public enum TextParamKind

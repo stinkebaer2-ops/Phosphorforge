@@ -111,12 +111,33 @@ public sealed partial class ParamViewModel : ObservableObject
             {
                 OnPropertyChanged();
                 OnPropertyChanged(nameof(DisplayValue));
+                OnPropertyChanged(nameof(ChoiceIndex));
                 _changed();
             }
         }
     }
 
-    public string DisplayValue => IsInteger ? $"{Value:0}{Descriptor.Unit}" : $"{Value:0.###}{Descriptor.Unit}";
+    public string DisplayValue => HasChoices
+        ? Descriptor.Choices![Math.Clamp((int)Math.Round(Value), 0, Descriptor.Choices.Count - 1)]
+        : IsInteger ? $"{Value:0}{Descriptor.Unit}" : $"{Value:0.###}{Descriptor.Unit}";
+
+    /// <summary>Auswahlparameter (z. B. Körper, Ausrichtung) werden als Liste statt als Regler gezeigt.</summary>
+    public bool HasChoices => Descriptor.Choices is { Count: > 0 };
+
+    public IReadOnlyList<string>? Choices => Descriptor.Choices;
+
+    public int ChoiceIndex
+    {
+        get => (int)Math.Round(Value);
+        set
+        {
+            // Eine leere Liste meldet -1 zurück; das darf keinen Wert verändern.
+            if (HasChoices && value >= 0)
+            {
+                Value = value;
+            }
+        }
+    }
 
     /// <summary>Doppelklick-Reset auf den Standardwert.</summary>
     public void Reset() => Value = Descriptor.Default;

@@ -19,10 +19,10 @@ public sealed class TextShapeType : ShapeType
     public override IReadOnlyList<ParamDescriptor> Params { get; } =
     [
         new("size", "Schriftgröße", 0.05, 1.5, 0.35),
-        new("align", "Ausrichtung (L/M/R)", 0, 2, 1, IsInteger: true),
+        ParamDescriptor.Choice("align", "Ausrichtung", ["Links", "Mitte", "Rechts"], 1),
         new("letterSpacing", "Laufweite", -0.15, 1, 0),
         new("lineSpacing", "Zeilenabstand", 1, 3, 1.6),
-        new("marquee", "Laufschrift", 0, 1, 0, IsInteger: true, Group: "Laufschrift"),
+        ParamDescriptor.Choice("marquee", "Laufschrift", ["Aus", "An"], 0, "Laufschrift"),
         new("marqueeSpeed", "Tempo", -6, 6, 1.5, Unit: " Zeichen/s", Group: "Laufschrift"),
         new("marqueeWidth", "Fensterbreite", 0.2, 2.5, 1.8, Group: "Laufschrift"),
     ];

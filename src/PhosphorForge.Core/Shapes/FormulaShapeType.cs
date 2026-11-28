@@ -22,7 +22,7 @@ public sealed class FormulaShapeType : ShapeType
     public override IReadOnlyList<ParamDescriptor> Params { get; } =
     [
         new("resolution", "Auflösung (Punkte)", 16, 8192, 1024, IsInteger: true),
-        new("closed", "Geschlossen", 0, 1, 1, IsInteger: true),
+        ParamDescriptor.Choice("closed", "Geschlossen", ["Nein", "Ja"], 1),
     ];
 
     public override IReadOnlyList<TextParamDescriptor> TextParams { get; } =

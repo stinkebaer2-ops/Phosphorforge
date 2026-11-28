@@ -12,7 +12,7 @@ namespace PhosphorForge.App.Views;
 public partial class MainWindow : Window
 {
     private readonly MainViewModel _viewModel;
-    private const long MaxSvgBytes = 20L * 1024 * 1024;
+    private const long MaxImportBytes = 20L * 1024 * 1024;
     private readonly ScopeController _scope;
     private GridLength _lastTimelineHeight = new(160);
     private bool _strokeActive;
@@ -77,13 +77,13 @@ public partial class MainWindow : Window
         }
     }
 
-    // ---------- SVG-Import ----------
-    private void OnImportSvgClick(object sender, RoutedEventArgs e)
+    // ---------- Import (SVG, OBJ) ----------
+    private void OnImportClick(object sender, RoutedEventArgs e)
     {
         var dialog = new Microsoft.Win32.OpenFileDialog
         {
-            Title = "SVG importieren",
-            Filter = "SVG-Grafik (*.svg)|*.svg|Alle Dateien (*.*)|*.*",
+            Title = "Importieren",
+            Filter = "Grafik oder 3D-Modell (*.svg;*.obj)|*.svg;*.obj|SVG-Grafik (*.svg)|*.svg|3D-Modell (*.obj)|*.obj",
         };
         if (dialog.ShowDialog(this) != true)
         {
@@ -94,9 +94,9 @@ public partial class MainWindow : Window
         try
         {
             var info = new FileInfo(dialog.FileName);
-            if (info.Length > MaxSvgBytes)
+            if (info.Length > MaxImportBytes)
             {
-                MessageBox.Show(this, "Die Datei ist größer als 20 MB und wird nicht importiert.", "SVG importieren", MessageBoxButton.OK, MessageBoxImage.Warning);
+                MessageBox.Show(this, "Die Datei ist größer als 20 MB und wird nicht importiert.", "Importieren", MessageBoxButton.OK, MessageBoxImage.Warning);
                 return;
             }
 
@@ -104,14 +104,17 @@ public partial class MainWindow : Window
         }
         catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
         {
-            MessageBox.Show(this, $"Die Datei konnte nicht gelesen werden:\n{ex.Message}", "SVG importieren", MessageBoxButton.OK, MessageBoxImage.Warning);
+            MessageBox.Show(this, $"Die Datei konnte nicht gelesen werden:\n{ex.Message}", "Importieren", MessageBoxButton.OK, MessageBoxImage.Warning);
             return;
         }
 
-        var message = _viewModel.Scene.ImportSvg(content, Path.GetFileNameWithoutExtension(dialog.FileName));
+        var name = Path.GetFileNameWithoutExtension(dialog.FileName);
+        var message = string.Equals(Path.GetExtension(dialog.FileName), ".obj", StringComparison.OrdinalIgnoreCase)
+            ? _viewModel.Scene.ImportObj(content, name)
+            : _viewModel.Scene.ImportSvg(content, name);
         if (message is not null)
         {
-            MessageBox.Show(this, message, "SVG importieren", MessageBoxButton.OK, MessageBoxImage.Information);
+            MessageBox.Show(this, message, "Importieren", MessageBoxButton.OK, MessageBoxImage.Information);
         }
     }
 

@@ -6,6 +6,7 @@ using CommunityToolkit.Mvvm.Input;
 using PhosphorForge.Core.Engine;
 using PhosphorForge.Core.Import;
 using PhosphorForge.Core.Infrastructure;
+using PhosphorForge.Core.Meshes;
 using PhosphorForge.Core.Shapes;
 
 namespace PhosphorForge.App.ViewModels;
@@ -161,6 +162,30 @@ public sealed partial class SceneViewModel : ObservableObject
         SelectedShape = AddShapeInternal(shape);
         ScheduleCompile();
         return result.Warnings.Count == 0 ? null : string.Join(Environment.NewLine, result.Warnings);
+    }
+
+    /// <summary>Legt eine OBJ-Shape an. Meldung wie bei <see cref="ImportSvg"/>.</summary>
+    public string? ImportObj(string content, string sourceName)
+    {
+        var data = ObjMeshShapeType.Parse(content);
+        if (data.IsEmpty)
+        {
+            return string.Join(Environment.NewLine, data.Warnings);
+        }
+
+        var shape = ShapeRegistry.Create("obj", UniqueName(sourceName));
+        shape.SetText(ObjMeshShapeType.ObjKey, content);
+        shape.SetText(ObjMeshShapeType.SourceNameKey, sourceName);
+        var warnings = data.Warnings.ToList();
+        var edges = MeshEdges.Build(data.Vertices, data.Faces, data.Lines, shape.GetF("featureAngle")).Count;
+        if (edges > ObjMeshShapeType.MaxEdges)
+        {
+            warnings.Add($"Das Modell hat {edges:N0} Kanten; gezeichnet werden die ersten {ObjMeshShapeType.MaxEdges:N0}. Ein höherer „Kanten-Filter“ oder ein einfacheres Modell sieht meist besser aus.");
+        }
+
+        SelectedShape = AddShapeInternal(shape);
+        ScheduleCompile();
+        return warnings.Count == 0 ? null : string.Join(Environment.NewLine, warnings);
     }
 
     // ---------- Freihand-Zeichnen auf dem Scope ----------

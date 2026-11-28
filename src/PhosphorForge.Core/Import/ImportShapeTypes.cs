@@ -56,7 +56,7 @@ public sealed class FreehandShapeType : ShapeType
     public override IReadOnlyList<ParamDescriptor> Params { get; } =
     [
         new("smoothing", "Glättung", 0, 5, 2, IsInteger: true),
-        new("closed", "Striche schließen", 0, 1, 0, IsInteger: true),
+        ParamDescriptor.Choice("closed", "Striche schließen", ["Nein", "Ja"], 0),
     ];
 
     public override IReadOnlyList<TextParamDescriptor> TextParams { get; } =

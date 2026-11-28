@@ -167,7 +167,7 @@ public sealed class SpiralType : ShapeType
         new("turns", "Windungen", 0.5, 30, 5),
         new("inner", "Innenradius", 0, 0.9, 0.05),
         new("radius", "Radius", 0, 1.5, 0.9),
-        new("pingpong", "Hin und zurück", 0, 1, 1, IsInteger: true),
+        ParamDescriptor.Choice("pingpong", "Hin und zurück", ["Nein", "Ja"], 1),
     ];
 
     public override PathSet Build(ShapeDefinition s)

@@ -2,7 +2,7 @@
 
 Stand-Datei für nahtloses Weiterarbeiten. Abgehakt = funktioniert wirklich, Build + Tests grün.
 
-**Aktueller Meilenstein:** M6 (als Nächstes)
+**Aktueller Meilenstein:** M7 (als Nächstes)
 
 ## Verifikations-Hinweis
 Entwickelt wird in einer Linux-Cloud-Umgebung (.NET 10 SDK, `EnableWindowsTargeting`).
@@ -50,7 +50,14 @@ Diese Punkte sind pro Meilenstein unter „Auf Windows prüfen“ gelistet.
   - [x] Freihand-Zeichnen direkt auf dem Scope (Modus „✎ Zeichnen“), geglättet, mehrere Striche
   - Verifiziert (Linux): Build 0 Warnungen, 155 Tests grün
   - **Auf Windows prüfen:** Text-Shape tippen (Enter = neue Zeile), SVG laden, auf dem Scope zeichnen
-- [ ] **M6** 3D-Meshes (8 eingebaut) + OBJ-Import, Kanten-Deduplizierung, Zug-Optimierung
+- [x] **M6 3D-Meshes + OBJ-Import**
+  - [x] 8 eingebaute Körper: Würfel, Tetraeder, Oktaeder, Dodekaeder, Ikosaeder, Kugel, Torus, Zylinder
+  - [x] Drehung X/Y/Z, Dauerrotation in °/s, Perspektive, Größe – live pro Sample, ohne Neukompilieren
+  - [x] Kanten-Deduplizierung + Kanten-Filter (ebene Dreiecksdiagonalen weg), Zug-Optimierung über Euler-Wege (minimale Sprungzahl)
+  - [x] OBJ-Import (v, f mit v/vt/vn, negative Indizes, l), robust gegen kaputte Zeilen; „Importieren…“ für SVG und OBJ
+  - [x] Auswahllisten im Inspector für Körper, Ausrichtung, Ja/Nein-Parameter
+  - Verifiziert (Linux): Build 0 Warnungen, 180 Tests grün (u. a. jede Kante genau einmal, Würfel = 4 Züge, 0 Byte Allokation beim Drehen)
+  - **Auf Windows prüfen:** 3D-Körper drehen sich flüssig, OBJ-Datei laden, Auswahllisten funktionieren
 - [ ] **M7** Synth: MIDI, PC-Tastatur (QWERTZ), Klick-Klaviatur, 8 Stimmen, ADSR, Glide, Unisono, Drone
 - [ ] **M8** Modulation: 4+ LFOs, Matrix, 8 Makros, MIDI-Learn, Kontextmenü an jedem Regler
 - [ ] **M9** Effektkette pro Shape + Master, Drag & Drop, Bypass
@@ -69,3 +76,4 @@ Diese Punkte sind pro Meilenstein unter „Auf Windows prüfen“ gelistet.
 - 2026-11-28: M3 abgeschlossen (50 Tests grün). FPS auf echter Hardware noch zu bestätigen.
 - 2026-11-28: M4 abgeschlossen (132 Tests grün).
 - 2026-11-28: M5 abgeschlossen (155 Tests grün).
+- 2026-11-28: M6 abgeschlossen (180 Tests grün).

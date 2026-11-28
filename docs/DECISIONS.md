@@ -102,3 +102,26 @@ mit Hinweis übersprungen.
 Im Zeichenmodus wird beim ersten Strich eine neue Freihand-Shape angelegt; weitere Striche bis zum
 Ausschalten des Modus landen in derselben Shape. Punkte werden ausgedünnt (≥ 0,004 Einheiten,
 danach Vereinfachung) und per Chaikin geglättet (Regler „Glättung“).
+
+## D23 – 3D: Zugplanung über Euler-Wege
+Damit jede Kante genau einmal und mit möglichst wenigen Sprüngen gezeichnet wird, werden Knoten mit
+ungeradem Grad paarweise (räumlich nächster Partner) durch virtuelle Kanten verbunden; Hierholzer
+liefert dann einen Rundweg, der an den virtuellen Kanten aufgeschnitten wird. Ergebnis: pro
+Zusammenhangsteil höchstens (ungerade Knoten / 2) Züge – das Minimum. Die Züge werden per
+nächstem Nachbarn (mit Umkehr) sortiert. Das Ergebnis wird je Drahtgitter zwischengespeichert.
+
+## D24 – 3D wird live gedreht, Zeitachse in 3D
+Die Tabelle enthält Raumpunkte, gleichmäßig nach 3D-Weglänge verteilt (Sprünge mit Blanking-Tempo).
+Drehung (Grundwinkel + Rotation in °/s) und Perspektive werden pro Sample angewendet, die Drehmatrix
+nur einmal je Zeitpunkt. Dadurch dreht sich ein Körper flüssig, ohne die Szene neu zu kompilieren.
+Ecken-Verweilen gilt für 3D-Shapes nicht (würde sich bei Drehung ändern).
+
+## D25 – OBJ: Kanten-Filter statt aller Dreieckskanten
+Viele OBJ-Dateien bestehen aus Dreiecken; ihre Diagonalen auf ebenen Flächen sind keine echten
+Kanten. Der Regler „Kanten-Filter“ (Standard 1°) entfernt Kanten zwischen zwei fast gleich
+ausgerichteten Flächen. Obergrenze 10 000 Kanten (mehr kann ein Strahl nicht ruhig zeichnen).
+Der OBJ-Inhalt wird wie bei SVG in der Shape gespeichert.
+
+## D26 – Auswahlparameter
+Ganzzahlige Parameter mit festen Optionen (Körper, Ausrichtung, Ja/Nein) tragen eine Liste von
+Namen und erscheinen im Inspector als Auswahlliste statt als Regler. Gespeichert wird der Index.

@@ -46,6 +46,8 @@ public static class ShapeRegistry
         Register(new Text.TextShapeType());
         Register(new Import.SvgShapeType());
         Register(new Import.FreehandShapeType());
+        Register(new Meshes.BuiltinMeshShapeType());
+        Register(new Meshes.ObjMeshShapeType());
     }
 
     public static IEnumerable<ShapeType> All => Types.Values;
