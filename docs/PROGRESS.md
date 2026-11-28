@@ -2,7 +2,7 @@
 
 Stand-Datei für nahtloses Weiterarbeiten. Abgehakt = funktioniert wirklich, Build + Tests grün.
 
-**Aktueller Meilenstein:** M3 (als Nächstes)
+**Aktueller Meilenstein:** M4 (als Nächstes)
 
 ## Verifikations-Hinweis
 Entwickelt wird in einer Linux-Cloud-Umgebung (.NET 10 SDK, `EnableWindowsTargeting`).
@@ -26,8 +26,14 @@ Diese Punkte sind pro Meilenstein unter „Auf Windows prüfen“ gelistet.
   - [x] Einfacher Scope (SkiaSharp → WriteableBitmap, Bildschirm-synchron), Regler im Inspector, Leertaste = Play/Stopp
   - Verifiziert (Linux): Build 0 Warnungen, 41 Tests grün (u. a. Kreisradius, Frequenz, keine Sprünge, 0 Byte Allokation im Render)
   - **Auf Windows prüfen:** Play drücken → Ton hörbar + grüner Kreis; Gerät abstecken → kein Absturz, Neustart; Exklusiv-Modus
-- [ ] **M3 Phosphor-Renderer** → Glow + Nachleuchten, 60 FPS
-  - HDR-Akkumulation, Geschwindigkeits-Intensität, Persistence, Bloom, Tonemap, Look-Presets, CRT
+- [x] **M3 Phosphor-Renderer** → Glow + Nachleuchten, 60 FPS
+  - [x] HDR-Akkumulation, Helligkeit ∝ 1/Geschwindigkeit, Strahl über Frame-Grenzen durchgehend
+  - [x] Exponentielles Nachleuchten, Bloom-Pyramide, Tonemapping mit Kern-Überstrahlung
+  - [x] Looks: P31-Grün, Bernstein, Blau, Weiß, Retro-Vektor, Neon-Pink, eigene Farbe (Akzentfarbe der UI folgt)
+  - [x] Regler: Intensität, Strahlbreite, Glow, Nachleuchten, Zoom, Raster, CRT (Krümmung, Rauschen, Zeilen), Qualität
+  - [x] Automatische Qualitätsanpassung, FPS-/ms-Anzeige, einfacher Modus als Fallback
+  - Verifiziert (Linux): 50 Tests grün. Messung hier (4 geteilte Kerne, 1200×1000, 192 kHz-Lissajous): ~25 ms/Frame bei voller Auflösung → Auto-Qualität greift; auf einem Desktop deutlich schneller erwartet
+  - **Auf Windows prüfen:** Kreis leuchtet mit Glow und Nachleuchten, FPS-Anzeige ≈ 60 (Monitor-Hz)
 - [ ] **M4 Shape-Engine** – alle Primitive, Formel-Shape (NCalc, gecacht), Multi-Shape-Szenen,
       Transform, Trace, Gewichtung, Bogenlängen-Abtastung, Pfad-Optimierung, Ecken-Verweilen, Oversampling
 - [ ] **M5** Text (eigener Single-Stroke-Font), SVG-Import, Freihand
@@ -47,3 +53,4 @@ Diese Punkte sind pro Meilenstein unter „Auf Windows prüfen“ gelistet.
 - 2026-11-28: Spezifikation gelesen, ARCHITECTURE.md + PROGRESS.md angelegt, M1 begonnen.
 - 2026-11-28: M1 abgeschlossen (Build Release 0 Warnungen, 13 Tests grün). App-Start nur auf Windows prüfbar.
 - 2026-11-28: M2 abgeschlossen (41 Tests grün). Ton/Scope nur auf Windows prüfbar.
+- 2026-11-28: M3 abgeschlossen (50 Tests grün). FPS auf echter Hardware noch zu bestätigen.

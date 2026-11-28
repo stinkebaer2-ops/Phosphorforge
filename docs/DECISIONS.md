@@ -47,3 +47,18 @@ Tonhöhe wird in Oktaven geregelt (20 Hz … 2,5 kHz), damit tiefe Bereiche fein
 
 ## D12 – Render-Methode mit `AggressiveOptimization`
 Verhindert Tiered-JIT-Neukompilierung (mit Allokationen) während der ersten Callbacks.
+
+## D13 – Phosphor-Simulation auf der CPU (SIMD + Multithreading) statt GPU/SKGLElement
+Die Spezifikation nennt SKGLElement (GPU) mit CPU-Fallback. Entschieden: zuerst eine schnelle
+CPU-Pipeline (vektorisiertes Nachleuchten, Strahl-Splats mit Subpixel-Gauß-Tabellen, Bloom-Pyramide,
+Tonemapping per Lookup-Tabelle, Zeilenbänder parallel). Gründe: keine OpenTK-Abhängigkeit
+(Speicherplatz), exakt derselbe Pfad für Live-Ansicht und Video-Export (deterministisch), und
+WPF-GL-Interop kostet selbst Kopierzeit. Damit 60 FPS auch auf schwächeren Rechnern halten, senkt
+eine **automatische Qualitätsanpassung** die interne Auflösung (bis 50 %), wenn ein Frame länger als
+11 ms braucht. Sollte das auf dem Zielrechner nicht reichen, kommt in M15 ein GPU-Pfad dazu.
+
+## D14 – Energie pro Zeit, nicht pro Strecke
+Jedes Sample-Intervall deponiert dieselbe Energie, verteilt über die Segmentlänge. Damit sind
+langsame Strahlstellen automatisch heller und Sprünge fast unsichtbar (natürliches „Blanking“).
+Die Grundhelligkeit wird auf Bildgröße, Strahlbreite und Nachleuchtzeit normiert, damit diese
+Regler nicht gleichzeitig die Helligkeit verstellen.

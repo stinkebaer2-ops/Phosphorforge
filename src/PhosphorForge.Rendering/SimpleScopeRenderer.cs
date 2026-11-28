@@ -83,7 +83,8 @@ public sealed class SimpleScopeRenderer : IDisposable
         _glowFilter?.Dispose();
     }
 
-    internal static SKColor ToSkColor(LinearColor c)
+    /// <summary>Lineare Farbe → sRGB-SKColor.</summary>
+    public static SKColor ToSkColor(LinearColor c)
     {
         static byte ToSrgb(float v)
         {

@@ -88,9 +88,11 @@ So ist die Strahlgeschwindigkeit konstant und das Bild gleichmäßig hell.
 4. Bloom: mehrstufiger Gauß-Blur (Downsample-Kette), additiv zurückmischen.
 5. Tonemapping (Reinhard/ACES-artig) + Phosphorfarbe → Bild; optional CRT (Krümmung, Rauschen, Raster).
 
-GPU-Pfad: SkiaSharp-GPU-Surface (`SKGLElement`), Linien additiv mit `SKBlendMode.Plus`,
-Blur über `SKImageFilter`, Tonemap per `SKRuntimeEffect` (SkSL). CPU-Fallback: dieselbe Pipeline
-auf einem Raster-Surface. Offline-Video-Export nutzt den CPU/Raster-Pfad deterministisch.
+Umsetzung (siehe DECISIONS D13): CPU-Pipeline in `PhosphorSimulator` (SIMD-Nachleuchten, Strahl-Splats
+mit Subpixel-Gauß-Tabellen, Bloom-Pyramide, Tonemapping per Lookup-Tabelle, parallel in Zeilenbändern).
+`PhosphorRenderer` hält die interne Auflösung (automatische Qualitätsanpassung für 60 FPS) und
+legt das Raster in Bildschirmauflösung darüber. In der App rendert `SkiaHost` direkt in eine
+`WriteableBitmap`, synchron zu `CompositionTarget.Rendering`. Video-Export nutzt denselben Pfad.
 
 ## 6. Modell, Persistenz, Undo
 

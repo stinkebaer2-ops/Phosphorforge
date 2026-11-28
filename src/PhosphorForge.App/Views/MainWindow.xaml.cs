@@ -20,6 +20,7 @@ public partial class MainWindow : Window
         DataContext = viewModel;
         viewModel.PropertyChanged += OnViewModelPropertyChanged;
         Scope.PaintSurface += (_, e) => scope.Render(e.Canvas, e.Width, e.Height);
+        viewModel.Scope.FpsSource = () => Scope.FramesPerSecond;
     }
 
     protected override void OnPreviewKeyDown(KeyEventArgs e)
