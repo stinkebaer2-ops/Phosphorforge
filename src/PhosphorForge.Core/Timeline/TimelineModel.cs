@@ -121,6 +121,7 @@ public sealed class NoteEvent
 
     public double Velocity { get; set; } = 0.8;
 
+    [System.Text.Json.Serialization.JsonIgnore]
     public double End => Start + Length;
 }
 
@@ -144,5 +145,6 @@ public sealed class TimelineModel
 
     public List<AutomationLane> Lanes { get; set; } = [];
 
+    [System.Text.Json.Serialization.JsonIgnore]
     public double SecondsPerBeat => 60.0 / Math.Clamp(Bpm, 20, 400);
 }

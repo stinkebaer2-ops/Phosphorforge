@@ -32,6 +32,7 @@ public partial class MainWindow : Window
         viewModel.Synth.NoteDisplayChanged += (_, n) => PianoKeys.SetActive(n.Note, n.On);
         Scope.PaintSurface += (_, e) => scope.Render(e.Canvas, e.Width, e.Height);
         viewModel.Scope.FpsSource = () => Scope.FramesPerSecond;
+        Loaded += OnLoaded;
     }
 
     protected override void OnPreviewKeyDown(KeyEventArgs e)
@@ -76,8 +77,20 @@ public partial class MainWindow : Window
         base.OnDeactivated(e);
     }
 
+    protected override void OnClosing(CancelEventArgs e)
+    {
+        // Ungespeicherte Änderungen: speichern, verwerfen oder Schließen abbrechen.
+        if (!_viewModel.Project.ConfirmDiscard())
+        {
+            e.Cancel = true;
+        }
+
+        base.OnClosing(e);
+    }
+
     protected override void OnClosed(EventArgs e)
     {
+        _viewModel.Project.EndSession();
         _viewModel.Synth.Dispose();
         _viewModel.Audio.Dispose();
         base.OnClosed(e);
@@ -110,6 +123,21 @@ public partial class MainWindow : Window
             TimelineSplitter.Visibility = Visibility.Collapsed;
         }
     }
+
+    private void OnLoaded(object sender, RoutedEventArgs e)
+    {
+        Loaded -= OnLoaded;
+        _viewModel.Project.StartSession();
+
+        // Doppelklick auf eine .pfproj-Datei: Pfad kommt als Argument.
+        var args = Environment.GetCommandLineArgs();
+        if (args.Length > 1 && args[1].EndsWith(".pfproj", StringComparison.OrdinalIgnoreCase) && File.Exists(args[1]))
+        {
+            _viewModel.Project.OpenPath(args[1], confirmed: false);
+        }
+    }
+
+    private void OnExitClick(object sender, RoutedEventArgs e) => Close();
 
     // ---------- Timeline ----------
     private void OnTimelineSeek(object? sender, double beat) => _viewModel.Timeline.Seek(beat);

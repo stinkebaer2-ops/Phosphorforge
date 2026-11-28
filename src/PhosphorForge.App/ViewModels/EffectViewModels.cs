@@ -15,6 +15,9 @@ public interface IResettable
 /// <summary>Ein Parameter eines Effekts (gleiche Eigenschaften wie <see cref="ParamViewModel"/>, damit dieselbe Vorlage passt).</summary>
 public sealed partial class EffectParamViewModel(EffectDefinition effect, ParamDescriptor descriptor, Action changed) : ObservableObject, IResettable
 {
+    /// <summary>Id des Effekts (für gespeicherte MIDI-Zuordnungen).</summary>
+    public Guid EffectId => effect.Id;
+
     public ParamDescriptor Descriptor { get; } = descriptor;
 
     public string Label => Descriptor.DisplayName;
@@ -122,6 +125,24 @@ public sealed partial class EffectChainViewModel : ObservableObject
                 Effects.Add(new EffectViewModel(this, d));
             }
         }
+    }
+
+    /// <summary>Ersetzt die ganze Kette (Projekt laden, Undo).</summary>
+    public void Reload(IEnumerable<EffectDefinition> definitions)
+    {
+        _model.Clear();
+        Effects.Clear();
+        foreach (var d in definitions)
+        {
+            if (EffectRegistry.TryGet(d.TypeId, out _))
+            {
+                _model.Add(d);
+                Effects.Add(new EffectViewModel(this, d));
+            }
+        }
+
+        OnPropertyChanged(nameof(HasEffects));
+        _changed();
     }
 
     public IReadOnlyList<EffectType> AvailableTypes { get; }

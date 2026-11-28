@@ -296,6 +296,16 @@ public sealed partial class SceneViewModel : ObservableObject
         ScheduleCompile();
     }
 
+    /// <summary>Fügt eine Kopie einer Shape hinzu (z. B. aus einem Preset), mit neuen Ids und eindeutigem Namen.</summary>
+    public void AddShapeCopy(ShapeDefinition template, string name)
+    {
+        var copy = template.Clone();
+        copy.Name = UniqueName(string.IsNullOrWhiteSpace(name) ? copy.Type.DisplayName : name);
+        copy.Effects = [.. template.Effects.Select(e => e.Clone())];
+        SelectedShape = AddShapeInternal(copy);
+        ScheduleCompile();
+    }
+
     private ShapeItemViewModel AddShapeInternal(ShapeDefinition shape)
     {
         Model.Shapes.Add(shape);

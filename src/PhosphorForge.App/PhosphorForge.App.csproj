@@ -17,4 +17,8 @@
     <PackageReference Include="Serilog" />
     <PackageReference Include="Serilog.Sinks.File" />
   </ItemGroup>
+  <ItemGroup>
+    <!-- Mitgelieferte Presets neben die exe kopieren (Ordner presets\). -->
+    <Content Include="..\..\presets\**\*.pfpreset" Link="presets\%(RecursiveDir)%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
 </Project>

@@ -2,7 +2,7 @@
 
 Stand-Datei für nahtloses Weiterarbeiten. Abgehakt = funktioniert wirklich, Build + Tests grün.
 
-**Aktueller Meilenstein:** M11 (als Nächstes)
+**Aktueller Meilenstein:** M12 (als Nächstes)
 
 ## Verifikations-Hinweis
 Entwickelt wird in einer Linux-Cloud-Umgebung (.NET 10 SDK, `EnableWindowsTargeting`).
@@ -87,7 +87,14 @@ Diese Punkte sind pro Meilenstein unter „Auf Windows prüfen“ gelistet.
   - [x] Metronom-Klick (Taktanfang höher), Lautstärke einstellbar, Stück-Ende ohne Loop hält an
   - Verifiziert (Linux): Build 0 Warnungen, 235 Tests grün (u. a. Kurvenformen, Notenzeitpunkte bei 120 BPM, Loop schlägt Noten neu an, Seek startet keine halben Noten, Metronom 1 Klick pro Schlag, Transport-Befehle der Engine)
   - **Auf Windows prüfen:** Noten zeichnen und abspielen (Leertaste), Loop per Umschalt+Ziehen im Lineal, Automationsspur „Stern: Zacken“ zeichnen und Regler mitlaufen sehen, Metronom hörbar
-- [ ] **M11** Projekte (.pfproj), Presets (.pfpreset), Preset-Browser, Autosave, Undo/Redo komplett
+- [x] **M11 Projekte, Presets, Undo/Redo**
+  - [x] Projektdatei .pfproj: ZIP mit `project.json` (Formatversion, Migrationskette) und `assets/` für große eingebettete Daten (SVG, OBJ, Freihand); speichert Szene, Signal, Synth, Modulation (LFOs, Makros, Matrix, MIDI-Zuordnungen), Master-Effekte, Look, Timeline
+  - [x] Menü Datei (Neu, Öffnen, Zuletzt geöffnet, Speichern, Speichern unter, Presets speichern, Beenden) und Bearbeiten (Rückgängig/Wiederholen mit Beschreibung); Strg+N/O/S/Umschalt+S/Z/Y; Titel mit * bei ungespeicherten Änderungen; Rückfrage beim Schließen
+  - [x] Undo/Redo für alle Änderungen (Regler, Shapes, Effekte, Modulation, Timeline, MIDI) – ein Regler-Zug = ein Schritt
+  - [x] Autosave alle 2 Minuten (nur bei Änderungen, im Hintergrund), Notfall-Sicherung bei Absturz, Wiederherstellung beim nächsten Start
+  - [x] Presets .pfpreset (Shape oder ganze Szene), Preset-Browser im Reiter „PRESETS“: Kategorien, Suche, Favoriten ★, Anwenden per Doppelklick, eigene Presets speichern/löschen
+  - Verifiziert (Linux): Build 0 Warnungen, 249 Tests grün (u. a. Speichern→Laden identisch, Assets im ZIP, unbekannte Typen mit Hinweis, neuere Formatversion abgelehnt, Migrationen, atomares Schreiben, Preset-Suche/Sortierung, Undo-Grenzen)
+  - **Auf Windows prüfen:** Projekt speichern/öffnen, Strg+Z nach Reglerzug und nach „Shape löschen“, App per Task-Manager beenden → Wiederherstellung angeboten, Preset speichern und wieder anwenden, Menüfarben lesbar
 - [ ] **M12** Export WAV/FLAC/MP4 (ffmpeg), Echtzeit-Aufnahme, Audio-Import
 - [ ] **M13** UI-Feinschliff, Willkommensbildschirm, DE/EN, Shortcuts (F1), Vollbild (F11)
 - [ ] **M14** 20 Presets + 3 Demo-Projekte
@@ -106,3 +113,4 @@ Diese Punkte sind pro Meilenstein unter „Auf Windows prüfen“ gelistet.
 - 2026-11-28: M8 abgeschlossen (215 Tests grün).
 - 2026-11-28: M9 abgeschlossen (225 Tests grün).
 - 2026-11-28: M10 abgeschlossen (235 Tests grün).
+- 2026-11-28: M11 abgeschlossen (249 Tests grün).

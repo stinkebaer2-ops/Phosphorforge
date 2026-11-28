@@ -92,9 +92,48 @@
     </Window.Resources>
     <Window.InputBindings>
         <KeyBinding Key="T" Modifiers="Ctrl" Command="{Binding ToggleTimelineCommand}" />
+        <KeyBinding Key="N" Modifiers="Ctrl" Command="{Binding Project.NewCommand}" />
+        <KeyBinding Key="O" Modifiers="Ctrl" Command="{Binding Project.OpenCommand}" />
+        <KeyBinding Key="S" Modifiers="Ctrl" Command="{Binding Project.SaveCommand}" />
+        <KeyBinding Key="S" Modifiers="Ctrl+Shift" Command="{Binding Project.SaveAsCommand}" />
+        <KeyBinding Key="Z" Modifiers="Ctrl" Command="{Binding Project.UndoCommand}" />
+        <KeyBinding Key="Y" Modifiers="Ctrl" Command="{Binding Project.RedoCommand}" />
+        <KeyBinding Key="Z" Modifiers="Ctrl+Shift" Command="{Binding Project.RedoCommand}" />
     </Window.InputBindings>
 
     <DockPanel>
+        <!-- Menü -->
+        <Menu DockPanel.Dock="Top">
+            <MenuItem Header="_Datei">
+                <MenuItem Header="_Neu" InputGestureText="Strg+N" Command="{Binding Project.NewCommand}" />
+                <MenuItem Header="Ö_ffnen…" InputGestureText="Strg+O" Command="{Binding Project.OpenCommand}" />
+                <MenuItem Header="_Zuletzt geöffnet" ItemsSource="{Binding Project.RecentProjects}" IsEnabled="{Binding Project.HasRecentProjects}">
+                    <MenuItem.ItemContainerStyle>
+                        <Style TargetType="MenuItem" BasedOn="{StaticResource {x:Type MenuItem}}">
+                            <Setter Property="Header" Value="{Binding}" />
+                            <Setter Property="Command" Value="{Binding DataContext.Project.OpenRecentCommand, RelativeSource={RelativeSource AncestorType=Window}}" />
+                            <Setter Property="CommandParameter" Value="{Binding}" />
+                        </Style>
+                    </MenuItem.ItemContainerStyle>
+                </MenuItem>
+                <Separator />
+                <MenuItem Header="_Speichern" InputGestureText="Strg+S" Command="{Binding Project.SaveCommand}" />
+                <MenuItem Header="Speichern _unter…" InputGestureText="Strg+Umschalt+S" Command="{Binding Project.SaveAsCommand}" />
+                <Separator />
+                <MenuItem Header="Szene als _Preset speichern…" Command="{Binding Presets.SaveScenePresetCommand}" />
+                <MenuItem Header="Shape als P_reset speichern…" Command="{Binding Presets.SaveShapePresetCommand}" />
+                <Separator />
+                <MenuItem Header="_Beenden" InputGestureText="Alt+F4" Click="OnExitClick" />
+            </MenuItem>
+            <MenuItem Header="_Bearbeiten">
+                <MenuItem Header="{Binding Project.UndoText}" InputGestureText="Strg+Z" Command="{Binding Project.UndoCommand}" />
+                <MenuItem Header="{Binding Project.RedoText}" InputGestureText="Strg+Y" Command="{Binding Project.RedoCommand}" />
+            </MenuItem>
+            <MenuItem Header="_Ansicht">
+                <MenuItem Header="_Timeline ein/aus" InputGestureText="Strg+T" Command="{Binding ToggleTimelineCommand}" />
+            </MenuItem>
+        </Menu>
+
         <!-- Transportleiste -->
         <Border DockPanel.Dock="Top" Background="{StaticResource PanelHeaderBrush}"
                 BorderBrush="{StaticResource BorderBrush}" BorderThickness="0,0,0,1" Padding="10,6">
@@ -176,61 +215,122 @@
 
                 <!-- Links: Szenen & Shapes -->
                 <Border Grid.Column="0" Style="{StaticResource Panel}">
-                    <DockPanel DataContext="{Binding Scene}">
-                        <TextBlock DockPanel.Dock="Top" Style="{StaticResource PanelHeaderText}" Text="SZENEN &amp; SHAPES" />
-                        <StackPanel DockPanel.Dock="Top" Margin="8,0,8,6">
-                            <TextBox Text="{Binding SceneName, UpdateSourceTrigger=PropertyChanged}" ToolTip="Name der Szene" />
-                            <Grid Margin="0,6,0,0">
-                                <ComboBox ItemsSource="{Binding ShapeTypes}" SelectedItem="{Binding ShapeTypeToAdd}"
-                                          DisplayMemberPath="DisplayName" ToolTip="Shape hinzufügen" />
-                                <TextBlock Margin="8,0,0,0" VerticalAlignment="Center" IsHitTestVisible="False"
-                                           Foreground="Black" Text="＋ Shape hinzufügen" />
-                            </Grid>
-                            <UniformGrid Margin="0,6,0,0" Columns="2">
-                                <Button Content="Importieren…" Click="OnImportClick" Margin="0,0,2,0"
-                                        ToolTip="SVG-Grafik oder 3D-Modell (OBJ) als Shape laden" />
-                                <ToggleButton Content="✎ Zeichnen" IsChecked="{Binding IsDrawing}" Margin="2,0,0,0"
-                                              ToolTip="Mit der Maus direkt auf den Scope zeichnen. Jeder Strich wird Teil einer neuen Freihand-Shape." />
-                            </UniformGrid>
-                            <UniformGrid Margin="0,6,0,0" Columns="4">
-                                <Button Content="↑" Command="{Binding MoveUpCommand}" ToolTip="Nach oben (früher zeichnen)" Margin="0,0,2,0" />
-                                <Button Content="↓" Command="{Binding MoveDownCommand}" ToolTip="Nach unten (später zeichnen)" Margin="2,0" />
-                                <Button Content="⧉" Command="{Binding DuplicateShapeCommand}" ToolTip="Duplizieren" Margin="2,0" />
-                                <Button Content="✕" Command="{Binding RemoveShapeCommand}" ToolTip="Löschen (Entf)" Margin="2,0,0,0" />
-                            </UniformGrid>
-                        </StackPanel>
-                        <TextBlock DockPanel.Dock="Bottom" Margin="8,4" FontSize="10" TextWrapping="Wrap"
-                                   Foreground="{StaticResource MutedTextBrush}" Text="{Binding CompileInfo}" />
-                        <ListBox ItemsSource="{Binding Shapes}" SelectedItem="{Binding SelectedShape}"
-                                 Background="Transparent" BorderThickness="0" Margin="4,0">
-                            <ListBox.InputBindings>
-                                <KeyBinding Key="Delete" Command="{Binding RemoveShapeCommand}" />
-                            </ListBox.InputBindings>
-                            <ListBox.ItemTemplate>
-                                <DataTemplate>
-                                    <DockPanel>
-                                        <CheckBox DockPanel.Dock="Left" IsChecked="{Binding Enabled}" VerticalAlignment="Center" Margin="0,0,6,0" ToolTip="Aktiv" />
-                                        <TextBlock DockPanel.Dock="Right" Text="⚠" Foreground="OrangeRed" Margin="4,0,0,0" ToolTip="Fehler – Details im Inspector">
+                    <TabControl>
+                        <TabItem Header="SHAPES">
+                            <DockPanel DataContext="{Binding Scene}" Margin="0,6,0,0">
+                                <StackPanel DockPanel.Dock="Top" Margin="8,0,8,6">
+                                    <TextBox Text="{Binding SceneName, UpdateSourceTrigger=PropertyChanged}" ToolTip="Name der Szene" />
+                                    <Grid Margin="0,6,0,0">
+                                        <ComboBox ItemsSource="{Binding ShapeTypes}" SelectedItem="{Binding ShapeTypeToAdd}"
+                                                  DisplayMemberPath="DisplayName" ToolTip="Shape hinzufügen" />
+                                        <TextBlock Margin="8,0,0,0" VerticalAlignment="Center" IsHitTestVisible="False"
+                                                   Foreground="Black" Text="＋ Shape hinzufügen" />
+                                    </Grid>
+                                    <UniformGrid Margin="0,6,0,0" Columns="2">
+                                        <Button Content="Importieren…" Click="OnImportClick" Margin="0,0,2,0"
+                                                ToolTip="SVG-Grafik oder 3D-Modell (OBJ) als Shape laden" />
+                                        <ToggleButton Content="✎ Zeichnen" IsChecked="{Binding IsDrawing}" Margin="2,0,0,0"
+                                                      ToolTip="Mit der Maus direkt auf den Scope zeichnen. Jeder Strich wird Teil einer neuen Freihand-Shape." />
+                                    </UniformGrid>
+                                    <UniformGrid Margin="0,6,0,0" Columns="4">
+                                        <Button Content="↑" Command="{Binding MoveUpCommand}" ToolTip="Nach oben (früher zeichnen)" Margin="0,0,2,0" />
+                                        <Button Content="↓" Command="{Binding MoveDownCommand}" ToolTip="Nach unten (später zeichnen)" Margin="2,0" />
+                                        <Button Content="⧉" Command="{Binding DuplicateShapeCommand}" ToolTip="Duplizieren" Margin="2,0" />
+                                        <Button Content="✕" Command="{Binding RemoveShapeCommand}" ToolTip="Löschen (Entf)" Margin="2,0,0,0" />
+                                    </UniformGrid>
+                                </StackPanel>
+                                <TextBlock DockPanel.Dock="Bottom" Margin="8,4" FontSize="10" TextWrapping="Wrap"
+                                           Foreground="{StaticResource MutedTextBrush}" Text="{Binding CompileInfo}" />
+                                <ListBox ItemsSource="{Binding Shapes}" SelectedItem="{Binding SelectedShape}"
+                                         Background="Transparent" BorderThickness="0" Margin="4,0">
+                                    <ListBox.InputBindings>
+                                        <KeyBinding Key="Delete" Command="{Binding RemoveShapeCommand}" />
+                                    </ListBox.InputBindings>
+                                    <ListBox.ItemTemplate>
+                                        <DataTemplate>
+                                            <DockPanel>
+                                                <CheckBox DockPanel.Dock="Left" IsChecked="{Binding Enabled}" VerticalAlignment="Center" Margin="0,0,6,0" ToolTip="Aktiv" />
+                                                <TextBlock DockPanel.Dock="Right" Text="⚠" Foreground="OrangeRed" Margin="4,0,0,0" ToolTip="Fehler – Details im Inspector">
+                                                    <TextBlock.Style>
+                                                        <Style TargetType="TextBlock">
+                                                            <Setter Property="Visibility" Value="Collapsed" />
+                                                            <Style.Triggers>
+                                                                <DataTrigger Binding="{Binding HasAnyError}" Value="True">
+                                                                    <Setter Property="Visibility" Value="Visible" />
+                                                                </DataTrigger>
+                                                            </Style.Triggers>
+                                                        </Style>
+                                                    </TextBlock.Style>
+                                                </TextBlock>
+                                                <StackPanel>
+                                                    <TextBlock Text="{Binding Name}" />
+                                                    <TextBlock FontSize="10" Foreground="{StaticResource MutedTextBrush}" Text="{Binding TypeName}" />
+                                                </StackPanel>
+                                            </DockPanel>
+                                        </DataTemplate>
+                                    </ListBox.ItemTemplate>
+                                </ListBox>
+                            </DockPanel>
+                        </TabItem>
+                        <TabItem Header="PRESETS">
+                            <DockPanel DataContext="{Binding Presets}" Margin="0,6,0,0">
+                                <StackPanel DockPanel.Dock="Top" Margin="8,0,8,6">
+                                    <Grid>
+                                        <TextBox x:Name="PresetSearch" Text="{Binding SearchText, UpdateSourceTrigger=PropertyChanged}" ToolTip="Suchen nach Name, Kategorie, Schlagwort" />
+                                        <TextBlock Margin="6,0,0,0" VerticalAlignment="Center" IsHitTestVisible="False" Foreground="{StaticResource MutedTextBrush}" Text="🔍 Suchen …">
                                             <TextBlock.Style>
                                                 <Style TargetType="TextBlock">
                                                     <Setter Property="Visibility" Value="Collapsed" />
                                                     <Style.Triggers>
-                                                        <DataTrigger Binding="{Binding HasAnyError}" Value="True">
+                                                        <DataTrigger Binding="{Binding Text, ElementName=PresetSearch}" Value="">
                                                             <Setter Property="Visibility" Value="Visible" />
                                                         </DataTrigger>
                                                     </Style.Triggers>
                                                 </Style>
                                             </TextBlock.Style>
                                         </TextBlock>
-                                        <StackPanel>
-                                            <TextBlock Text="{Binding Name}" />
-                                            <TextBlock FontSize="10" Foreground="{StaticResource MutedTextBrush}" Text="{Binding TypeName}" />
-                                        </StackPanel>
-                                    </DockPanel>
-                                </DataTemplate>
-                            </ListBox.ItemTemplate>
-                        </ListBox>
-                    </DockPanel>
+                                    </Grid>
+                                    <ComboBox Margin="0,6,0,0" ItemsSource="{Binding Categories}" SelectedItem="{Binding SelectedCategory}" />
+                                </StackPanel>
+                                <StackPanel DockPanel.Dock="Bottom" Margin="8,4,8,6">
+                                    <TextBlock FontSize="10" TextWrapping="Wrap" Foreground="{StaticResource MutedTextBrush}" Text="{Binding Selected.Details}" />
+                                    <Button Margin="0,6,0,0" Content="Anwenden" Command="{Binding ApplyCommand}"
+                                            ToolTip="Shape-Preset: wird hinzugefügt. Szenen-Preset: ersetzt Bild und Klang (Noten bleiben). Strg+Z macht es rückgängig." />
+                                    <UniformGrid Margin="0,4,0,0" Columns="2">
+                                        <Button Content="Shape speichern…" Margin="0,0,2,0" Command="{Binding SaveShapePresetCommand}" ToolTip="Ausgewählte Shape als Preset speichern" />
+                                        <Button Content="Szene speichern…" Margin="2,0,0,0" Command="{Binding SaveScenePresetCommand}" ToolTip="Szene mit Synth, Modulation, Effekten und Look als Preset speichern" />
+                                    </UniformGrid>
+                                    <UniformGrid Margin="0,4,0,0" Columns="3">
+                                        <Button Content="Löschen" Margin="0,0,2,0" Command="{Binding DeleteCommand}" ToolTip="Eigenes Preset löschen (mitgelieferte bleiben)" />
+                                        <Button Content="Ordner" Margin="2,0" Command="{Binding OpenFolderCommand}" ToolTip="Ordner mit eigenen Presets öffnen" />
+                                        <Button Content="↻" Margin="2,0,0,0" Command="{Binding RefreshCommand}" ToolTip="Liste neu einlesen" />
+                                    </UniformGrid>
+                                    <TextBlock Margin="0,4,0,0" FontSize="10" TextWrapping="Wrap" Foreground="{StaticResource MutedTextBrush}" Text="{Binding StatusText}" />
+                                </StackPanel>
+                                <ListBox ItemsSource="{Binding Items}" SelectedItem="{Binding Selected}" Background="Transparent" BorderThickness="0" Margin="4,0"
+                                         HorizontalContentAlignment="Stretch">
+                                    <ListBox.ItemTemplate>
+                                        <DataTemplate>
+                                            <DockPanel Background="Transparent" ToolTip="Doppelklick = anwenden">
+                                                <DockPanel.InputBindings>
+                                                    <MouseBinding Gesture="LeftDoubleClick" Command="{Binding DataContext.ApplyCommand, RelativeSource={RelativeSource AncestorType=ListBox}}" CommandParameter="{Binding}" />
+                                                </DockPanel.InputBindings>
+                                                <Button DockPanel.Dock="Left" Content="{Binding FavoriteGlyph}" Padding="3,0" Margin="0,0,6,0" VerticalAlignment="Center"
+                                                        Background="Transparent" BorderThickness="0" Foreground="Gold" Focusable="False" ToolTip="Favorit"
+                                                        Command="{Binding DataContext.ToggleFavoriteCommand, RelativeSource={RelativeSource AncestorType=ListBox}}" CommandParameter="{Binding}" />
+                                                <StackPanel>
+                                                    <TextBlock Text="{Binding Name}" TextTrimming="CharacterEllipsis" />
+                                                    <TextBlock FontSize="10" Foreground="{StaticResource MutedTextBrush}">
+                                                        <Run Text="{Binding KindText, Mode=OneWay}" /><Run Text=" · " /><Run Text="{Binding Category, Mode=OneWay}" />
+                                                    </TextBlock>
+                                                </StackPanel>
+                                            </DockPanel>
+                                        </DataTemplate>
+                                    </ListBox.ItemTemplate>
+                                </ListBox>
+                            </DockPanel>
+                        </TabItem>
+                    </TabControl>
                 </Border>
 
                 <GridSplitter Grid.Column="1" ResizeDirection="Columns" />

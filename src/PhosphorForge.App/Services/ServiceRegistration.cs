@@ -28,6 +28,10 @@ public static class ServiceRegistration
         services.AddSingleton<SynthViewModel>();
         services.AddSingleton<ModulationViewModel>();
         services.AddSingleton<TimelineViewModel>();
+        services.AddSingleton<SettingsService>();
+        services.AddSingleton<IUserDialogs, WpfUserDialogs>();
+        services.AddSingleton<ProjectViewModel>();
+        services.AddSingleton<PresetBrowserViewModel>();
         services.AddSingleton<MainViewModel>();
         services.AddSingleton<MainWindow>();
 

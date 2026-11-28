@@ -209,3 +209,40 @@ Der Klick wird nach Lautstärke/Limiter auf beide Kanäle addiert (sichtbar als 
 Mitte) – nur zur Orientierung beim Spielen. Der Export (M12) rendert ohne Metronom.
 Ändert man Noten während der Wiedergabe, werden klingende Noten der Sequenz beendet, damit keine
 Note hängen bleibt, deren Note-Off nicht mehr existiert.
+
+## D40 – Undo über Projekt-Schnappschüsse
+Statt für jede Eigenschaft eigene Befehle zu schreiben, wird der Projektzustand alle 250 ms als
+JSON gelesen. Ist er zweimal hintereinander gleich (Regler steht still, keine Maustaste gedrückt)
+und anders als der letzte Stand, entsteht ein `SnapshotCommand` (vorher/nachher) im `UndoService`.
+Vorteil: wirklich *jede* Änderung ist rückgängig zu machen – egal ob per Maus, Tastatur, MIDI oder
+Preset –, ein Regler-Zug ist genau ein Schritt, und neue Funktionen sind automatisch abgedeckt.
+Kosten: ein JSON-Vergleich pro Viertelsekunde (wenige KB, bei großen OBJ-Modellen einige 100 KB).
+Verlauf: höchstens 200 Schritte bzw. 128 MB. Die Beschreibung („„Stern“ geändert“, „Synth“) wird aus
+dem Unterschied der beiden Stände abgeleitet. Bewegt Automation während der Wiedergabe die Regler,
+entstehen keine Schritte. Textfelder behalten ihr eigenes Strg+Z.
+
+## D41 – Projektformat
+`.pfproj` = ZIP mit `project.json` (camelCase, Aufzählungen als Text, `formatVersion`) und `assets/`.
+Eingebettete Daten ab 256 Zeichen (SVG-Inhalt, OBJ, Freihand-Punkte) liegen als eigene Einträge
+daneben. Migrationen laufen auf dem JSON-Baum (Schritt n → n+1); Dateien neuerer Versionen werden
+mit klarer Meldung abgelehnt. Unbekannte Shape-/Effekttypen werden übersprungen und gemeldet,
+fehlende Teile mit Standardwerten ergänzt. Gespeichert wird über eine Zwischendatei, damit ein
+Absturz beim Schreiben die alte Datei nicht zerstört.
+Nicht im Projekt (Programmeinstellungen bzw. Bedienzustand): Audio- und MIDI-Gerät, Oktave der
+PC-Tastatur, Scope-Qualität, Metronom an/aus, Auswahl und Zoom. MIDI-Zuordnungen werden mit stabilen
+Zielnamen gespeichert („audio“, „macro:2“, „shape:{id}:{param}“ …).
+
+## D42 – Presets: Shape oder ganze Szene
+Shape-Presets werden zur Szene hinzugefügt (neue Ids, eindeutiger Name). Szenen-Presets enthalten
+Szene, Signal, Synth, Modulation, Master-Effekte und Look und ersetzen diese; Noten und Automation
+bleiben erhalten (sie gehören zum Stück, nicht zum Klang). Beides ist ein Undo-Schritt.
+Mitgelieferte Presets liegen schreibgeschützt neben der exe (`presets\`), eigene unter
+`%APPDATA%\PhosphorForge\presets`. Favoriten stehen in `settings.json` (Schlüssel aus Herkunft
+und Dateiname), damit mitgelieferte Dateien nicht verändert werden müssen.
+
+## D43 – Autosave und Wiederherstellung
+Beim Start wird `autosave\session.lock` angelegt. Alle 2 Minuten wird – nur bei Änderungen – eine
+Sicherung im Hintergrund geschrieben (Daten auf dem UI-Thread eingefroren); der Absturz-Handler
+schreibt zusätzlich eine Notfall-Sicherung. Normales Beenden löscht beides. Findet der nächste
+Start Sperrdatei und Sicherung, wird die Wiederherstellung angeboten; der wiederhergestellte Stand
+gilt als ungespeichert.

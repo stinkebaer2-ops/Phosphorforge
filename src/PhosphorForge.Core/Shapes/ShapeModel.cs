@@ -54,6 +54,7 @@ public sealed class ShapeDefinition
     /// <summary>Effektkette dieser Shape (Reihenfolge = Verarbeitungsreihenfolge).</summary>
     public List<Effects.EffectDefinition> Effects { get; set; } = [];
 
+    [System.Text.Json.Serialization.JsonIgnore]
     public ShapeType Type => ShapeRegistry.Get(TypeId);
 
     public double Get(string key)

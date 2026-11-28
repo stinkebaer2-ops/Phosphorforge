@@ -176,6 +176,10 @@ public sealed record MidiMapping(int Controller, IParamTarget Target)
 /// <summary>Setzt eine Eigenschaft eines ViewModels (per Reflection) über einen normierten Wert 0..1.</summary>
 public sealed class PropertyParamTarget(object source, PropertyInfo property, double min, double max, string name) : IParamTarget
 {
+    public double Min => min;
+
+    public double Max => max;
+
     public object Source { get; } = source;
 
     public string PropertyName => property.Name;

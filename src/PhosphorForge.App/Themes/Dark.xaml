@@ -66,6 +66,34 @@
     </Style>
 
     <!-- Schlichte, dunkle Reiter für das untere Panel -->
+    <!-- Menüleiste dunkel; aufklappende Menüs behalten das helle Systemaussehen (gut lesbar). -->
+    <Style TargetType="Menu">
+        <Setter Property="Background" Value="{StaticResource PanelHeaderBrush}" />
+        <Setter Property="Foreground" Value="{StaticResource TextBrush}" />
+        <Setter Property="Padding" Value="4,1" />
+    </Style>
+
+    <Style TargetType="MenuItem">
+        <Style.Triggers>
+            <Trigger Property="Role" Value="TopLevelHeader">
+                <Setter Property="Foreground" Value="{StaticResource TextBrush}" />
+            </Trigger>
+            <Trigger Property="Role" Value="SubmenuHeader">
+                <Setter Property="Foreground" Value="Black" />
+            </Trigger>
+            <Trigger Property="Role" Value="SubmenuItem">
+                <Setter Property="Foreground" Value="Black" />
+            </Trigger>
+            <MultiTrigger>
+                <MultiTrigger.Conditions>
+                    <Condition Property="Role" Value="TopLevelHeader" />
+                    <Condition Property="IsHighlighted" Value="True" />
+                </MultiTrigger.Conditions>
+                <Setter Property="Foreground" Value="Black" />
+            </MultiTrigger>
+        </Style.Triggers>
+    </Style>
+
     <Style TargetType="TabControl">
         <Setter Property="Background" Value="Transparent" />
         <Setter Property="BorderThickness" Value="0,1,0,0" />

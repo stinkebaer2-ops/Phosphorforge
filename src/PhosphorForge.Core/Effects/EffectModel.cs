@@ -14,6 +14,7 @@ public sealed class EffectDefinition
 
     public Dictionary<string, double> Values { get; set; } = new(StringComparer.Ordinal);
 
+    [System.Text.Json.Serialization.JsonIgnore]
     public EffectType Type => EffectRegistry.Get(TypeId);
 
     public double Get(string key)
