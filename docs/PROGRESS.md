@@ -2,7 +2,7 @@
 
 Stand-Datei für nahtloses Weiterarbeiten. Abgehakt = funktioniert wirklich, Build + Tests grün.
 
-**Aktueller Meilenstein:** M9 (als Nächstes)
+**Aktueller Meilenstein:** M10 (als Nächstes)
 
 ## Verifikations-Hinweis
 Entwickelt wird in einer Linux-Cloud-Umgebung (.NET 10 SDK, `EnableWindowsTargeting`).
@@ -72,7 +72,12 @@ Diese Punkte sind pro Meilenstein unter „Auf Windows prüfen“ gelistet.
   - [x] Kontextmenü an jedem Regler: Standardwert, MIDI-Learn, Zuordnung entfernen, „Modulieren mit …“; Liste der MIDI-Zuordnungen
   - Verifiziert (Linux): Build 0 Warnungen, 215 Tests grün (u. a. LFO-Tempo exakt, Makro → Oktave, Shape-Drehung um den Mittelpunkt, 0 Byte Allokation mit Modulation)
   - **Auf Windows prüfen:** Rechtsklick auf Regler, „Modulieren mit LFO 1“, MIDI-Learn mit einem Drehregler, Reiter „Modulation“ unten
-- [ ] **M9** Effektkette pro Shape + Master, Drag & Drop, Bypass
+- [x] **M9 Effekte**
+  - [x] 10 Effekte: Drehen, Wirbel, Welle, Kaleidoskop, Spiegeln/Falten, Raster, Sättigung/Wavefolder, Zittern, Tiefpass, Echo (mit Drehung je Echo)
+  - [x] Kette pro Shape (relativ zum Shape-Mittelpunkt, mit Oversampling) und Master-Kette (Ausgaberate, Zustände bleiben beim Neubau erhalten)
+  - [x] Bypass je Effekt, Umsortieren per Drag & Drop am Griff ⠿ oder mit ↑/↓, Löschen; Doppelklick/Kontextmenü setzt Parameter zurück
+  - Verifiziert (Linux): Build 0 Warnungen, 225 Tests grün (u. a. Reihenfolge, Echo-Zeit exakt, Puffer-Übernahme, Kaleidoskop-Kopien, 0 Byte Allokation)
+  - **Auf Windows prüfen:** Effekt hinzufügen, per Drag & Drop umsortieren, Bypass hörbar/sichtbar, Echo knackt nicht beim Drehen am Regler
 - [ ] **M10** Timeline, Automation (linear/ease/step), Piano-Roll, Transport, Metronom
 - [ ] **M11** Projekte (.pfproj), Presets (.pfpreset), Preset-Browser, Autosave, Undo/Redo komplett
 - [ ] **M12** Export WAV/FLAC/MP4 (ffmpeg), Echtzeit-Aufnahme, Audio-Import
@@ -91,3 +96,4 @@ Diese Punkte sind pro Meilenstein unter „Auf Windows prüfen“ gelistet.
 - 2026-11-28: M6 abgeschlossen (180 Tests grün).
 - 2026-11-28: M7 abgeschlossen (199 Tests grün).
 - 2026-11-28: M8 abgeschlossen (215 Tests grün).
+- 2026-11-28: M9 abgeschlossen (225 Tests grün).

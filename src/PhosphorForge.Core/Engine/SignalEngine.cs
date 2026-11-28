@@ -1,5 +1,6 @@
 using System.Diagnostics;
 using PhosphorForge.Core.Dsp;
+using PhosphorForge.Core.Effects;
 using PhosphorForge.Core.Infrastructure;
 using PhosphorForge.Core.Modulation;
 using PhosphorForge.Core.Synth;
@@ -51,6 +52,8 @@ public sealed class SignalEngine
     private const double AmpEpsilon = 1e-5;
     private readonly PolySynth _synth = new();
     private readonly ModulationState _mod = new();
+    private EffectChain _master = EffectChain.Empty;
+    private EffectChain? _pendingMaster;
     private readonly SynthVoice[] _voiceArray;
     private double _sliceMs = 2;
     private int _sliceSamples = 96;
@@ -142,6 +145,16 @@ public sealed class SignalEngine
         Meters.Reset();
     }
 
+    /// <summary>
+    /// Neue Master-Effektkette (mit der Ausgabe-Samplerate gebaut). Thread-sicher; beim Tausch übernimmt
+    /// die neue Kette die Zustände gleicher Effekte (Filter, Echo-Puffer), damit nichts knackt.
+    /// </summary>
+    public void SetMasterEffects(EffectChain chain)
+    {
+        ArgumentNullException.ThrowIfNull(chain);
+        Volatile.Write(ref _pendingMaster, chain);
+    }
+
     /// <summary>Übergibt eine neue Szene. Thread-sicher; wird beim nächsten Block übernommen.</summary>
     public void SetScene(CompiledScene scene)
     {
@@ -180,6 +193,15 @@ public sealed class SignalEngine
         {
             BeginSceneChange(pending);
         }
+
+        var pendingMaster = Interlocked.Exchange(ref _pendingMaster, null);
+        if (pendingMaster is not null)
+        {
+            pendingMaster.AdoptState(_master);
+            _master = pendingMaster;
+        }
+
+        var master = _master;
 
         var invRate = 1.0 / _sampleRate;
         var os = _oversampling;
@@ -247,6 +269,12 @@ public sealed class SignalEngine
                     x = (float)_decX2.Process(xa, xb);
                     y = (float)_decY2.Process(ya, yb);
                 }
+            }
+
+            // Master-Effekte (Ausgaberate).
+            if (!master.IsEmpty)
+            {
+                master.Process(ref x, ref y, 0, in _context);
             }
 
             // Gesamtbild-Transform aus der Modulation (Drehen, Skalieren, Verschieben).

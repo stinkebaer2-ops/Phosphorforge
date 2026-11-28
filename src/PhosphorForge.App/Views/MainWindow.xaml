@@ -12,6 +12,84 @@
         WindowStartupLocation="CenterScreen"
         Background="{StaticResource BackgroundBrush}"
         Foreground="{StaticResource TextBrush}">
+    <Window.Resources>
+        <DataTemplate x:Key="ParamTemplate">
+            <StackPanel>
+                <DockPanel Margin="0,6,0,2" Background="Transparent" ToolTip="Doppelklick = Standardwert">
+                    <DockPanel.InputBindings>
+                        <MouseBinding Gesture="LeftDoubleClick"
+                                      Command="{Binding DataContext.Scene.ResetParamCommand, RelativeSource={RelativeSource AncestorType=Window}}"
+                                      CommandParameter="{Binding}" />
+                    </DockPanel.InputBindings>
+                    <TextBlock DockPanel.Dock="Right" FontSize="11" Text="{Binding DisplayValue}" />
+                    <TextBlock FontSize="11" Foreground="{StaticResource MutedTextBrush}" Text="{Binding Label}" />
+                </DockPanel>
+                <ComboBox>
+                    <ComboBox.Style>
+                        <Style TargetType="ComboBox">
+                            <Setter Property="Visibility" Value="Collapsed" />
+                            <Style.Triggers>
+                                <DataTrigger Binding="{Binding HasChoices}" Value="True">
+                                    <Setter Property="Visibility" Value="Visible" />
+                                    <Setter Property="ItemsSource" Value="{Binding Choices}" />
+                                    <Setter Property="SelectedIndex" Value="{Binding ChoiceIndex}" />
+                                </DataTrigger>
+                            </Style.Triggers>
+                        </Style>
+                    </ComboBox.Style>
+                </ComboBox>
+                <Slider Minimum="{Binding Min}" Maximum="{Binding Max}" Value="{Binding Value}"
+                        SmallChange="{Binding SmallChange}" LargeChange="{Binding SmallChange}"
+                        IsSnapToTickEnabled="{Binding IsInteger}" TickFrequency="1">
+                    <Slider.Style>
+                        <Style TargetType="Slider" BasedOn="{StaticResource {x:Type Slider}}">
+                            <Style.Triggers>
+                                <DataTrigger Binding="{Binding HasChoices}" Value="True">
+                                    <Setter Property="Visibility" Value="Collapsed" />
+                                </DataTrigger>
+                            </Style.Triggers>
+                        </Style>
+                    </Slider.Style>
+                </Slider>
+            </StackPanel>
+        </DataTemplate>
+
+        <!-- Effektkette (Shape oder Master): hinzufügen, Karten mit Griff zum Ziehen, Bypass, Löschen -->
+        <DataTemplate x:Key="EffectChainTemplate">
+            <StackPanel>
+                <Grid>
+                    <ComboBox ItemsSource="{Binding AvailableTypes}" SelectedItem="{Binding TypeToAdd}" DisplayMemberPath="DisplayName" ToolTip="Effekt hinzufügen" />
+                    <TextBlock Margin="8,0,0,0" VerticalAlignment="Center" IsHitTestVisible="False" Foreground="Black" Text="＋ Effekt hinzufügen" />
+                </Grid>
+                <ItemsControl ItemsSource="{Binding Effects}">
+                    <ItemsControl.ItemTemplate>
+                        <DataTemplate>
+                            <Border Margin="0,6,0,0" Padding="6,4" Background="{StaticResource PanelHeaderBrush}"
+                                    BorderBrush="{StaticResource BorderBrush}" BorderThickness="1"
+                                    controls:ReorderBehavior.IsDropTarget="True" ToolTip="{Binding Description}">
+                                <StackPanel>
+                                    <DockPanel>
+                                        <TextBlock DockPanel.Dock="Left" Text="⠿" Margin="0,0,6,0" Cursor="SizeAll" FontSize="14"
+                                                   Foreground="{StaticResource MutedTextBrush}" controls:ReorderBehavior.IsHandle="True"
+                                                   ToolTip="Ziehen zum Umsortieren" />
+                                        <Button DockPanel.Dock="Right" Content="✕" Padding="5,0" Margin="2,0,0,0" ToolTip="Effekt löschen"
+                                                Command="{Binding Owner.RemoveCommand}" CommandParameter="{Binding}" />
+                                        <Button DockPanel.Dock="Right" Content="↓" Padding="5,0" Margin="2,0,0,0" ToolTip="Später anwenden"
+                                                Command="{Binding Owner.MoveDownCommand}" CommandParameter="{Binding}" />
+                                        <Button DockPanel.Dock="Right" Content="↑" Padding="5,0" Margin="2,0,0,0" ToolTip="Früher anwenden"
+                                                Command="{Binding Owner.MoveUpCommand}" CommandParameter="{Binding}" />
+                                        <CheckBox DockPanel.Dock="Right" Content="Bypass" Margin="4,0" IsChecked="{Binding Bypass}" VerticalAlignment="Center" />
+                                        <TextBlock FontWeight="SemiBold" VerticalAlignment="Center" Text="{Binding Title}" />
+                                    </DockPanel>
+                                    <ItemsControl ItemsSource="{Binding Params}" ItemTemplate="{StaticResource ParamTemplate}" />
+                                </StackPanel>
+                            </Border>
+                        </DataTemplate>
+                    </ItemsControl.ItemTemplate>
+                </ItemsControl>
+            </StackPanel>
+        </DataTemplate>
+    </Window.Resources>
     <Window.InputBindings>
         <KeyBinding Key="T" Modifiers="Ctrl" Command="{Binding ToggleTimelineCommand}" />
     </Window.InputBindings>
@@ -210,50 +288,11 @@
                                             </Style>
                                         </TextBlock.Style>
                                     </TextBlock>
-                                    <ItemsControl ItemsSource="{Binding Params}">
-                                        <ItemsControl.ItemTemplate>
-                                            <DataTemplate>
-                                                <StackPanel>
-                                                    <DockPanel Margin="0,6,0,2" Background="Transparent" ToolTip="Doppelklick = Standardwert">
-                                                        <DockPanel.InputBindings>
-                                                            <MouseBinding Gesture="LeftDoubleClick"
-                                                                          Command="{Binding DataContext.Scene.ResetParamCommand, RelativeSource={RelativeSource AncestorType=Window}}"
-                                                                          CommandParameter="{Binding}" />
-                                                        </DockPanel.InputBindings>
-                                                        <TextBlock DockPanel.Dock="Right" FontSize="11" Text="{Binding DisplayValue}" />
-                                                        <TextBlock FontSize="11" Foreground="{StaticResource MutedTextBrush}" Text="{Binding Label}" />
-                                                    </DockPanel>
-                                                    <ComboBox>
-                                                        <ComboBox.Style>
-                                                            <Style TargetType="ComboBox">
-                                                                <Setter Property="Visibility" Value="Collapsed" />
-                                                                <Style.Triggers>
-                                                                    <DataTrigger Binding="{Binding HasChoices}" Value="True">
-                                                                        <Setter Property="Visibility" Value="Visible" />
-                                                                        <Setter Property="ItemsSource" Value="{Binding Choices}" />
-                                                                        <Setter Property="SelectedIndex" Value="{Binding ChoiceIndex}" />
-                                                                    </DataTrigger>
-                                                                </Style.Triggers>
-                                                            </Style>
-                                                        </ComboBox.Style>
-                                                    </ComboBox>
-                                                    <Slider Minimum="{Binding Min}" Maximum="{Binding Max}" Value="{Binding Value}"
-                                                            SmallChange="{Binding SmallChange}" LargeChange="{Binding SmallChange}"
-                                                            IsSnapToTickEnabled="{Binding IsInteger}" TickFrequency="1">
-                                                        <Slider.Style>
-                                                            <Style TargetType="Slider" BasedOn="{StaticResource {x:Type Slider}}">
-                                                                <Style.Triggers>
-                                                                    <DataTrigger Binding="{Binding HasChoices}" Value="True">
-                                                                        <Setter Property="Visibility" Value="Collapsed" />
-                                                                    </DataTrigger>
-                                                                </Style.Triggers>
-                                                            </Style>
-                                                        </Slider.Style>
-                                                    </Slider>
-                                                </StackPanel>
-                                            </DataTemplate>
-                                        </ItemsControl.ItemTemplate>
-                                    </ItemsControl>
+                                    <ItemsControl ItemsSource="{Binding Params}" ItemTemplate="{StaticResource ParamTemplate}" />
+
+                                    <!-- Effektkette der Shape -->
+                                    <TextBlock Style="{StaticResource SectionHeader}" Text="EFFEKTE" />
+                                    <ContentControl Content="{Binding Effects}" ContentTemplate="{StaticResource EffectChainTemplate}" />
                                 </StackPanel>
 
                                 <TextBlock Style="{StaticResource SectionHeader}" Text="SZENE" />
@@ -368,6 +407,9 @@
                                 <CheckBox Content="Y invertieren" IsChecked="{Binding InvertY}" />
                                 <CheckBox Content="Mono-Check" IsChecked="{Binding MonoCheck}"
                                           ToolTip="Hört, wie es auf einer Mono-Anlage klingt (Bild wird zur Linie)" />
+
+                                <TextBlock Style="{StaticResource SectionHeader}" Text="MASTER-EFFEKTE" />
+                                <ContentControl Content="{Binding MasterEffects}" ContentTemplate="{StaticResource EffectChainTemplate}" />
 
                                 <TextBlock Style="{StaticResource SectionHeader}" Text="AUDIO-GERÄT" />
                                 <ComboBox ItemsSource="{Binding Devices}" SelectedItem="{Binding SelectedDevice}" />

@@ -142,7 +142,7 @@ public sealed partial class SceneViewModel : ObservableObject
     private void MoveDown() => Move(1);
 
     [RelayCommand]
-    private static void ResetParam(ParamViewModel? param) => param?.Reset();
+    private static void ResetParam(object? param) => (param as IResettable)?.Reset();
 
     /// <summary>
     /// Legt eine SVG-Shape mit dem Dateiinhalt an. Gibt eine Meldung zurück, wenn die Datei nicht

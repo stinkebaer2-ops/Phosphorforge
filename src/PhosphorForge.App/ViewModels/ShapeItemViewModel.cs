@@ -24,7 +24,12 @@ public sealed partial class ShapeItemViewModel : ObservableObject
         {
             TextParams.Add(new TextParamViewModel(model, t, changed));
         }
+
+        Effects = new EffectChainViewModel(model.Effects, master: false, changed);
     }
+
+    /// <summary>Effektkette dieser Shape.</summary>
+    public EffectChainViewModel Effects { get; }
 
     public ShapeDefinition Model { get; }
 
@@ -74,7 +79,7 @@ public sealed partial class ShapeItemViewModel : ObservableObject
 }
 
 /// <summary>Ein Zahlenparameter (Regler) einer Shape.</summary>
-public sealed partial class ParamViewModel : ObservableObject
+public sealed partial class ParamViewModel : ObservableObject, IResettable
 {
     private readonly ShapeDefinition _shape;
     private readonly Action _changed;

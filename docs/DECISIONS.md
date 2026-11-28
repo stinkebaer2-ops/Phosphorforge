@@ -174,3 +174,18 @@ für alle Shape-Parameter sowie Tonhöhe, Größe und Lautstärke. Scope-Einstel
 nicht modulierbar (reine Darstellung, kein Teil des Signals).
 Offsets wirken auf ein Audiosignal: langsame Verschiebungen werden vom DC-Blocker entfernt –
 für stehende Verschiebungen den DC-Blocker ausschalten.
+
+## D35 – Effekte: zustandslos pro Shape, mit Zustand nur im Master
+Shape-Ketten werden bei jeder Reglerbewegung (und bei Form-Modulation ~30-mal pro Sekunde) neu
+kompiliert und während der Überblendung doppelt ausgewertet. Deshalb gibt es dort nur zustandslose
+Effekte (Drehen, Wirbel, Welle, Kaleidoskop, Spiegeln, Raster, Sättigung, Zittern). Tiefpass und Echo
+brauchen Speicher und laufen nur im Master; beim Neubau übernimmt die neue Kette Filterzustände und
+Echo-Puffer gleicher Effekte (gleiche Id), sodass Reglerbewegungen nicht knacken.
+
+## D36 – Wo die Ketten laufen
+Shape-Effekte laufen in der Szenenabtastung, also mit Oversampling (nichtlineare Effekte wie
+Raster und Sättigung erzeugen so weniger Aliasing), relativ zum Shape-Mittelpunkt. Die Master-Kette
+läuft nach der Dezimierung mit Ausgaberate, vor Größe, DC-Blocker und Limiter. Kaleidoskop
+verteilt die Zeichenphase auf N Kopien und ist daher nur pro Shape möglich; wirksam ist das erste
+Kaleidoskop einer Kette. Effektparameter sind per MIDI-Learn steuerbar, aber (noch) nicht in der
+Modulationsmatrix.

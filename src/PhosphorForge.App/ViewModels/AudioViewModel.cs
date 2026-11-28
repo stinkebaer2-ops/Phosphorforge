@@ -18,6 +18,9 @@ public sealed partial class AudioViewModel : ObservableObject, IDisposable
     private readonly IAudioOutputService _output;
     private readonly ScopeController _scope;
     private readonly DispatcherTimer _meterTimer;
+    private readonly DispatcherTimer _masterTimer;
+    private int _lastRate;
+    private readonly List<PhosphorForge.Core.Effects.EffectDefinition> _masterEffectModel = [];
 
     public AudioViewModel(SignalEngine engine, IAudioOutputService output, ScopeController scope)
     {
@@ -34,6 +37,11 @@ public sealed partial class AudioViewModel : ObservableObject, IDisposable
         _meterTimer = new DispatcherTimer(TimeSpan.FromMilliseconds(33), DispatcherPriority.Background, (_, _) => UpdateMeters(), Dispatcher.CurrentDispatcher);
         _meterTimer.Start();
 
+        // Master-Effekte: Änderungen kurz entprellen, dann neue Kette bauen (Zustände werden übernommen).
+        _masterTimer = new DispatcherTimer(TimeSpan.FromMilliseconds(20), DispatcherPriority.Normal, (_, _) => RebuildMasterEffects(), Dispatcher.CurrentDispatcher);
+        _masterTimer.Stop();
+        MasterEffects = new EffectChainViewModel(_masterEffectModel, master: true, () => _masterTimer.Start());
+
         // Startzustand der Engine an die Regler angleichen.
         _engine.SetImmediate(EngineParam.Frequency, _frequency);
         _engine.SetImmediate(EngineParam.ShapeSize, _shapeSize);
@@ -41,6 +49,12 @@ public sealed partial class AudioViewModel : ObservableObject, IDisposable
     }
 
     public ObservableCollection<AudioDeviceInfo> Devices { get; } = [];
+
+    /// <summary>Effektkette auf dem Gesamtsignal (nach dem Mischen der Stimmen).</summary>
+    public EffectChainViewModel MasterEffects { get; }
+
+    /// <summary>Master-Effekte als Modell (für Speichern in M11).</summary>
+    public IReadOnlyList<PhosphorForge.Core.Effects.EffectDefinition> MasterEffectModel => _masterEffectModel;
 
     public IReadOnlyList<int> SampleRates => AudioFormat.SupportedSampleRates;
 
@@ -205,9 +219,22 @@ public sealed partial class AudioViewModel : ObservableObject, IDisposable
         _engine.Commands.TryEnqueue(EngineCommand.Set(param, value));
     }
 
+    private void RebuildMasterEffects()
+    {
+        _masterTimer.Stop();
+        _engine.SetMasterEffects(PhosphorForge.Core.Effects.EffectChain.Create(_masterEffectModel, _engine.SampleRate, master: true));
+    }
+
     private void ApplyStatus(AudioOutputStatus s)
     {
+        var rateChanged = s.IsRunning && s.SampleRate != _lastRate;
+        _lastRate = s.IsRunning ? s.SampleRate : _lastRate;
         IsRunning = s.IsRunning;
+        if (rateChanged)
+        {
+            RebuildMasterEffects(); // Filter/Echo hängen von der Samplerate ab
+        }
+
         StatusText = s switch
         {
             { Error: not null } => s.Error,

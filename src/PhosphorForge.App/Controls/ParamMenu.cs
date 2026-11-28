@@ -78,9 +78,9 @@ public static class ParamMenu
         var property = binding?.ResolvedSourcePropertyName;
         var name = FindLabel(slider, source);
 
-        if (source is ViewModels.ParamViewModel param)
+        if (source is ViewModels.IResettable resettable)
         {
-            menu.Items.Add(Item("Auf Standardwert zurücksetzen", param.Reset));
+            menu.Items.Add(Item("Auf Standardwert zurücksetzen", resettable.Reset));
         }
 
         if (host is not null && source is not null && property is not null)
@@ -133,6 +133,11 @@ public static class ParamMenu
         if (source is ViewModels.ParamViewModel p)
         {
             return p.Label;
+        }
+
+        if (source is ViewModels.EffectParamViewModel ep)
+        {
+            return ep.Label;
         }
 
         if (slider.ToolTip is string tip && tip.Length < 60)

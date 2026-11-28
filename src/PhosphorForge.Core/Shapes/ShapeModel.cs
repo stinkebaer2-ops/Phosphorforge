@@ -51,6 +51,9 @@ public sealed class ShapeDefinition
 
     public Dictionary<string, string> Texts { get; set; } = new(StringComparer.Ordinal);
 
+    /// <summary>Effektkette dieser Shape (Reihenfolge = Verarbeitungsreihenfolge).</summary>
+    public List<Effects.EffectDefinition> Effects { get; set; } = [];
+
     public ShapeType Type => ShapeRegistry.Get(TypeId);
 
     public double Get(string key)
@@ -99,6 +102,7 @@ public sealed class ShapeDefinition
         Enabled = Enabled,
         Values = new Dictionary<string, double>(Values, StringComparer.Ordinal),
         Texts = new Dictionary<string, string>(Texts, StringComparer.Ordinal),
+        Effects = [.. Effects.Select(e => e.Clone(keepId: true))],
     };
 }
 

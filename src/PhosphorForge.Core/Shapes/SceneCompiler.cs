@@ -42,7 +42,12 @@ public static class SceneCompiler
             try
             {
                 var p = Prepare(shape, type, settings, diagnostics);
-                p = p is null ? null : p with { ShapeId = shape.Id, Pivot = new Vector2(shape.GetF(CommonParams.PosX), shape.GetF(CommonParams.PosY)) };
+                p = p is null ? null : p with
+                {
+                    ShapeId = shape.Id,
+                    Pivot = new Vector2(shape.GetF(CommonParams.PosX), shape.GetF(CommonParams.PosY)),
+                    Effects = Effects.EffectChain.Create(shape.Effects, 0, master: false),
+                };
                 if (p is not null)
                 {
                     prepared.Add(p);
@@ -78,7 +83,8 @@ public static class SceneCompiler
 
         ends[^1] = 1.0;
         var pivots = prepared.Select(p => p.Pivot).ToArray();
-        return new SceneCompileResult(new CompiledShapeScene(parts, ends, pivots), diagnostics)
+        var chains = prepared.Select(p => p.Effects).ToArray();
+        return new SceneCompileResult(new CompiledShapeScene(parts, ends, pivots, chains), diagnostics)
         {
             PartShapeIds = prepared.Select(p => p.ShapeId).ToArray(),
         };
@@ -155,6 +161,8 @@ public static class SceneCompiler
         public Guid ShapeId { get; init; }
 
         public Vector2 Pivot { get; init; }
+
+        public Effects.EffectChain Effects { get; init; } = Core.Effects.EffectChain.Empty;
     }
 }
 
@@ -254,10 +262,12 @@ public sealed class CompiledShapeScene : CompiledScene
     private readonly ScenePart[] _parts;
     private readonly double[] _ends;
     private readonly Vector2[] _pivots;
+    private readonly Effects.EffectChain[] _chains;
 
-    public CompiledShapeScene(ScenePart[] parts, double[] ends, Vector2[]? pivots = null)
+    public CompiledShapeScene(ScenePart[] parts, double[] ends, Vector2[]? pivots = null, Effects.EffectChain[]? chains = null)
     {
         _pivots = pivots ?? new Vector2[parts.Length];
+        _chains = chains ?? Enumerable.Repeat(Effects.EffectChain.Empty, parts.Length).ToArray();
         if (parts.Length == 0 || parts.Length != ends.Length)
         {
             throw new ArgumentException("Abschnitte und Grenzen passen nicht zusammen.");
@@ -282,7 +292,23 @@ public sealed class CompiledShapeScene : CompiledScene
         var start = i == 0 ? 0 : _ends[i - 1];
         var span = _ends[i] - start;
         var u = span > 0 ? (phase - start) / span : 0;
-        _parts[i].Sample(u, in context, out x, out y);
+        var chain = _chains[i];
+        if (chain.IsEmpty)
+        {
+            _parts[i].Sample(u, in context, out x, out y);
+        }
+        else
+        {
+            // Effekte arbeiten relativ zum Shape-Mittelpunkt (Drehen, Kaleidoskop … um die eigene Mitte).
+            var uu = chain.RemapPhase(u, out var copy);
+            _parts[i].Sample(uu, in context, out x, out y);
+            var pv = _pivots[i];
+            x -= pv.X;
+            y -= pv.Y;
+            chain.Process(ref x, ref y, copy, in context);
+            x += pv.X;
+            y += pv.Y;
+        }
 
         // Live-Modulation des Shape-Transforms: um den Shape-Mittelpunkt drehen/skalieren, dann verschieben.
         var mods = context.ShapeMods;
