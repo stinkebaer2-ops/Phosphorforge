@@ -101,6 +101,30 @@ public enum EngineParam : byte
 
     /// <summary>LFO bipolar (0/1): <c>Note</c> = LFO-Index.</summary>
     LfoBipolar,
+
+    /// <summary>Tempo in BPM.</summary>
+    Bpm,
+
+    /// <summary>Schläge pro Takt.</summary>
+    BeatsPerBar,
+
+    /// <summary>Loop an/aus (0/1).</summary>
+    LoopEnabled,
+
+    /// <summary>Loop-Anfang in Beats.</summary>
+    LoopStart,
+
+    /// <summary>Loop-Ende in Beats.</summary>
+    LoopEnd,
+
+    /// <summary>Ende des Stücks in Beats (ohne Loop wird dort angehalten).</summary>
+    SongEnd,
+
+    /// <summary>Metronom an/aus (0/1).</summary>
+    Metronome,
+
+    /// <summary>Metronom-Lautstärke 0..1.</summary>
+    MetronomeVolume,
 }
 
 public enum EngineCommandType : byte
@@ -122,6 +146,15 @@ public enum EngineCommandType : byte
 
     /// <summary>Alle LFOs auf Phase 0 setzen.</summary>
     ResetLfos,
+
+    /// <summary>Transport starten.</summary>
+    TransportPlay,
+
+    /// <summary>Transport anhalten (Position bleibt).</summary>
+    TransportPause,
+
+    /// <summary>Position setzen: <c>Value</c> = Beat.</summary>
+    TransportSeek,
 }
 
 /// <summary>Command von UI/MIDI an den Audio-Thread. Unmanaged struct, damit die Queue nicht allokiert.</summary>

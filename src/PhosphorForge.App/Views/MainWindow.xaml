@@ -101,7 +101,19 @@
             <DockPanel>
                 <Button DockPanel.Dock="Left" Style="{StaticResource TransportButton}"
                         Content="{Binding Audio.PlayButtonText}" Command="{Binding Audio.TogglePlayCommand}"
-                        ToolTip="Ton an/aus (Leertaste)" />
+                        ToolTip="Audioausgabe starten oder stoppen" />
+                <!-- Transport der Timeline -->
+                <StackPanel DockPanel.Dock="Left" Orientation="Horizontal" Margin="12,0,0,0" VerticalAlignment="Center" DataContext="{Binding Timeline}">
+                    <Button Content="⏮" Padding="8,2" Focusable="False" Command="{Binding RewindCommand}" ToolTip="Zum Anfang" />
+                    <Button Content="{Binding PlayPauseText}" Padding="10,2" Margin="2,0,0,0" Focusable="False" Command="{Binding PlayPauseCommand}" ToolTip="Abspielen / Pause (Leertaste)" />
+                    <Button Content="⏹" Padding="8,2" Margin="2,0,0,0" Focusable="False" Command="{Binding StopCommand}" ToolTip="Stopp (zurück zum Anfang bzw. Loop-Anfang)" />
+                    <TextBlock Margin="10,0,0,0" MinWidth="64" VerticalAlignment="Center" FontFamily="Consolas" FontSize="13"
+                               Text="{Binding PositionText}" ToolTip="Position: Takt.Schlag.Tausendstel" />
+                    <TextBlock Margin="10,0,4,0" VerticalAlignment="Center" Foreground="{StaticResource MutedTextBrush}" Text="BPM" />
+                    <TextBox Width="48" VerticalAlignment="Center" Text="{Binding Bpm, StringFormat={}{0:0.##}, UpdateSourceTrigger=LostFocus}" ToolTip="Tempo (20–400)" />
+                    <ToggleButton Margin="8,0,0,0" Padding="8,2" Focusable="False" Content="⟲ Loop" IsChecked="{Binding LoopEnabled}" ToolTip="Loop-Bereich wiederholen (Bereich im Lineal mit Umschalt+Ziehen setzen)" />
+                    <ToggleButton Margin="4,0,0,0" Padding="8,2" Focusable="False" Content="♩ Klick" IsChecked="{Binding Metronome}" ToolTip="Metronom (wird nicht exportiert)" />
+                </StackPanel>
                 <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" VerticalAlignment="Center">
                     <StackPanel Margin="0,0,12,0" VerticalAlignment="Center">
                         <ProgressBar Style="{StaticResource MeterBar}" Value="{Binding Audio.PeakLeft, Mode=OneWay}" ToolTip="Pegel L (X)" />
@@ -548,7 +560,82 @@
                         </ScrollViewer>
                     </TabItem>
                     <TabItem Header="TIMELINE">
-                        <TextBlock Margin="10" Foreground="{StaticResource MutedTextBrush}" Text="Die Timeline folgt in Meilenstein 10." />
+                        <Grid DataContext="{Binding Timeline}">
+                            <Grid.Resources>
+                                <!-- Alle Timeline-Ansichten teilen Zoom, Scrollposition, Raster, Loop und Abspielkopf. -->
+                                <Style x:Key="TimelineCanvasBase" TargetType="controls:TimelineCanvas">
+                                    <Setter Property="PixelsPerBeat" Value="{Binding DataContext.Timeline.PixelsPerBeat, RelativeSource={RelativeSource AncestorType=TabControl}, Mode=TwoWay}" />
+                                    <Setter Property="ScrollBeats" Value="{Binding DataContext.Timeline.ScrollBeats, RelativeSource={RelativeSource AncestorType=TabControl}, Mode=TwoWay}" />
+                                    <Setter Property="BeatsPerBar" Value="{Binding DataContext.Timeline.BeatsPerBar, RelativeSource={RelativeSource AncestorType=TabControl}}" />
+                                    <Setter Property="LengthBeats" Value="{Binding DataContext.Timeline.LengthBeats, RelativeSource={RelativeSource AncestorType=TabControl}}" />
+                                    <Setter Property="Playhead" Value="{Binding DataContext.Timeline.Playhead, RelativeSource={RelativeSource AncestorType=TabControl}}" />
+                                    <Setter Property="LoopEnabled" Value="{Binding DataContext.Timeline.LoopEnabled, RelativeSource={RelativeSource AncestorType=TabControl}}" />
+                                    <Setter Property="LoopStart" Value="{Binding DataContext.Timeline.LoopStart, RelativeSource={RelativeSource AncestorType=TabControl}, Mode=TwoWay}" />
+                                    <Setter Property="LoopEnd" Value="{Binding DataContext.Timeline.LoopEnd, RelativeSource={RelativeSource AncestorType=TabControl}, Mode=TwoWay}" />
+                                    <Setter Property="Snap" Value="{Binding DataContext.Timeline.SnapBeats, RelativeSource={RelativeSource AncestorType=TabControl}}" />
+                                    <Setter Property="Revision" Value="{Binding DataContext.Timeline.Revision, RelativeSource={RelativeSource AncestorType=TabControl}}" />
+                                </Style>
+                                <Style TargetType="controls:TimelineRuler" BasedOn="{StaticResource TimelineCanvasBase}" />
+                                <Style TargetType="controls:PianoRollControl" BasedOn="{StaticResource TimelineCanvasBase}" />
+                                <Style TargetType="controls:AutomationLaneControl" BasedOn="{StaticResource TimelineCanvasBase}" />
+                            </Grid.Resources>
+                            <Grid.RowDefinitions>
+                                <RowDefinition Height="Auto" />
+                                <RowDefinition Height="20" />
+                                <RowDefinition Height="*" MinHeight="40" />
+                                <RowDefinition Height="Auto" />
+                                <RowDefinition Height="Auto" />
+                            </Grid.RowDefinitions>
+
+                            <!-- Werkzeugleiste -->
+                            <WrapPanel Grid.Row="0" Margin="4,3" Orientation="Horizontal">
+                                <TextBlock VerticalAlignment="Center" Foreground="{StaticResource MutedTextBrush}" Text="Raster" />
+                                <ComboBox Width="92" Margin="4,0,10,0" ItemsSource="{Binding SnapOptions}" DisplayMemberPath="Key"
+                                          SelectedValuePath="Value" SelectedValue="{Binding SnapSetting}" />
+                                <TextBlock VerticalAlignment="Center" Foreground="{StaticResource MutedTextBrush}" Text="Takt" />
+                                <TextBox Width="30" Margin="4,0,2,0" VerticalAlignment="Center" Text="{Binding BeatsPerBar, UpdateSourceTrigger=LostFocus}" ToolTip="Schläge pro Takt (1–16)" />
+                                <TextBlock VerticalAlignment="Center" Foreground="{StaticResource MutedTextBrush}" Text="/4" Margin="0,0,10,0" />
+                                <TextBlock VerticalAlignment="Center" Foreground="{StaticResource MutedTextBrush}" Text="Länge" />
+                                <TextBox Width="44" Margin="4,0,2,0" VerticalAlignment="Center" Text="{Binding LengthBeats, StringFormat={}{0:0.##}, UpdateSourceTrigger=LostFocus}" ToolTip="Länge des Stücks in Schlägen" />
+                                <TextBlock VerticalAlignment="Center" Foreground="{StaticResource MutedTextBrush}" Text="Schläge" Margin="0,0,10,0" />
+                                <CheckBox VerticalAlignment="Center" Content="Folgen" IsChecked="{Binding Follow}" ToolTip="Ansicht folgt dem Abspielkopf" Margin="0,0,10,0" />
+                                <CheckBox VerticalAlignment="Center" Content="Automation lesen" IsChecked="{Binding AutomationActive}" ToolTip="Automationsspuren steuern die Regler" Margin="0,0,10,0" />
+                                <TextBlock VerticalAlignment="Center" Foreground="{StaticResource MutedTextBrush}" Text="Klick" />
+                                <Slider Width="60" Margin="4,0,10,0" VerticalAlignment="Center" Minimum="0" Maximum="1" SmallChange="0.05" LargeChange="0.1"
+                                        Value="{Binding MetronomeVolume}" ToolTip="Metronom-Lautstärke" />
+                                <ComboBox Width="190" FontSize="11" ItemsSource="{Binding TargetOptions}" SelectedItem="{Binding TargetToAdd}" ToolTip="Ziel der neuen Automationsspur" />
+                                <Button Content="＋ Spur" Padding="8,1" Margin="4,0,10,0" Command="{Binding AddLaneCommand}" ToolTip="Automationsspur für das gewählte Ziel anlegen" />
+                                <Button Content="Noten löschen" Padding="8,1" Command="{Binding ClearNotesCommand}" />
+                            </WrapPanel>
+
+                            <controls:TimelineRuler Grid.Row="1" SeekRequested="OnTimelineSeek"
+                                                    ToolTip="Klick: Abspielkopf setzen · Umschalt+Ziehen: Loop-Bereich · Strg+Mausrad: Zoom · Umschalt+Mausrad: scrollen" />
+                            <controls:PianoRollControl x:Name="PianoRoll" Grid.Row="2" Notes="{Binding Notes}"
+                                                       Edited="OnPianoRollEdited" Preview="OnPianoRollPreview" SizeChanged="OnPianoRollSizeChanged"
+                                                       ToolTip="Klick: Note setzen · Ziehen: verschieben · rechter Rand: Länge · Rechtsklick: löschen · Mausrad: Tonhöhe" />
+
+                            <!-- Automationsspuren -->
+                            <ScrollViewer Grid.Row="3" MaxHeight="120" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
+                                <ItemsControl ItemsSource="{Binding Lanes}">
+                                    <ItemsControl.ItemTemplate>
+                                        <DataTemplate>
+                                            <Grid Height="46">
+                                                <controls:AutomationLaneControl Lane="{Binding Lane}" Title="{Binding Title}" Edited="OnLaneEdited"
+                                                                                ToolTip="Klick: Punkt setzen · Ziehen: verschieben · Doppelklick: linear/weich/Stufe · Rechtsklick: löschen" />
+                                                <StackPanel Orientation="Horizontal" HorizontalAlignment="Left" VerticalAlignment="Bottom" Margin="6,0,0,3">
+                                                    <CheckBox Content="aktiv" FontSize="10" IsChecked="{Binding Enabled}" />
+                                                    <Button Content="✕" Padding="5,0" Margin="6,0,0,0" ToolTip="Spur löschen"
+                                                            Command="{Binding Owner.RemoveLaneCommand}" CommandParameter="{Binding}" />
+                                                </StackPanel>
+                                            </Grid>
+                                        </DataTemplate>
+                                    </ItemsControl.ItemTemplate>
+                                </ItemsControl>
+                            </ScrollViewer>
+
+                            <ScrollBar Grid.Row="4" Orientation="Horizontal" Margin="110,0,0,0" Minimum="0" Maximum="{Binding ScrollMax}"
+                                       ViewportSize="{Binding VisibleBeats}" SmallChange="1" LargeChange="4" Value="{Binding ScrollBeats}" />
+                        </Grid>
                     </TabItem>
                 </TabControl>
             </Border>

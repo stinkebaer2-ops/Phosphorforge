@@ -36,11 +36,11 @@ public partial class MainWindow : Window
 
     protected override void OnPreviewKeyDown(KeyEventArgs e)
     {
-        // Leertaste = Play/Stopp, außer beim Tippen in Textfeldern oder Bedienen von Listen.
+        // Leertaste = Timeline abspielen/anhalten, außer beim Tippen in Textfeldern oder Bedienen von Listen.
         if (e.Key == Key.Space && Keyboard.Modifiers == ModifierKeys.None
             && e.OriginalSource is not TextBox and not ComboBox and not ComboBoxItem and not ToggleButton)
         {
-            _viewModel.Audio.TogglePlayCommand.Execute(null);
+            _viewModel.Timeline.PlayPauseCommand.Execute(null);
             e.Handled = true;
             return;
         }
@@ -110,6 +110,17 @@ public partial class MainWindow : Window
             TimelineSplitter.Visibility = Visibility.Collapsed;
         }
     }
+
+    // ---------- Timeline ----------
+    private void OnTimelineSeek(object? sender, double beat) => _viewModel.Timeline.Seek(beat);
+
+    private void OnPianoRollEdited(object? sender, EventArgs e) => _viewModel.Timeline.NotesEdited();
+
+    private void OnPianoRollPreview(object? sender, int note) => _viewModel.Timeline.PreviewNote(note);
+
+    private void OnPianoRollSizeChanged(object sender, SizeChangedEventArgs e) => _viewModel.Timeline.ViewWidth = e.NewSize.Width;
+
+    private void OnLaneEdited(object? sender, EventArgs e) => _viewModel.Timeline.LaneEdited();
 
     // ---------- Import (SVG, OBJ) ----------
     private void OnImportClick(object sender, RoutedEventArgs e)

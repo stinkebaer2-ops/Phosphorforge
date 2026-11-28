@@ -189,3 +189,23 @@ läuft nach der Dezimierung mit Ausgaberate, vor Größe, DC-Blocker und Limiter
 verteilt die Zeichenphase auf N Kopien und ist daher nur pro Shape möglich; wirksam ist das erste
 Kaleidoskop einer Kette. Effektparameter sind per MIDI-Learn steuerbar, aber (noch) nicht in der
 Modulationsmatrix.
+
+## D37 – Leertaste steuert die Timeline
+Die Leertaste startet/pausiert jetzt die Timeline-Wiedergabe (und schaltet dabei die Audioausgabe
+bei Bedarf ein). Die Audioausgabe selbst hat einen eigenen Knopf „Audio an/aus“. So verhält sich
+die Leertaste wie in üblichen Musikprogrammen, ohne dass der Dauerton-Betrieb verloren geht.
+
+## D38 – Noten im Audio-Thread, Automation über die Regler
+Noten werden sample-genau im Audio-Thread gespielt (Sequencer vor dem Synth, unveränderliche,
+sortierte Ereignisliste; bei gleichem Zeitpunkt Note-Off vor Note-On). Automation wird in der App
+etwa 30-mal pro Sekunde ausgewertet und setzt die normalen Regler – man sieht die Bewegung, und
+alle Wege (Undo, MIDI, Modulation) bleiben gleich. Feine Bewegungen schneller als ~30 Hz gehören
+in LFOs/Modulation. Während der Wiedergabe überschreibt Automation Handeinstellungen des Ziels;
+„Automation lesen“ schaltet das ab. Andere Ziele (Effekte, Szene-Einstellungen) erreicht man über
+Makros und die Modulationsmatrix. Der Offline-Export (M12) wertet dieselben Spuren pro Block aus.
+
+## D39 – Metronom im Signal, aber nicht im Export
+Der Klick wird nach Lautstärke/Limiter auf beide Kanäle addiert (sichtbar als kleiner Punkt in der
+Mitte) – nur zur Orientierung beim Spielen. Der Export (M12) rendert ohne Metronom.
+Ändert man Noten während der Wiedergabe, werden klingende Noten der Sequenz beendet, damit keine
+Note hängen bleibt, deren Note-Off nicht mehr existiert.

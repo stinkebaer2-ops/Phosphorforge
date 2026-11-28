@@ -2,7 +2,7 @@
 
 Stand-Datei für nahtloses Weiterarbeiten. Abgehakt = funktioniert wirklich, Build + Tests grün.
 
-**Aktueller Meilenstein:** M10 (als Nächstes)
+**Aktueller Meilenstein:** M11 (als Nächstes)
 
 ## Verifikations-Hinweis
 Entwickelt wird in einer Linux-Cloud-Umgebung (.NET 10 SDK, `EnableWindowsTargeting`).
@@ -78,7 +78,15 @@ Diese Punkte sind pro Meilenstein unter „Auf Windows prüfen“ gelistet.
   - [x] Bypass je Effekt, Umsortieren per Drag & Drop am Griff ⠿ oder mit ↑/↓, Löschen; Doppelklick/Kontextmenü setzt Parameter zurück
   - Verifiziert (Linux): Build 0 Warnungen, 225 Tests grün (u. a. Reihenfolge, Echo-Zeit exakt, Puffer-Übernahme, Kaleidoskop-Kopien, 0 Byte Allokation)
   - **Auf Windows prüfen:** Effekt hinzufügen, per Drag & Drop umsortieren, Bypass hörbar/sichtbar, Echo knackt nicht beim Drehen am Regler
-- [ ] **M10** Timeline, Automation (linear/ease/step), Piano-Roll, Transport, Metronom
+- [x] **M10 Timeline**
+  - [x] Transport in der Kopfleiste: ⏮ Anfang, ▶/⏸ (Leertaste), ⏹ Stopp, Position Takt.Schlag, BPM, Loop, Metronom; Audio-Knopf heißt jetzt „Audio an/aus“
+  - [x] Lineal: Klick setzt den Abspielkopf, Umschalt+Ziehen setzt den Loop-Bereich; Strg+Mausrad Zoom, Umschalt+Mausrad scrollen, Scrollleiste, Ansicht folgt dem Abspielkopf
+  - [x] Piano-Roll: Noten setzen/verschieben/verlängern/löschen, Raster (Takt bis 1/32, Triolen, frei), Vorhören beim Setzen
+  - [x] Noten laufen sample-genau im Audio-Thread über den Synth (Polyphonie, Hüllkurven, Glide wie beim Live-Spiel)
+  - [x] Automationsspuren für jeden Shape-Parameter, Makros 1–8 (damit alles Modulierbare), Dauerton-Frequenz, Bildgröße, Lautstärke; Kurven linear/weich/Stufe (Doppelklick auf Punkt)
+  - [x] Metronom-Klick (Taktanfang höher), Lautstärke einstellbar, Stück-Ende ohne Loop hält an
+  - Verifiziert (Linux): Build 0 Warnungen, 235 Tests grün (u. a. Kurvenformen, Notenzeitpunkte bei 120 BPM, Loop schlägt Noten neu an, Seek startet keine halben Noten, Metronom 1 Klick pro Schlag, Transport-Befehle der Engine)
+  - **Auf Windows prüfen:** Noten zeichnen und abspielen (Leertaste), Loop per Umschalt+Ziehen im Lineal, Automationsspur „Stern: Zacken“ zeichnen und Regler mitlaufen sehen, Metronom hörbar
 - [ ] **M11** Projekte (.pfproj), Presets (.pfpreset), Preset-Browser, Autosave, Undo/Redo komplett
 - [ ] **M12** Export WAV/FLAC/MP4 (ffmpeg), Echtzeit-Aufnahme, Audio-Import
 - [ ] **M13** UI-Feinschliff, Willkommensbildschirm, DE/EN, Shortcuts (F1), Vollbild (F11)
@@ -97,3 +105,4 @@ Diese Punkte sind pro Meilenstein unter „Auf Windows prüfen“ gelistet.
 - 2026-11-28: M7 abgeschlossen (199 Tests grün).
 - 2026-11-28: M8 abgeschlossen (215 Tests grün).
 - 2026-11-28: M9 abgeschlossen (225 Tests grün).
+- 2026-11-28: M10 abgeschlossen (235 Tests grün).

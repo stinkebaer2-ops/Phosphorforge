@@ -115,7 +115,7 @@ public sealed partial class AudioViewModel : ObservableObject, IDisposable
     [ObservableProperty]
     private string _cpuText = "CPU –";
 
-    public string PlayButtonText => IsRunning ? "■ Stopp" : "▶ Play";
+    public string PlayButtonText => IsRunning ? "■ Audio aus" : "▶ Audio an";
 
     /// <summary>Frequenz-Regler arbeitet logarithmisch (Oktaven), damit tiefe Töne fein einstellbar sind.</summary>
     public double FrequencyOctave

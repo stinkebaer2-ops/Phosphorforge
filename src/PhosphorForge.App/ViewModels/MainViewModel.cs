@@ -7,8 +7,9 @@ namespace PhosphorForge.App.ViewModels;
 /// <summary>ViewModel des Hauptfensters.</summary>
 public sealed partial class MainViewModel : ObservableObject
 {
-    public MainViewModel(AudioViewModel audio, ScopeViewModel scope, SceneViewModel scene, SynthViewModel synth, ModulationViewModel modulation)
+    public MainViewModel(AudioViewModel audio, ScopeViewModel scope, SceneViewModel scene, SynthViewModel synth, ModulationViewModel modulation, TimelineViewModel timeline)
     {
+        Timeline = timeline;
         Modulation = modulation;
         Synth = synth;
         Audio = audio;
@@ -21,6 +22,8 @@ public sealed partial class MainViewModel : ObservableObject
     public SynthViewModel Synth { get; }
 
     public ModulationViewModel Modulation { get; }
+
+    public TimelineViewModel Timeline { get; }
 
     public string Title => $"{AppInfo.Name} {AppInfo.Version}";
 

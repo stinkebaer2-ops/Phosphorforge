@@ -4,6 +4,7 @@ using PhosphorForge.Core.Effects;
 using PhosphorForge.Core.Infrastructure;
 using PhosphorForge.Core.Modulation;
 using PhosphorForge.Core.Synth;
+using PhosphorForge.Core.Timeline;
 
 namespace PhosphorForge.Core.Engine;
 
@@ -53,6 +54,7 @@ public sealed class SignalEngine
     private readonly PolySynth _synth = new();
     private readonly ModulationState _mod = new();
     private EffectChain _master = EffectChain.Empty;
+    private readonly Sequencer _seq = new();
     private EffectChain? _pendingMaster;
     private readonly SynthVoice[] _voiceArray;
     private double _sliceMs = 2;
@@ -104,6 +106,12 @@ public sealed class SignalEngine
     /// <summary>Aktuelle Quellwerte für die UI (pro Block aktualisiert).</summary>
     public ModulationMonitor ModMonitor { get; } = new();
 
+    /// <summary>Abspielposition und -zustand für die UI (pro Block aktualisiert).</summary>
+    public TransportState Transport { get; } = new();
+
+    /// <summary>Neue Notenfolge (Piano-Roll). Thread-sicher.</summary>
+    public void SetSequence(CompiledSequence sequence) => _seq.SetSequence(sequence);
+
     public int SampleRate => _sampleRate;
 
     /// <summary>Aktueller Oversampling-Faktor (1, 2, 4).</summary>
@@ -126,6 +134,7 @@ public sealed class SignalEngine
         _gate.Configure(GateSmoothingMs, sampleRate);
         _drone.Configure(GateSmoothingMs, sampleRate);
         _synth.Prepare(sampleRate);
+        _seq.Prepare(sampleRate);
         _slot = 0;
         _sliceCounter = 0;
         _dcLeft = new DcBlocker(DcCutoffHz, sampleRate);
@@ -242,6 +251,7 @@ public sealed class SignalEngine
 
             _context.HasShapeMods = _mod.HasShapeMods;
 
+            var click = _seq.Tick(_synth); // Noten der Sequenz vor dem Synth-Tick, damit sie in diesem Frame starten
             _synth.Tick();
             float x;
             float y;
@@ -315,6 +325,12 @@ public sealed class SignalEngine
 
             x *= gain;
             y *= gain;
+            if (click != 0)
+            {
+                // Metronom: auf beiden Kanälen gleich (erscheint kurz als Diagonale), nicht im Export.
+                x += click;
+                y += click;
+            }
 
             if (_limiterEnabled)
             {
@@ -389,6 +405,7 @@ public sealed class SignalEngine
         _cpuLoad += (load - _cpuLoad) * 0.1f;
         Meters.Publish(peakL, peakR, _cpuLoad, _frames, load > 1f);
         ModMonitor.Publish(_mod.Sources);
+        Transport.Publish(_seq.Position, _seq.IsPlaying);
     }
 
     /// <summary>
@@ -606,6 +623,15 @@ public sealed class SignalEngine
             case EngineCommandType.ResetLfos:
                 _mod.ResetPhases();
                 return;
+            case EngineCommandType.TransportPlay:
+                _seq.Play();
+                return;
+            case EngineCommandType.TransportPause:
+                _seq.Pause(_synth);
+                return;
+            case EngineCommandType.TransportSeek:
+                _seq.Seek(cmd.Value, _synth);
+                return;
         }
 
         var v = double.IsFinite(cmd.Value) ? cmd.Value : 0;
@@ -725,6 +751,30 @@ public sealed class SignalEngine
                 break;
             case EngineParam.LfoBipolar:
                 _mod.LfoAt(cmd.Note).Bipolar = on;
+                break;
+            case EngineParam.Bpm:
+                _seq.Bpm = Math.Clamp(v, 20, 400);
+                break;
+            case EngineParam.BeatsPerBar:
+                _seq.BeatsPerBar = Math.Clamp((int)Math.Round(v), 1, 16);
+                break;
+            case EngineParam.LoopEnabled:
+                _seq.LoopEnabled = on;
+                break;
+            case EngineParam.LoopStart:
+                _seq.LoopStart = Math.Max(0, v);
+                break;
+            case EngineParam.LoopEnd:
+                _seq.LoopEnd = Math.Max(0, v);
+                break;
+            case EngineParam.SongEnd:
+                _seq.EndBeat = Math.Max(0, v);
+                break;
+            case EngineParam.Metronome:
+                _seq.MetronomeEnabled = on;
+                break;
+            case EngineParam.MetronomeVolume:
+                _seq.MetronomeVolume = Math.Clamp(v, 0, 1);
                 break;
         }
     }
