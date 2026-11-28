@@ -19,11 +19,13 @@ public static class ServiceRegistration
         services.AddSingleton<PhosphorForge.Core.Infrastructure.ILog>(new SerilogLog(logger));
         services.AddSingleton(_ => new PhosphorForge.Core.Engine.SignalEngine());
         services.AddSingleton<PhosphorForge.Audio.IAudioOutputService, PhosphorForge.Audio.WasapiOutputService>();
+        services.AddSingleton<PhosphorForge.Audio.IMidiInputService, PhosphorForge.Audio.MidiInputService>();
         services.AddSingleton<ScopeController>();
 
         services.AddSingleton<AudioViewModel>();
         services.AddSingleton<ScopeViewModel>();
         services.AddSingleton<SceneViewModel>();
+        services.AddSingleton<SynthViewModel>();
         services.AddSingleton<MainViewModel>();
         services.AddSingleton<MainWindow>();
 

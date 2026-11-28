@@ -1,6 +1,7 @@
 using System.Diagnostics;
 using PhosphorForge.Core.Dsp;
 using PhosphorForge.Core.Infrastructure;
+using PhosphorForge.Core.Synth;
 
 namespace PhosphorForge.Core.Engine;
 
@@ -41,6 +42,18 @@ public sealed class SignalEngine
     private SmoothedValue _size;
     private SmoothedValue _volume;
     private SmoothedValue _gate;
+    private SmoothedValue _drone;
+    private double _droneNote = 57;
+    private double _droneNoteFreq = -1;
+
+    // Synth: Stimmen werden von der Engine abgetastet (Szene × Stimme × Unisono).
+    private const double AmpEpsilon = 1e-5;
+    private readonly PolySynth _synth = new();
+    private readonly SynthVoice[] _voiceArray;
+    private double _sliceMs = 2;
+    private int _sliceSamples = 96;
+    private int _sliceCounter;
+    private int _slot;
     private DcBlocker _dcLeft;
     private DcBlocker _dcRight;
     private bool _swap;
@@ -63,6 +76,8 @@ public sealed class SignalEngine
         _size = new SmoothedValue(0.8, ParamSmoothingMs, sampleRate);
         _volume = new SmoothedValue(0.8, ParamSmoothingMs, sampleRate);
         _gate = new SmoothedValue(1, GateSmoothingMs, sampleRate);
+        _drone = new SmoothedValue(1, GateSmoothingMs, sampleRate);
+        _voiceArray = [.. _synth.Voices];
         Prepare(sampleRate);
     }
 
@@ -73,6 +88,9 @@ public sealed class SignalEngine
     public SpscRingBuffer<ScopeSample> ScopeOutput { get; }
 
     public EngineMeters Meters { get; } = new();
+
+    /// <summary>Stimmenverwaltung. Nur im Audio-Thread oder ohne laufenden Callback benutzen (Tests, Offline).</summary>
+    public PolySynth Synth => _synth;
 
     public int SampleRate => _sampleRate;
 
@@ -94,6 +112,10 @@ public sealed class SignalEngine
         _size.Configure(ParamSmoothingMs, sampleRate);
         _volume.Configure(ParamSmoothingMs, sampleRate);
         _gate.Configure(GateSmoothingMs, sampleRate);
+        _drone.Configure(GateSmoothingMs, sampleRate);
+        _synth.Prepare(sampleRate);
+        _slot = 0;
+        _sliceCounter = 0;
         _dcLeft = new DcBlocker(DcCutoffHz, sampleRate);
         _dcRight = new DcBlocker(DcCutoffHz, sampleRate);
         _phase = 0;
@@ -129,6 +151,7 @@ public sealed class SignalEngine
         _size.Snap(_size.Target);
         _volume.Snap(_volume.Target);
         _gate.Snap(_gate.Target);
+        _drone.Snap(_drone.Target);
     }
 
     /// <inheritdoc cref="SetImmediate(EngineParam, double)"/>
@@ -152,6 +175,7 @@ public sealed class SignalEngine
         var invRate = 1.0 / _sampleRate;
         var os = _oversampling;
         var invInternalRate = invRate / os;
+        _sliceSamples = Math.Max(1, (int)(_sliceMs * 0.001 * _sampleRate * os));
         var peakL = _peakL;
         var peakR = _peakR;
 
@@ -160,18 +184,24 @@ public sealed class SignalEngine
             var freq = _frequency.Next();
             var size = (float)_size.Next();
             var gain = (float)(_volume.Next() * _gate.Next());
+            var drone = _drone.Next();
+            if (freq != _droneNoteFreq)
+            {
+                _droneNoteFreq = freq;
+                _droneNote = PolySynth.FrequencyToNote(freq);
+            }
 
-            _context.Freq = freq;
+            _synth.Tick();
             float x;
             float y;
             if (os == 1)
             {
-                Generate(freq, invInternalRate, out x, out y);
+                Generate(freq, drone, _droneNote, invInternalRate, out x, out y);
             }
             else
             {
-                Generate(freq, invInternalRate, out var x0, out var y0);
-                Generate(freq, invInternalRate, out var x1, out var y1);
+                Generate(freq, drone, _droneNote, invInternalRate, out var x0, out var y0);
+                Generate(freq, drone, _droneNote, invInternalRate, out var x1, out var y1);
                 if (os == 2)
                 {
                     x = (float)_decX1.Process(x0, x1);
@@ -179,8 +209,8 @@ public sealed class SignalEngine
                 }
                 else
                 {
-                    Generate(freq, invInternalRate, out var x2, out var y2);
-                    Generate(freq, invInternalRate, out var x3, out var y3);
+                    Generate(freq, drone, _droneNote, invInternalRate, out var x2, out var y2);
+                    Generate(freq, drone, _droneNote, invInternalRate, out var x3, out var y3);
                     var xa = _decX1.Process(x0, x1);
                     var ya = _decY1.Process(y0, y1);
                     var xb = _decX1.Process(x2, x3);
@@ -276,12 +306,150 @@ public sealed class SignalEngine
         Meters.Publish(peakL, peakR, _cpuLoad, _frames, load > 1f);
     }
 
-    /// <summary>Ein internes Sample (ggf. überabgetastet) erzeugen: Szene abtasten, Überblendung, Phase/Zeit fortschalten.</summary>
+    /// <summary>
+    /// Ein internes Sample (ggf. überabgetastet): Dauerton + alle klingenden Stimmen (inkl. Unisono)
+    /// abtasten und mischen, Szenen-Überblendung, Phasen und Zeit fortschalten.
+    /// </summary>
     [System.Runtime.CompilerServices.MethodImpl(System.Runtime.CompilerServices.MethodImplOptions.AggressiveInlining)]
-    private void Generate(double freq, double invInternalRate, out float x, out float y)
+    private void Generate(double droneFreq, double droneAmp, double droneNote, double invInternalRate, out float x, out float y)
     {
         _context.Time = _time;
-        _scene.Sample(_phase, ref _context, out x, out y);
+        var voices = _voiceArray;
+        var unison = _synth.Unison;
+        var invUnison = 1f / unison;
+        var bend = _synth.PitchBend;
+
+        if (_synth.MixMode == VoiceMixMode.TimeSlice)
+        {
+            // Zeitscheiben: nur die aktuelle Quelle zeichnen; Slot 0 = Dauerton, 1..8 = Stimmen.
+            if (--_sliceCounter <= 0 || SlotAmplitude(_slot, droneAmp) <= AmpEpsilon)
+            {
+                _sliceCounter = _sliceSamples;
+                var next = _slot;
+                for (var n = 0; n <= PolySynth.MaxVoices; n++)
+                {
+                    next = next >= PolySynth.MaxVoices ? 0 : next + 1;
+                    if (SlotAmplitude(next, droneAmp) > AmpEpsilon)
+                    {
+                        break;
+                    }
+                }
+
+                _slot = next;
+            }
+
+            var amp = SlotAmplitude(_slot, droneAmp);
+            if (amp <= AmpEpsilon)
+            {
+                x = 0;
+                y = 0;
+            }
+            else if (_slot == 0)
+            {
+                SampleScene(_phase, droneFreq, droneNote, 1, droneAmp, out x, out y);
+                x *= (float)amp;
+                y *= (float)amp;
+            }
+            else
+            {
+                var v = voices[_slot - 1];
+                float vx = 0, vy = 0;
+                for (var k = 0; k < unison; k++)
+                {
+                    SampleScene(v.Phases[k], v.Frequencies[k], v.Pitch + bend, v.Velocity, v.Envelope.Level, out var sx, out var sy);
+                    vx += sx;
+                    vy += sy;
+                }
+
+                x = vx * invUnison * (float)amp;
+                y = vy * invUnison * (float)amp;
+            }
+        }
+        else
+        {
+            // Summe: wie ein echter Akkord. Normiert, sobald die Summe der Pegel 1 übersteigt.
+            double ax = 0, ay = 0, total = 0;
+            if (droneAmp > AmpEpsilon)
+            {
+                SampleScene(_phase, droneFreq, droneNote, 1, droneAmp, out var sx, out var sy);
+                ax += sx * droneAmp;
+                ay += sy * droneAmp;
+                total += droneAmp;
+            }
+
+            for (var i = 0; i < voices.Length; i++)
+            {
+                var v = voices[i];
+                var amp = v.Amplitude;
+                if (amp <= AmpEpsilon)
+                {
+                    continue;
+                }
+
+                float vx = 0, vy = 0;
+                for (var k = 0; k < unison; k++)
+                {
+                    SampleScene(v.Phases[k], v.Frequencies[k], v.Pitch + bend, v.Velocity, v.Envelope.Level, out var sx, out var sy);
+                    vx += sx;
+                    vy += sy;
+                }
+
+                ax += vx * invUnison * amp;
+                ay += vy * invUnison * amp;
+                total += amp;
+            }
+
+            var norm = total > 1 ? 1.0 / total : 1.0;
+            x = (float)(ax * norm);
+            y = (float)(ay * norm);
+        }
+
+        // Phasen fortschalten (alle Quellen, damit die Tonhöhe auch außerhalb ihrer Zeitscheibe stimmt).
+        _phase += droneFreq * invInternalRate;
+        if (_phase >= 1.0)
+        {
+            _phase -= Math.Floor(_phase);
+        }
+
+        for (var i = 0; i < voices.Length; i++)
+        {
+            var v = voices[i];
+            if (!v.IsActive)
+            {
+                continue;
+            }
+
+            for (var k = 0; k < unison; k++)
+            {
+                var p = v.Phases[k] + (v.Frequencies[k] * invInternalRate);
+                v.Phases[k] = p >= 1.0 ? p - Math.Floor(p) : p;
+            }
+        }
+
+        if (_fadeFrom is not null)
+        {
+            _fadePos += _fadeStep;
+            if (_fadePos >= 1)
+            {
+                _fadePos = 1;
+                _fadeFrom = null;
+            }
+        }
+
+        _time += invInternalRate;
+    }
+
+    private double SlotAmplitude(int slot, double droneAmp) => slot == 0 ? droneAmp : _voiceArray[slot - 1].Amplitude;
+
+    /// <summary>Szene (mit laufender Überblendung) an einer Phase abtasten; NaN/∞ werden zu 0.</summary>
+    [System.Runtime.CompilerServices.MethodImpl(System.Runtime.CompilerServices.MethodImplOptions.AggressiveInlining)]
+    private void SampleScene(double phase, double freq, double note, double velocity, double env, out float x, out float y)
+    {
+        _context.Freq = freq;
+        _context.Note = note;
+        _context.Velocity = velocity;
+        _context.Env = env;
+        _scene.Sample(phase, ref _context, out x, out y);
         // NaN/∞ aus Formeln dürfen nie in Filterzustände gelangen (würden sie dauerhaft vergiften).
         if (!float.IsFinite(x))
         {
@@ -292,29 +460,16 @@ public sealed class SignalEngine
         {
             y = 0;
         }
+
         if (_fadeFrom is not null)
         {
-            _fadeFrom.Sample(_phase, ref _context, out var ox, out var oy);
+            _fadeFrom.Sample(phase, ref _context, out var ox, out var oy);
             ox = float.IsFinite(ox) ? ox : 0;
             oy = float.IsFinite(oy) ? oy : 0;
             var f = (float)_fadePos;
             x = ox + ((x - ox) * f);
             y = oy + ((y - oy) * f);
-            _fadePos += _fadeStep;
-            if (_fadePos >= 1)
-            {
-                _fadePos = 1;
-                _fadeFrom = null;
-            }
         }
-
-        _phase += freq * invInternalRate;
-        if (_phase >= 1.0)
-        {
-            _phase -= Math.Floor(_phase);
-        }
-
-        _time += invInternalRate;
     }
 
     private void BeginSceneChange(CompiledScene next)
@@ -346,10 +501,23 @@ public sealed class SignalEngine
 
     private void Apply(in EngineCommand cmd)
     {
-        if (cmd.Type == EngineCommandType.ResetPhase)
+        switch (cmd.Type)
         {
-            _phase = 0;
-            return;
+            case EngineCommandType.ResetPhase:
+                _phase = 0;
+                return;
+            case EngineCommandType.NoteOn:
+                _synth.NoteOn(cmd.Note, double.IsFinite(cmd.Value) ? cmd.Value : 0);
+                return;
+            case EngineCommandType.NoteOff:
+                _synth.NoteOff(cmd.Note);
+                return;
+            case EngineCommandType.AllNotesOff:
+                _synth.AllNotesOff(cmd.Value >= 0.5);
+                return;
+            case EngineCommandType.PitchBend:
+                _synth.SetPitchBend(double.IsFinite(cmd.Value) ? cmd.Value : 0);
+                return;
         }
 
         var v = double.IsFinite(cmd.Value) ? cmd.Value : 0;
@@ -406,6 +574,51 @@ public sealed class SignalEngine
                 break;
             case EngineParam.SceneCrossfadeMs:
                 _crossfadeMs = Math.Clamp(v, 0, 500);
+                break;
+            case EngineParam.Drone:
+                _drone.Target = on ? 1 : 0;
+                break;
+            case EngineParam.VoiceLimit:
+                _synth.SetVoiceLimit((int)Math.Round(v));
+                break;
+            case EngineParam.VoiceMix:
+                _synth.MixMode = on ? VoiceMixMode.TimeSlice : VoiceMixMode.Sum;
+                break;
+            case EngineParam.SliceMs:
+                _sliceMs = Math.Clamp(v, 0.1, 50);
+                break;
+            case EngineParam.Attack:
+                _synth.SetAdsr(attack: v);
+                break;
+            case EngineParam.Decay:
+                _synth.SetAdsr(decay: v);
+                break;
+            case EngineParam.Sustain:
+                _synth.SetAdsr(sustain: v);
+                break;
+            case EngineParam.Release:
+                _synth.SetAdsr(release: v);
+                break;
+            case EngineParam.Glide:
+                _synth.SetGlide(v);
+                break;
+            case EngineParam.GlideLegato:
+                _synth.LegatoGlideOnly = on;
+                break;
+            case EngineParam.Unison:
+                _synth.SetUnison((int)Math.Round(v), _synth.UnisonDetuneCents);
+                break;
+            case EngineParam.UnisonDetune:
+                _synth.SetUnison(_synth.Unison, v);
+                break;
+            case EngineParam.VelocitySensitivity:
+                _synth.VelocitySensitivity = Math.Clamp(v, 0, 1);
+                break;
+            case EngineParam.PitchBendRange:
+                _synth.PitchBendRange = Math.Clamp(v, 0, 24);
+                break;
+            case EngineParam.SustainPedal:
+                _synth.SetSustainPedal(on);
                 break;
         }
     }

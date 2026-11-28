@@ -25,6 +25,9 @@ public partial class MainWindow : Window
         _scope = scope;
         viewModel.PropertyChanged += OnViewModelPropertyChanged;
         viewModel.Scene.PropertyChanged += OnScenePropertyChanged;
+        PianoKeys.NotePressed += (_, k) => viewModel.Synth.NoteOn(k.Note, k.Velocity);
+        PianoKeys.NoteReleased += (_, k) => viewModel.Synth.NoteOff(k.Note);
+        viewModel.Synth.NoteDisplayChanged += (_, n) => PianoKeys.SetActive(n.Note, n.On);
         Scope.PaintSurface += (_, e) => scope.Render(e.Canvas, e.Width, e.Height);
         viewModel.Scope.FpsSource = () => Scope.FramesPerSecond;
     }
@@ -40,11 +43,40 @@ public partial class MainWindow : Window
             return;
         }
 
+        // PC-Tastatur als Klaviatur – nicht beim Tippen und nicht mit Strg/Alt (Shortcuts).
+        if ((Keyboard.Modifiers & (ModifierKeys.Control | ModifierKeys.Alt)) == 0
+            && e.OriginalSource is not TextBox
+            && _viewModel.Synth.HandleKeyDown(e.Key, e.IsRepeat))
+        {
+            e.Handled = true;
+            return;
+        }
+
         base.OnPreviewKeyDown(e);
+    }
+
+    protected override void OnPreviewKeyUp(KeyEventArgs e)
+    {
+        // Loslassen immer auswerten, auch wenn der Fokus inzwischen gewechselt hat.
+        if (_viewModel.Synth.HandleKeyUp(e.Key) && e.OriginalSource is not TextBox)
+        {
+            e.Handled = true;
+            return;
+        }
+
+        base.OnPreviewKeyUp(e);
+    }
+
+    protected override void OnDeactivated(EventArgs e)
+    {
+        // Fenster verliert den Fokus: KeyUp käme nie an → keine hängenden Töne.
+        _viewModel.Synth.Panic();
+        base.OnDeactivated(e);
     }
 
     protected override void OnClosed(EventArgs e)
     {
+        _viewModel.Synth.Dispose();
         _viewModel.Audio.Dispose();
         base.OnClosed(e);
     }

@@ -2,7 +2,7 @@
 
 Stand-Datei für nahtloses Weiterarbeiten. Abgehakt = funktioniert wirklich, Build + Tests grün.
 
-**Aktueller Meilenstein:** M7 (als Nächstes)
+**Aktueller Meilenstein:** M8 (als Nächstes)
 
 ## Verifikations-Hinweis
 Entwickelt wird in einer Linux-Cloud-Umgebung (.NET 10 SDK, `EnableWindowsTargeting`).
@@ -58,7 +58,13 @@ Diese Punkte sind pro Meilenstein unter „Auf Windows prüfen“ gelistet.
   - [x] Auswahllisten im Inspector für Körper, Ausrichtung, Ja/Nein-Parameter
   - Verifiziert (Linux): Build 0 Warnungen, 180 Tests grün (u. a. jede Kante genau einmal, Würfel = 4 Züge, 0 Byte Allokation beim Drehen)
   - **Auf Windows prüfen:** 3D-Körper drehen sich flüssig, OBJ-Datei laden, Auswahllisten funktionieren
-- [ ] **M7** Synth: MIDI, PC-Tastatur (QWERTZ), Klick-Klaviatur, 8 Stimmen, ADSR, Glide, Unisono, Drone
+- [x] **M7 Synth**
+  - [x] 8 Stimmen (einstellbar 1–8, 1 = Mono/Legato), ADSR, Glide (auch nur legato), Unisono 1–4 mit Verstimmung, Anschlagdynamik
+  - [x] Pitch-Bend (Bereich einstellbar), Haltepedal, „Alle Noten aus“; Dauerton (Drone) als eigene Quelle
+  - [x] Mischen als Summe oder Zeitscheiben; Formeln bekommen note, velocity, env, freq der jeweiligen Stimme
+  - [x] MIDI-Eingang (Gerät + Kanal wählbar, neu einlesen), PC-Tastatur (QWERTZ, Bild auf/ab = Oktave), Klick-Klaviatur mit Glissando und Anzeige aller klingenden Noten
+  - Verifiziert (Linux): Build 0 Warnungen, 199 Tests grün (u. a. 440 Hz exakt, Stimmenklau, Legato, Haltepedal, 0 Byte Allokation mit 8 Stimmen × 4 Unisono × 4x Oversampling)
+  - **Auf Windows prüfen:** Tastatur Y–M spielt Töne, Klaviatur klicken, MIDI-Keyboard anschließen und auswählen, Dauerton aus/an
 - [ ] **M8** Modulation: 4+ LFOs, Matrix, 8 Makros, MIDI-Learn, Kontextmenü an jedem Regler
 - [ ] **M9** Effektkette pro Shape + Master, Drag & Drop, Bypass
 - [ ] **M10** Timeline, Automation (linear/ease/step), Piano-Roll, Transport, Metronom
@@ -77,3 +83,4 @@ Diese Punkte sind pro Meilenstein unter „Auf Windows prüfen“ gelistet.
 - 2026-11-28: M4 abgeschlossen (132 Tests grün).
 - 2026-11-28: M5 abgeschlossen (155 Tests grün).
 - 2026-11-28: M6 abgeschlossen (180 Tests grün).
+- 2026-11-28: M7 abgeschlossen (199 Tests grün).

@@ -175,6 +175,15 @@ public sealed partial class AudioViewModel : ObservableObject, IDisposable
 
     partial void OnBufferSizeChanged(int value) => RestartIfRunning();
 
+    /// <summary>Startet die Ausgabe, falls sie steht (z. B. beim ersten Tastendruck). Nach einem Fehler nicht automatisch.</summary>
+    public void EnsureRunning()
+    {
+        if (!_output.Status.IsRunning && _output.Status.Error is null)
+        {
+            StartOutput();
+        }
+    }
+
     private void RestartIfRunning()
     {
         if (IsRunning)

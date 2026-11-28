@@ -38,17 +38,82 @@ public enum EngineParam : byte
 
     /// <summary>Überblendzeit beim Szenenwechsel in Millisekunden (0 = harter Wechsel).</summary>
     SceneCrossfadeMs,
+
+    /// <summary>Dauerton mit der Frequenz <see cref="Frequency"/> an/aus (0/1), unabhängig von Noten.</summary>
+    Drone,
+
+    /// <summary>Maximale Stimmenzahl 1..8 (1 = Mono mit Legato).</summary>
+    VoiceLimit,
+
+    /// <summary>Stimmen mischen: 0 = Summe, 1 = Zeitscheiben.</summary>
+    VoiceMix,
+
+    /// <summary>Länge einer Zeitscheibe in Millisekunden.</summary>
+    SliceMs,
+
+    /// <summary>Hüllkurve: Attack in Sekunden.</summary>
+    Attack,
+
+    /// <summary>Hüllkurve: Decay in Sekunden.</summary>
+    Decay,
+
+    /// <summary>Hüllkurve: Sustain-Pegel 0..1.</summary>
+    Sustain,
+
+    /// <summary>Hüllkurve: Release in Sekunden.</summary>
+    Release,
+
+    /// <summary>Glide-Zeit in Sekunden (0 = aus).</summary>
+    Glide,
+
+    /// <summary>Glide nur bei gebundenem Spiel (0/1).</summary>
+    GlideLegato,
+
+    /// <summary>Unisono-Kopien pro Stimme 1..4.</summary>
+    Unison,
+
+    /// <summary>Verstimmung der Unisono-Kopien in Cent.</summary>
+    UnisonDetune,
+
+    /// <summary>Anschlagdynamik 0..1.</summary>
+    VelocitySensitivity,
+
+    /// <summary>Pitch-Bend-Bereich in Halbtönen.</summary>
+    PitchBendRange,
+
+    /// <summary>Haltepedal (0/1).</summary>
+    SustainPedal,
 }
 
 public enum EngineCommandType : byte
 {
     SetParam,
     ResetPhase,
+
+    /// <summary>Note an: <c>Note</c> = MIDI-Note, <c>Value</c> = Anschlag 0..1.</summary>
+    NoteOn,
+
+    /// <summary>Note aus: <c>Note</c> = MIDI-Note.</summary>
+    NoteOff,
+
+    /// <summary>Alle Noten loslassen (<c>Value</c> ≥ 0,5 = sofort stumm).</summary>
+    AllNotesOff,
+
+    /// <summary>Pitch-Bend: <c>Value</c> = −1..1.</summary>
+    PitchBend,
 }
 
 /// <summary>Command von UI/MIDI an den Audio-Thread. Unmanaged struct, damit die Queue nicht allokiert.</summary>
-public readonly record struct EngineCommand(EngineCommandType Type, EngineParam Param, double Value)
+public readonly record struct EngineCommand(EngineCommandType Type, EngineParam Param, double Value, int Note = 0)
 {
+    public static EngineCommand NoteOn(int note, double velocity) => new(EngineCommandType.NoteOn, default, velocity, note);
+
+    public static EngineCommand NoteOff(int note) => new(EngineCommandType.NoteOff, default, 0, note);
+
+    public static EngineCommand AllNotesOff(bool hard = false) => new(EngineCommandType.AllNotesOff, default, hard ? 1 : 0);
+
+    public static EngineCommand PitchBend(double amount) => new(EngineCommandType.PitchBend, default, amount);
+
     public static EngineCommand Set(EngineParam param, double value) => new(EngineCommandType.SetParam, param, value);
 
     public static EngineCommand Set(EngineParam param, bool value) => new(EngineCommandType.SetParam, param, value ? 1 : 0);

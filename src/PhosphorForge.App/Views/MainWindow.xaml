@@ -48,6 +48,26 @@
             </DockPanel>
         </Border>
 
+        <!-- Klaviatur (Maus) + Hinweise zur PC-Tastatur -->
+        <Border DockPanel.Dock="Bottom" Background="{StaticResource PanelHeaderBrush}"
+                BorderBrush="{StaticResource BorderBrush}" BorderThickness="0,1,0,0" Padding="8,4">
+            <DockPanel DataContext="{Binding Synth}">
+                <StackPanel DockPanel.Dock="Left" Width="150" Margin="0,0,8,0" VerticalAlignment="Center">
+                    <TextBlock FontSize="11" Text="{Binding OctaveText}" />
+                    <StackPanel Orientation="Horizontal" Margin="0,4,0,0">
+                        <Button Content="Okt −" Padding="8,1" Command="{Binding OctaveDownCommand}" ToolTip="Oktave tiefer (Bild ab)" />
+                        <Button Content="Okt +" Padding="8,1" Margin="4,0,0,0" Command="{Binding OctaveUpCommand}" ToolTip="Oktave höher (Bild auf)" />
+                    </StackPanel>
+                    <Button Content="Alle Noten aus" Padding="8,1" Margin="0,4,0,0" HorizontalAlignment="Left"
+                            Command="{Binding PanicCommand}" ToolTip="Hängende Töne stoppen" />
+                    <TextBlock FontSize="10" Margin="0,4,0,0" TextWrapping="Wrap" Foreground="{StaticResource MutedTextBrush}"
+                               Text="PC-Tastatur: Y–M und Q–P spielen Noten" />
+                </StackPanel>
+                <controls:PianoKeyboard x:Name="PianoKeys" Height="78" FirstNote="36" Octaves="5"
+                                        PcBaseNote="{Binding PcBaseNote}" />
+            </DockPanel>
+        </Border>
+
         <Grid x:Name="RootGrid" Margin="4">
             <Grid.RowDefinitions>
                 <RowDefinition Height="*" MinHeight="240" />
@@ -286,10 +306,50 @@
                                 <Slider Minimum="0.25" Maximum="1" SmallChange="0.05" LargeChange="0.25" Value="{Binding ResolutionScale}" />
                                 <TextBlock Style="{StaticResource FieldLabel}" Text="{Binding StatsText}" />
                             </StackPanel>
+                            <StackPanel Margin="12,0,12,0" DataContext="{Binding Synth}">
+                                <TextBlock Style="{StaticResource SectionHeader}" Text="SYNTH" />
+                                <CheckBox Content="Dauerton (Drone) mit fester Tonhöhe" IsChecked="{Binding Drone}"
+                                          ToolTip="Spielt die Szene ständig mit der Tonhöhe aus „Klang / Bild“. Aus = nur gespielte Noten klingen." />
+                                <TextBlock Style="{StaticResource FieldLabel}" Text="Stimmen" />
+                                <ComboBox ItemsSource="{Binding VoiceLimits}" SelectedItem="{Binding VoiceLimit}"
+                                          ToolTip="1 = Mono mit Legato (gebundenes Spiel ohne Neuanschlag)" />
+                                <CheckBox Content="Zeitscheiben statt Summe" IsChecked="{Binding TimeSlice}"
+                                          ToolTip="Summe: klingt wie ein Akkord, Formen überlagern sich. Zeitscheiben: jede Stimme bleibt als eigene Form sichtbar." />
+                                <StackPanel IsEnabled="{Binding TimeSlice}">
+                                    <TextBlock Style="{StaticResource FieldLabel}" Text="{Binding SliceMs, StringFormat=Zeitscheibe: {0:0.0} ms}" />
+                                    <Slider Minimum="0.2" Maximum="20" SmallChange="0.1" LargeChange="1" Value="{Binding SliceMs}" />
+                                </StackPanel>
+                                <TextBlock Style="{StaticResource FieldLabel}" Text="{Binding AttackMs, StringFormat=Attack: {0:0} ms}" />
+                                <Slider Minimum="0" Maximum="3000" SmallChange="5" LargeChange="100" Value="{Binding AttackMs}" />
+                                <TextBlock Style="{StaticResource FieldLabel}" Text="{Binding DecayMs, StringFormat=Decay: {0:0} ms}" />
+                                <Slider Minimum="0" Maximum="5000" SmallChange="10" LargeChange="200" Value="{Binding DecayMs}" />
+                                <TextBlock Style="{StaticResource FieldLabel}" Text="{Binding Sustain, StringFormat=Sustain: {0:P0}}" />
+                                <Slider Minimum="0" Maximum="1" SmallChange="0.01" LargeChange="0.1" Value="{Binding Sustain}" />
+                                <TextBlock Style="{StaticResource FieldLabel}" Text="{Binding ReleaseMs, StringFormat=Release: {0:0} ms}" />
+                                <Slider Minimum="0" Maximum="8000" SmallChange="10" LargeChange="250" Value="{Binding ReleaseMs}" />
+                                <TextBlock Style="{StaticResource FieldLabel}" Text="{Binding GlideMs, StringFormat=Glide: {0:0} ms}" />
+                                <Slider Minimum="0" Maximum="2000" SmallChange="5" LargeChange="100" Value="{Binding GlideMs}" />
+                                <CheckBox Content="Glide nur bei gebundenem Spiel" IsChecked="{Binding GlideLegato}" />
+                                <TextBlock Style="{StaticResource FieldLabel}" Text="Unisono (Kopien pro Stimme)" />
+                                <ComboBox ItemsSource="{Binding UnisonOptions}" SelectedItem="{Binding Unison}" />
+                                <TextBlock Style="{StaticResource FieldLabel}" Text="{Binding UnisonDetune, StringFormat=Unisono-Verstimmung: {0:0} Cent}" />
+                                <Slider Minimum="0" Maximum="100" SmallChange="1" LargeChange="10" Value="{Binding UnisonDetune}" />
+                                <TextBlock Style="{StaticResource FieldLabel}" Text="{Binding VelocitySensitivity, StringFormat=Anschlagdynamik: {0:P0}}" />
+                                <Slider Minimum="0" Maximum="1" SmallChange="0.05" LargeChange="0.2" Value="{Binding VelocitySensitivity}" />
+                                <TextBlock Style="{StaticResource FieldLabel}" Text="{Binding PitchBendRange, StringFormat=Pitch-Bend-Bereich: ±{0:0} Halbtöne}" />
+                                <Slider Minimum="0" Maximum="24" SmallChange="1" LargeChange="2" IsSnapToTickEnabled="True" TickFrequency="1" Value="{Binding PitchBendRange}" />
+
+                                <TextBlock Style="{StaticResource SectionHeader}" Text="MIDI" />
+                                <ComboBox ItemsSource="{Binding MidiDevices}" SelectedItem="{Binding SelectedMidiDevice}" />
+                                <ComboBox Margin="0,4,0,0" ItemsSource="{Binding MidiChannels}" SelectedIndex="{Binding MidiChannelIndex}" />
+                                <TextBlock Style="{StaticResource FieldLabel}" Text="{Binding MidiStatus}" TextWrapping="Wrap" />
+                                <Button Margin="0,6,0,0" HorizontalAlignment="Left" Padding="10,2"
+                                        Content="MIDI-Geräte neu einlesen" Command="{Binding RefreshMidiDevicesCommand}" />
+                            </StackPanel>
                             <StackPanel Margin="12,0,12,12" DataContext="{Binding Audio}">
                                 <TextBlock Style="{StaticResource SectionHeader}" Text="KLANG / BILD" />
                                 <TextBlock Style="{StaticResource FieldLabel}"
-                                           Text="{Binding Frequency, StringFormat=Tonhöhe: {0:0.##} Hz}" />
+                                           Text="{Binding Frequency, StringFormat=Tonhöhe Dauerton: {0:0.##} Hz}" />
                                 <Slider Minimum="4.32" Maximum="11.29" SmallChange="0.0833" LargeChange="1"
                                         Value="{Binding FrequencyOctave}"
                                         ToolTip="Wiederholfrequenz des Bildes = Tonhöhe (20 Hz … 2,5 kHz)" />

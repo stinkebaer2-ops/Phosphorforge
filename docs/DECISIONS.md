@@ -125,3 +125,30 @@ Der OBJ-Inhalt wird wie bei SVG in der Shape gespeichert.
 ## D26 – Auswahlparameter
 Ganzzahlige Parameter mit festen Optionen (Körper, Ausrichtung, Ja/Nein) tragen eine Liste von
 Namen und erscheinen im Inspector als Auswahlliste statt als Regler. Gespeichert wird der Index.
+
+## D27 – Dauerton (Drone) + Synth-Stimmen nebeneinander
+Der bisherige Ton mit fester Frequenz bleibt als „Dauerton“ erhalten (Standard: an) und ist eine
+eigene Quelle neben den 8 Synth-Stimmen. So funktioniert das Bild ohne Keyboard wie bisher; wer
+spielen will, schaltet den Dauerton aus. Der erste Tastendruck startet die Audio-Ausgabe automatisch.
+
+## D28 – Stimmen mischen: Summe oder Zeitscheiben
+Summe klingt wie ein echter Akkord, das Bild überlagert sich (normiert, sobald die Pegelsumme > 1).
+Zeitscheiben zeichnen abwechselnd je eine Stimme (Länge einstellbar, Standard 2 ms): jede Form
+bleibt erkennbar, dafür entsteht ein leichtes Schnarren. Alle Phasen laufen immer weiter, damit
+jede Stimme ihre Tonhöhe behält. Unisono-Kopien werden innerhalb einer Stimme summiert.
+
+## D29 – Hüllkurve und Stimmenklau
+ADSR mit linearem Attack und exponentiellem Decay/Release (Zeitangabe = Zeit bis 1 %). Neuanschlag
+startet den Attack ab dem aktuellen Pegel (kein Klick). Stimmenklau: gleiche Note → leiseste
+Stimme im Release → älteste Stimme. Mono (1 Stimme) spielt legato mit Notenstapel (letzte Note
+gewinnt, beim Loslassen zurück zur vorher gehaltenen).
+
+## D30 – MIDI direkt in die Command-Queue
+MIDI-Nachrichten werden im MIDI-Thread übersetzt (eigener, testbarer `MidiRouter`) und ohne
+Umweg über den UI-Thread in die lock-freie Queue gelegt (geringste Latenz). Die UI erhält nur eine
+Kopie für die Tastenanzeige. Geräte werden per Name geöffnet (Index ändert sich beim Umstecken).
+
+## D31 – PC-Tastatur (QWERTZ)
+Untere Reihe Y…M = C…H (schwarze Tasten S D G H J), obere Reihe Q…P eine Oktave höher (schwarze
+Tasten auf 2 3 5 6 7 9 0). Bild auf/ab = Oktave. Beim Tippen in Textfeldern und mit Strg/Alt
+bleibt die Tastatur normal. Verliert das Fenster den Fokus, werden alle Noten beendet.
