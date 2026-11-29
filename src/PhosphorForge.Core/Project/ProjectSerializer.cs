@@ -72,6 +72,11 @@ public static class ProjectSerializer
         {
             WriteEntry(zip, name, content);
         }
+
+        if (doc.AudioData is { Length: > 0 } audio && doc.AudioTrack is { } track)
+        {
+            WriteEntry(zip, AudioEntryName(track.FileName), audio, CompressionLevel.Fastest);
+        }
     }
 
     public static byte[] SaveToBytes(ProjectDocument doc)
@@ -134,8 +139,29 @@ public static class ProjectSerializer
                 throw new InvalidDataException($"„{ProjectEntry}“ ist beschädigt (kein JSON-Objekt).");
             }
 
-            return FromNode(root, zip, warnings);
+            var doc = FromNode(root, zip, warnings);
+            if (doc.AudioTrack is { } track)
+            {
+                if (zip.GetEntry(AudioEntryName(track.FileName)) is { } audioEntry)
+                {
+                    doc.AudioData = ReadEntryBytes(audioEntry);
+                }
+                else
+                {
+                    warnings?.Add($"Die Audiodatei „{track.FileName}“ fehlt im Projekt.");
+                    doc.AudioTrack = null;
+                }
+            }
+
+            return doc;
         }
+    }
+
+    /// <summary>ZIP-Eintrag der Audiodatei (Dateiname ohne Pfadanteile).</summary>
+    public static string AudioEntryName(string fileName)
+    {
+        var name = Path.GetFileName(fileName ?? string.Empty);
+        return $"{AssetFolder}audio/{(string.IsNullOrWhiteSpace(name) ? "audio.bin" : name)}";
     }
 
     public static ProjectDocument LoadFile(string path, ICollection<string>? warnings = null)
@@ -183,6 +209,13 @@ public static class ProjectSerializer
         doc.MasterEffects = NormalizeEffects(doc.MasterEffects, master: true, "Master", warnings);
         doc.Look ??= new LookSettings();
         doc.Timeline ??= new Timeline.TimelineModel();
+        if (doc.AudioTrack is { } track)
+        {
+            track.FileName ??= string.Empty;
+            track.Gain = double.IsFinite(track.Gain) ? Math.Clamp(track.Gain, 0, 2) : 1;
+            track.OffsetSeconds = double.IsFinite(track.OffsetSeconds) ? track.OffsetSeconds : 0;
+        }
+
         doc.Timeline.Notes = [.. (doc.Timeline.Notes ?? []).Where(n => n is not null)];
         doc.Timeline.Lanes = [.. (doc.Timeline.Lanes ?? []).Where(l => l is not null)];
         foreach (var lane in doc.Timeline.Lanes)
@@ -300,15 +333,23 @@ public static class ProjectSerializer
     private static IEnumerable<JsonObject> Shapes(JsonObject root) =>
         (root["scene"]?["shapes"] as JsonArray ?? []).OfType<JsonObject>();
 
-    private static void WriteEntry(ZipArchive zip, string name, string content)
+    private static void WriteEntry(ZipArchive zip, string name, string content) =>
+        WriteEntry(zip, name, Encoding.UTF8.GetBytes(content), CompressionLevel.Optimal);
+
+    private static void WriteEntry(ZipArchive zip, string name, byte[] bytes, CompressionLevel level)
     {
-        var entry = zip.CreateEntry(name, CompressionLevel.Optimal);
+        var entry = zip.CreateEntry(name, level);
         using var s = entry.Open();
-        var bytes = Encoding.UTF8.GetBytes(content);
         s.Write(bytes);
     }
 
     private static string ReadEntry(ZipArchiveEntry entry)
+    {
+        var bytes = ReadEntryBytes(entry);
+        return Encoding.UTF8.GetString(bytes);
+    }
+
+    private static byte[] ReadEntryBytes(ZipArchiveEntry entry)
     {
         if (entry.Length > MaxEntryBytes)
         {
@@ -328,7 +369,7 @@ public static class ProjectSerializer
             }
         }
 
-        return Encoding.UTF8.GetString(ms.GetBuffer(), 0, (int)ms.Length);
+        return ms.ToArray();
     }
 }
 

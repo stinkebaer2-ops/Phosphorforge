@@ -13,6 +13,9 @@ public sealed class AppSettings
 
     /// <summary>Autosave-Abstand in Minuten (0 = aus).</summary>
     public int AutosaveMinutes { get; set; } = 2;
+
+    /// <summary>Pfad zu ffmpeg.exe (leer = automatisch suchen).</summary>
+    public string FfmpegPath { get; set; } = string.Empty;
 }
 
 /// <summary>Lädt und speichert <see cref="AppSettings"/> als JSON unter %APPDATA%\PhosphorForge.</summary>

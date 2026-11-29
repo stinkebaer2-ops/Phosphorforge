@@ -32,6 +32,7 @@ public partial class MainWindow : Window
         viewModel.Synth.NoteDisplayChanged += (_, n) => PianoKeys.SetActive(n.Note, n.On);
         Scope.PaintSurface += (_, e) => scope.Render(e.Canvas, e.Width, e.Height);
         viewModel.Scope.FpsSource = () => Scope.FramesPerSecond;
+        viewModel.ExportRequested += (_, _) => new ExportWindow(viewModel.Export) { Owner = this }.ShowDialog();
         Loaded += OnLoaded;
     }
 
@@ -90,6 +91,8 @@ public partial class MainWindow : Window
 
     protected override void OnClosed(EventArgs e)
     {
+        _viewModel.Recording.Stop();
+        _viewModel.Export.CancelRunning();
         _viewModel.Project.EndSession();
         _viewModel.Synth.Dispose();
         _viewModel.Audio.Dispose();

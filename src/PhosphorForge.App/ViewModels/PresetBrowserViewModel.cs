@@ -224,6 +224,7 @@ public sealed partial class PresetBrowserViewModel : ObservableObject
 
         // Szenen-Presets enthalten Bild und Klang, aber keine Noten/Automation (die gehören zum Projekt).
         var doc = _project.CaptureCopy();
+        doc.AudioTrack = null;
         doc.Name = info.Name;
         doc.Timeline = new TimelineModel { Bpm = doc.Timeline.Bpm, BeatsPerBar = doc.Timeline.BeatsPerBar };
         Write(new PresetDocument { Kind = PresetKind.Scene, Project = doc }, info);

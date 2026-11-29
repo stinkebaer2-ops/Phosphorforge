@@ -246,3 +246,32 @@ Sicherung im Hintergrund geschrieben (Daten auf dem UI-Thread eingefroren); der 
 schreibt zusätzlich eine Notfall-Sicherung. Normales Beenden löscht beides. Findet der nächste
 Start Sperrdatei und Sicherung, wird die Wiederherstellung angeboten; der wiederhergestellte Stand
 gilt als ungespeichert.
+
+## D44 – Eigener FLAC-Encoder statt Bibliothek
+FLAC wird mit einem eigenen, kleinen Encoder geschrieben (feste Prädiktoren Ordnung 0–4, Rice-Codierung,
+Stereo-Dekorrelation, Blockgröße 4096) und mit einem eigenen Decoder gelesen. Gründe: keine native
+Abhängigkeit, läuft überall (auch in den Tests), Ergebnis mit ffmpeg bit-genau gegengeprüft. Die
+Kompression ist etwas schwächer als mit LPC – für Export-Dateien unerheblich. FLAC kennt kein Float:
+„32 Bit float“ wird bei FLAC als 24 Bit geschrieben (Hinweis im Dialog).
+
+## D45 – Offline-Rendering
+Export rendert mit einer eigenen Engine-Instanz aus einer Kopie des Projekts, unabhängig vom
+Audiogerät, ab Beat 0, ohne Loop und Metronom. Automation und geometrische Modulation werden 120-mal
+pro Sekunde angewendet (wie die Live-Steuerung, aber in fester Taktung → reproduzierbar). Länge:
+Timeline-Länge, wenn Noten/Automation vorhanden, sonst Länge der Audiodatei, sonst 10 s.
+Geschrieben wird in eine Zwischendatei, die erst am Ende umbenannt wird.
+
+## D46 – Video über ffmpeg-Pipe
+Der Ton wird zuerst offline gerendert; dann zeichnet die Phosphor-Simulation für jedes Bild genau die
+Samples dieses Bildes und schickt es als rohes RGBA über stdin an ffmpeg (libx264, CRF 18, yuv420p,
+AAC 320 kbit/s). ffmpeg wird nicht mitgeliefert (Lizenz/Größe): gesucht wird im eingestellten Pfad,
+neben der exe und im PATH; fehlt es, erklärt der Dialog die Installation.
+
+## D47 – Audiospur und Aufnahme
+Eine importierte Datei (WAV/FLAC eingebaut, MP3/AAC/WMA über Media Foundation) läuft synchron zur
+Timeline, nur während der Wiedergabe, mit Versatz in Sekunden. „Anschauen“ ersetzt das Signal (zum
+Betrachten fertiger Oszilloskop-Musik), „Mischen“ addiert sie vor den Master-Effekten. Die
+Originalbytes werden im Projekt-ZIP gespeichert (`assets/audio/`), Undo-Schnappschüsse enthalten
+nur den Namen. Die Echtzeit-Aufnahme greift den Ausgang vor dem Metronom-Klick ab, schreibt über
+einen Ringpuffer in einem Hintergrund-Thread (32 Bit float WAV) und meldet verlorene Samples.
+Ändert sich die Samplerate des Geräts, wird die Aufnahme beendet.

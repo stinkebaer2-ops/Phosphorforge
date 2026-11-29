@@ -30,7 +30,10 @@ public static class ServiceRegistration
         services.AddSingleton<TimelineViewModel>();
         services.AddSingleton<SettingsService>();
         services.AddSingleton<IUserDialogs, WpfUserDialogs>();
+        services.AddSingleton<AudioTrackViewModel>();
+        services.AddSingleton<RecordingViewModel>();
         services.AddSingleton<ProjectViewModel>();
+        services.AddSingleton<ExportViewModel>();
         services.AddSingleton<PresetBrowserViewModel>();
         services.AddSingleton<MainViewModel>();
         services.AddSingleton<MainWindow>();

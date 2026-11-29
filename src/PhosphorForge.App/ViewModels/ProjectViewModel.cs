@@ -28,6 +28,7 @@ public sealed partial class ProjectViewModel : ObservableObject
 
     private readonly ProjectStateMapper _mapper;
     private readonly TimelineViewModel _timeline;
+    private readonly AudioTrackViewModel _track;
     private readonly SettingsService _settings;
     private readonly IUserDialogs _dialogs;
     private readonly ILog _log;
@@ -51,13 +52,15 @@ public sealed partial class ProjectViewModel : ObservableObject
         ModulationViewModel modulation,
         ScopeViewModel scope,
         TimelineViewModel timeline,
+        AudioTrackViewModel track,
         SettingsService settings,
         IUserDialogs dialogs,
         ILog log,
         AppPaths paths,
         CrashHandler crashHandler)
     {
-        _mapper = new ProjectStateMapper(scene, audio, synth, modulation, scope, timeline);
+        _mapper = new ProjectStateMapper(scene, audio, synth, modulation, scope, timeline, track);
+        _track = track;
         _timeline = timeline;
         _settings = settings;
         _dialogs = dialogs;
@@ -495,6 +498,7 @@ public sealed partial class ProjectViewModel : ObservableObject
 
         // Daten auf dem UI-Thread einfrieren, Schreiben im Hintergrund.
         var doc = ProjectSerializer.FromJson(json);
+        doc.AudioData = _track.Data; // nicht im JSON
         var path = AutosavePath;
         _autosaveRunning = true;
         Task.Run<string?>(() =>
@@ -529,7 +533,9 @@ public sealed partial class ProjectViewModel : ObservableObject
     {
         try
         {
-            ProjectSerializer.SaveFile(ProjectSerializer.FromJson(CaptureJson()), AutosavePath);
+            var doc = ProjectSerializer.FromJson(CaptureJson());
+            doc.AudioData = _track.Data;
+            ProjectSerializer.SaveFile(doc, AutosavePath);
         }
         catch (Exception ex)
         {

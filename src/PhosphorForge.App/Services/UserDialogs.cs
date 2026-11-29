@@ -29,7 +29,9 @@ public interface IUserDialogs
 /// <summary>WPF-Umsetzung der Dialoge (Besitzer ist das Hauptfenster).</summary>
 public sealed class WpfUserDialogs : IUserDialogs
 {
-    private static Window? Owner => Application.Current?.MainWindow is { IsLoaded: true } w ? w : null;
+    private static Window? Owner =>
+        Application.Current?.Windows.OfType<Window>().FirstOrDefault(w => w.IsActive && w.IsLoaded)
+        ?? (Application.Current?.MainWindow is { IsLoaded: true } m ? m : null);
 
     public string? OpenFile(string title, string filter)
     {

@@ -2,7 +2,7 @@
 
 Stand-Datei für nahtloses Weiterarbeiten. Abgehakt = funktioniert wirklich, Build + Tests grün.
 
-**Aktueller Meilenstein:** M12 (als Nächstes)
+**Aktueller Meilenstein:** M13 (als Nächstes)
 
 ## Verifikations-Hinweis
 Entwickelt wird in einer Linux-Cloud-Umgebung (.NET 10 SDK, `EnableWindowsTargeting`).
@@ -95,7 +95,15 @@ Diese Punkte sind pro Meilenstein unter „Auf Windows prüfen“ gelistet.
   - [x] Presets .pfpreset (Shape oder ganze Szene), Preset-Browser im Reiter „PRESETS“: Kategorien, Suche, Favoriten ★, Anwenden per Doppelklick, eigene Presets speichern/löschen
   - Verifiziert (Linux): Build 0 Warnungen, 249 Tests grün (u. a. Speichern→Laden identisch, Assets im ZIP, unbekannte Typen mit Hinweis, neuere Formatversion abgelehnt, Migrationen, atomares Schreiben, Preset-Suche/Sortierung, Undo-Grenzen)
   - **Auf Windows prüfen:** Projekt speichern/öffnen, Strg+Z nach Reglerzug und nach „Shape löschen“, App per Task-Manager beenden → Wiederherstellung angeboten, Preset speichern und wieder anwenden, Menüfarben lesbar
-- [ ] **M12** Export WAV/FLAC/MP4 (ffmpeg), Echtzeit-Aufnahme, Audio-Import
+- [x] **M12 Export, Aufnahme, Audio-Import**
+  - [x] Export-Dialog (Datei → Exportieren…, Strg+E): WAV 16/24 Bit oder 32 Bit float, FLAC 16/24 Bit, Samplerate frei (8000–384000 Hz); Länge vorgeschlagen aus Timeline → Audiodatei → 10 s; Fortschrittsbalken, Abbrechen ohne halbe Dateien
+  - [x] Offline-Rendering unabhängig vom Audiogerät (deterministisch, Automation und Modulation 120×/s, ohne Metronom/Loop)
+  - [x] Eigener FLAC-Encoder und -Decoder (bit-genau mit ffmpeg gegengeprüft, MD5 stimmt)
+  - [x] Video-Export MP4 (H.264 + AAC) über ffmpeg: 720p/1080p/1080×1080/1440p/4K, 30/60 fps, Phosphor-Look des Projekts; klare Anleitung, wenn ffmpeg fehlt; Pfad einstellbar und gespeichert
+  - [x] Echtzeit-Aufnahme (● Aufnahme in der Transportleiste): WAV 32 Bit float, ohne Metronom-Klick, Schreiben im Hintergrund, verlorene Samples werden gemeldet
+  - [x] Audiospur in der Timeline: WAV/MP3/FLAC importieren, „Anschauen“ (ersetzt das Signal) oder „Mischen“, Pegel, Versatz; die Datei wird im Projekt gespeichert
+  - Verifiziert (Linux): Build 0 Warnungen, 273 Tests grün (u. a. Export-Längen, FLAC-Rundreise, Abbruch ohne Reste, Aufnahme = Ausgang ohne Klick, Audiospur gleich Datei, Video 1080p30 mit h264+aac per ffprobe)
+  - **Auf Windows prüfen:** Export-Dialog (Audio + Video mit installiertem ffmpeg), MP3-Import (Media Foundation), Aufnahme starten/stoppen, Audiospur Anschauen/Mischen beim Abspielen
 - [ ] **M13** UI-Feinschliff, Willkommensbildschirm, DE/EN, Shortcuts (F1), Vollbild (F11)
 - [ ] **M14** 20 Presets + 3 Demo-Projekte
 - [ ] **M15** Performance, Stresstests, Fehlerbehandlung, Golden-Tests
@@ -114,3 +122,4 @@ Diese Punkte sind pro Meilenstein unter „Auf Windows prüfen“ gelistet.
 - 2026-11-28: M9 abgeschlossen (225 Tests grün).
 - 2026-11-28: M10 abgeschlossen (235 Tests grün).
 - 2026-11-28: M11 abgeschlossen (249 Tests grün).
+- 2026-11-29: M12 abgeschlossen (273 Tests grün).

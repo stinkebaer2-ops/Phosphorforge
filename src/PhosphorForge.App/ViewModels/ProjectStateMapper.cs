@@ -16,7 +16,8 @@ public sealed class ProjectStateMapper(
     SynthViewModel synth,
     ModulationViewModel modulation,
     ScopeViewModel scope,
-    TimelineViewModel timeline)
+    TimelineViewModel timeline,
+    AudioTrackViewModel track)
 {
     public ProjectDocument Capture(string name)
     {
@@ -26,6 +27,8 @@ public sealed class ProjectStateMapper(
             Scene = scene.Model,
             MasterEffects = [.. audio.MasterEffectModel],
             Timeline = timeline.Model,
+            AudioTrack = track.CaptureSettings(),
+            AudioData = track.Data,
             Signal = new SignalSettings
             {
                 Frequency = audio.Frequency,
@@ -145,6 +148,7 @@ public sealed class ProjectStateMapper(
         if (!keepTimeline)
         {
             timeline.Load(doc.Timeline);
+            track.Apply(doc.AudioTrack, doc.AudioData);
         }
     }
 

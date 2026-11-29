@@ -125,6 +125,18 @@ public enum EngineParam : byte
 
     /// <summary>Metronom-Lautstärke 0..1.</summary>
     MetronomeVolume,
+
+    /// <summary>Audiodatei-Spur an/aus (0/1).</summary>
+    TrackEnabled,
+
+    /// <summary>Lautstärke der Audiodatei 0..2.</summary>
+    TrackGain,
+
+    /// <summary>0 = zum Signal mischen, 1 = Signal ersetzen (nur die Datei).</summary>
+    TrackReplace,
+
+    /// <summary>Versatz der Datei in Sekunden (positiv = Datei startet später im Stück).</summary>
+    TrackOffset,
 }
 
 public enum EngineCommandType : byte

@@ -69,6 +69,13 @@ public sealed class SignalEngine
     private bool _dcEnabled = true;
     private bool _limiterEnabled = true;
     private bool _monoCheck;
+    private AudioClip? _clip;
+    private bool _trackEnabled = true;
+    private double _trackGain = 1;
+    private bool _trackReplace;
+    private double _trackOffset;
+    private SpscRingBuffer<ScopeSample>? _recorder;
+    private long _recordDropped;
 
     private float _peakL;
     private float _peakR;
@@ -111,6 +118,20 @@ public sealed class SignalEngine
 
     /// <summary>Neue Notenfolge (Piano-Roll). Thread-sicher.</summary>
     public void SetSequence(CompiledSequence sequence) => _seq.SetSequence(sequence);
+
+    /// <summary>Thread-sicher: Audiodatei-Spur setzen (null = keine). Sie läuft synchron zum Transport.</summary>
+    public void SetAudioClip(AudioClip? clip) => Volatile.Write(ref _clip, clip);
+
+    public AudioClip? AudioClip => Volatile.Read(ref _clip);
+
+    /// <summary>
+    /// Thread-sicher: Aufnahme-Abgriff setzen (null = aus). Bekommt das Ausgangssignal ohne Metronom-Klick.
+    /// Ist der Ring voll, werden Frames verworfen und gezählt.
+    /// </summary>
+    public void SetRecorder(SpscRingBuffer<ScopeSample>? ring) => Volatile.Write(ref _recorder, ring);
+
+    /// <summary>Bei der Aufnahme verworfene Frames (Ring voll).</summary>
+    public long RecordDroppedFrames => Interlocked.Read(ref _recordDropped);
 
     public int SampleRate => _sampleRate;
 
@@ -211,6 +232,9 @@ public sealed class SignalEngine
         }
 
         var master = _master;
+        var clip = Volatile.Read(ref _clip);
+        var useClip = clip is not null && _trackEnabled;
+        var recorder = Volatile.Read(ref _recorder);
 
         var invRate = 1.0 / _sampleRate;
         var os = _oversampling;
@@ -281,6 +305,23 @@ public sealed class SignalEngine
                 }
             }
 
+            // Audiodatei-Spur (synchron zur Transport-Position, nur während der Wiedergabe).
+            if (useClip && _seq.IsPlaying)
+            {
+                clip!.Sample((_seq.Position * 60.0 / _seq.Bpm) - _trackOffset, out var tx, out var ty);
+                var tg = (float)_trackGain;
+                if (_trackReplace)
+                {
+                    x = tx * tg;
+                    y = ty * tg;
+                }
+                else
+                {
+                    x += tx * tg;
+                    y += ty * tg;
+                }
+            }
+
             // Master-Effekte (Ausgaberate).
             if (!master.IsEmpty)
             {
@@ -325,54 +366,32 @@ public sealed class SignalEngine
 
             x *= gain;
             y *= gain;
+            var rx = x;
+            var ry = y;
             if (click != 0)
             {
-                // Metronom: auf beiden Kanälen gleich (erscheint kurz als Diagonale), nicht im Export.
+                // Metronom: auf beiden Kanälen gleich (erscheint kurz als Diagonale), nicht im Export/in der Aufnahme.
                 x += click;
                 y += click;
             }
 
-            if (_limiterEnabled)
+            FinishSample(ref x, ref y);
+            if (recorder is not null)
             {
-                x = SoftClipper.Process(x);
-                y = SoftClipper.Process(y);
-            }
-            else
-            {
-                x = Math.Clamp(x, -1f, 1f);
-                y = Math.Clamp(y, -1f, 1f);
-            }
+                if (click != 0)
+                {
+                    FinishSample(ref rx, ref ry);
+                }
+                else
+                {
+                    rx = x;
+                    ry = y;
+                }
 
-            if (!float.IsFinite(x))
-            {
-                x = 0;
-            }
-
-            if (!float.IsFinite(y))
-            {
-                y = 0;
-            }
-
-            if (_swap)
-            {
-                (x, y) = (y, x);
-            }
-
-            if (_invertX)
-            {
-                x = -x;
-            }
-
-            if (_invertY)
-            {
-                y = -y;
-            }
-
-            if (_monoCheck)
-            {
-                var m = 0.5f * (x + y);
-                x = m;
-                y = m;
+                if (!recorder.TryWrite(new ScopeSample(rx, ry)))
+                {
+                    _recordDropped++;
+                }
             }
 
             interleaved[2 * i] = x;
@@ -406,6 +425,54 @@ public sealed class SignalEngine
         Meters.Publish(peakL, peakR, _cpuLoad, _frames, load > 1f);
         ModMonitor.Publish(_mod.Sources);
         Transport.Publish(_seq.Position, _seq.IsPlaying);
+    }
+
+    /// <summary>Ausgangsstufe: Limiter/Begrenzung, NaN-Schutz, Tauschen/Invertieren, Mono-Prüfung.</summary>
+    [System.Runtime.CompilerServices.MethodImpl(System.Runtime.CompilerServices.MethodImplOptions.AggressiveInlining)]
+    private void FinishSample(ref float x, ref float y)
+    {
+        if (_limiterEnabled)
+        {
+            x = SoftClipper.Process(x);
+            y = SoftClipper.Process(y);
+        }
+        else
+        {
+            x = Math.Clamp(x, -1f, 1f);
+            y = Math.Clamp(y, -1f, 1f);
+        }
+
+        if (!float.IsFinite(x))
+        {
+            x = 0;
+        }
+
+        if (!float.IsFinite(y))
+        {
+            y = 0;
+        }
+
+        if (_swap)
+        {
+            (x, y) = (y, x);
+        }
+
+        if (_invertX)
+        {
+            x = -x;
+        }
+
+        if (_invertY)
+        {
+            y = -y;
+        }
+
+        if (_monoCheck)
+        {
+            var m = 0.5f * (x + y);
+            x = m;
+            y = m;
+        }
     }
 
     /// <summary>
@@ -775,6 +842,18 @@ public sealed class SignalEngine
                 break;
             case EngineParam.MetronomeVolume:
                 _seq.MetronomeVolume = Math.Clamp(v, 0, 1);
+                break;
+            case EngineParam.TrackEnabled:
+                _trackEnabled = on;
+                break;
+            case EngineParam.TrackGain:
+                _trackGain = Math.Clamp(v, 0, 2);
+                break;
+            case EngineParam.TrackReplace:
+                _trackReplace = on;
+                break;
+            case EngineParam.TrackOffset:
+                _trackOffset = double.IsFinite(v) ? v : 0;
                 break;
         }
     }

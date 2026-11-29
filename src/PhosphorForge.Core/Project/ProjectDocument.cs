@@ -36,6 +36,34 @@ public sealed class ProjectDocument
     public LookSettings Look { get; set; } = new();
 
     public TimelineModel Timeline { get; set; } = new();
+
+    /// <summary>Importierte Audiodatei (null = keine). Die Datei selbst steht in <see cref="AudioData"/>.</summary>
+    public AudioTrackSettings? AudioTrack { get; set; }
+
+    /// <summary>
+    /// Inhalt der Audiodatei (Originalbytes). Nicht im JSON: liegt in der .pfproj als eigener Eintrag und
+    /// fehlt in Undo-Schnappschüssen (die Datei ändert sich dort nicht).
+    /// </summary>
+    [System.Text.Json.Serialization.JsonIgnore]
+    public byte[]? AudioData { get; set; }
+}
+
+/// <summary>Einstellungen der Audiodatei-Spur (läuft synchron zum Transport).</summary>
+public sealed class AudioTrackSettings
+{
+    /// <summary>Dateiname (mit Endung, bestimmt das Format beim Dekodieren).</summary>
+    public string FileName { get; set; } = string.Empty;
+
+    public bool Enabled { get; set; } = true;
+
+    /// <summary>Lautstärke 0..2.</summary>
+    public double Gain { get; set; } = 1;
+
+    /// <summary>true = Signal ersetzen (nur die Datei anschauen), false = zum Signal mischen.</summary>
+    public bool Replace { get; set; } = true;
+
+    /// <summary>Versatz in Sekunden: positiv = Datei beginnt später.</summary>
+    public double OffsetSeconds { get; set; }
 }
 
 /// <summary>Grundsignal: Dauerton, Größe, Lautstärke und Ausgangsstufe.</summary>

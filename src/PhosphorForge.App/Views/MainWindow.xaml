@@ -92,6 +92,7 @@
     </Window.Resources>
     <Window.InputBindings>
         <KeyBinding Key="T" Modifiers="Ctrl" Command="{Binding ToggleTimelineCommand}" />
+        <KeyBinding Key="E" Modifiers="Ctrl" Command="{Binding OpenExportCommand}" />
         <KeyBinding Key="N" Modifiers="Ctrl" Command="{Binding Project.NewCommand}" />
         <KeyBinding Key="O" Modifiers="Ctrl" Command="{Binding Project.OpenCommand}" />
         <KeyBinding Key="S" Modifiers="Ctrl" Command="{Binding Project.SaveCommand}" />
@@ -123,6 +124,10 @@
                 <MenuItem Header="Szene als _Preset speichern…" Command="{Binding Presets.SaveScenePresetCommand}" />
                 <MenuItem Header="Shape als P_reset speichern…" Command="{Binding Presets.SaveShapePresetCommand}" />
                 <Separator />
+                <MenuItem Header="Audiodatei _importieren…" Command="{Binding Track.ImportCommand}" />
+                <MenuItem Header="_Exportieren (Audio/Video)…" InputGestureText="Strg+E" Command="{Binding OpenExportCommand}" />
+                <MenuItem Header="{Binding Recording.ButtonText}" Command="{Binding Recording.ToggleCommand}" />
+                <Separator />
                 <MenuItem Header="_Beenden" InputGestureText="Alt+F4" Click="OnExitClick" />
             </MenuItem>
             <MenuItem Header="_Bearbeiten">
@@ -152,6 +157,11 @@
                     <TextBox Width="48" VerticalAlignment="Center" Text="{Binding Bpm, StringFormat={}{0:0.##}, UpdateSourceTrigger=LostFocus}" ToolTip="Tempo (20–400)" />
                     <ToggleButton Margin="8,0,0,0" Padding="8,2" Focusable="False" Content="⟲ Loop" IsChecked="{Binding LoopEnabled}" ToolTip="Loop-Bereich wiederholen (Bereich im Lineal mit Umschalt+Ziehen setzen)" />
                     <ToggleButton Margin="4,0,0,0" Padding="8,2" Focusable="False" Content="♩ Klick" IsChecked="{Binding Metronome}" ToolTip="Metronom (wird nicht exportiert)" />
+                </StackPanel>
+                <StackPanel DockPanel.Dock="Left" Orientation="Horizontal" Margin="10,0,0,0" VerticalAlignment="Center" DataContext="{Binding Recording}">
+                    <Button Padding="8,2" Focusable="False" Content="{Binding ButtonText}" Command="{Binding ToggleCommand}"
+                            ToolTip="Ausgang in Echtzeit als WAV (32 Bit float) aufnehmen – ohne Metronom" />
+                    <TextBlock Margin="6,0,0,0" VerticalAlignment="Center" FontSize="11" Foreground="{StaticResource MutedTextBrush}" Text="{Binding StatusText}" />
                 </StackPanel>
                 <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" VerticalAlignment="Center">
                     <StackPanel Margin="0,0,12,0" VerticalAlignment="Center">
@@ -688,7 +698,8 @@
                             </Grid.RowDefinitions>
 
                             <!-- Werkzeugleiste -->
-                            <WrapPanel Grid.Row="0" Margin="4,3" Orientation="Horizontal">
+                            <StackPanel Grid.Row="0">
+                            <WrapPanel Margin="4,3" Orientation="Horizontal">
                                 <TextBlock VerticalAlignment="Center" Foreground="{StaticResource MutedTextBrush}" Text="Raster" />
                                 <ComboBox Width="92" Margin="4,0,10,0" ItemsSource="{Binding SnapOptions}" DisplayMemberPath="Key"
                                           SelectedValuePath="Value" SelectedValue="{Binding SnapSetting}" />
@@ -707,6 +718,30 @@
                                 <Button Content="＋ Spur" Padding="8,1" Margin="4,0,10,0" Command="{Binding AddLaneCommand}" ToolTip="Automationsspur für das gewählte Ziel anlegen" />
                                 <Button Content="Noten löschen" Padding="8,1" Command="{Binding ClearNotesCommand}" />
                             </WrapPanel>
+                            <!-- Audiospur: importierte Datei läuft synchron zur Timeline -->
+                            <WrapPanel Margin="4,0,4,3" Orientation="Horizontal" DataContext="{Binding DataContext.Track, RelativeSource={RelativeSource AncestorType=TabControl}}">
+                                <TextBlock VerticalAlignment="Center" Foreground="{StaticResource MutedTextBrush}" Text="Audiospur" Margin="0,0,6,0" />
+                                <Button Content="Datei importieren…" Padding="8,1" Command="{Binding ImportCommand}" IsEnabled="{Binding IsLoading, Converter={StaticResource InverseBool}}"
+                                        ToolTip="WAV, MP3 oder FLAC laden – zum Anschauen oder zum Mischen. Die Datei wird im Projekt gespeichert." />
+                                <TextBlock VerticalAlignment="Center" Margin="8,0,4,0" MaxWidth="220" TextTrimming="CharacterEllipsis" Text="{Binding FileName}" ToolTip="{Binding FileName}" />
+                                <TextBlock VerticalAlignment="Center" Margin="0,0,10,0" FontSize="11" Foreground="{StaticResource MutedTextBrush}" Text="{Binding Info}" />
+                                <StackPanel Orientation="Horizontal" IsEnabled="{Binding HasFile}">
+                                    <CheckBox VerticalAlignment="Center" Content="aktiv" IsChecked="{Binding Enabled}" Margin="0,0,10,0" />
+                                    <RadioButton VerticalAlignment="Center" Content="Anschauen" IsChecked="{Binding Replace}" GroupName="TrackMode"
+                                                 ToolTip="Nur die Datei auf dem Scope zeigen und hören (ersetzt das Signal)" />
+                                    <RadioButton VerticalAlignment="Center" Content="Mischen" Margin="6,0,10,0" GroupName="TrackMode"
+                                                 IsChecked="{Binding Replace, Converter={StaticResource InverseBool}}" ToolTip="Datei zum eigenen Signal mischen" />
+                                    <TextBlock VerticalAlignment="Center" Foreground="{StaticResource MutedTextBrush}" Text="Pegel" />
+                                    <Slider Width="70" Margin="4,0,10,0" VerticalAlignment="Center" Minimum="0" Maximum="2" SmallChange="0.05" LargeChange="0.1"
+                                            Value="{Binding Gain}" ToolTip="{Binding Gain, StringFormat=Pegel {0:0.00}}" />
+                                    <TextBlock VerticalAlignment="Center" Foreground="{StaticResource MutedTextBrush}" Text="Versatz" />
+                                    <TextBox Width="44" Margin="4,0,2,0" VerticalAlignment="Center" Text="{Binding OffsetSeconds, StringFormat={}{0:0.###}, UpdateSourceTrigger=LostFocus}"
+                                             ToolTip="Die Datei beginnt so viele Sekunden nach dem Anfang der Timeline (negativ = früher)" />
+                                    <TextBlock VerticalAlignment="Center" Foreground="{StaticResource MutedTextBrush}" Text="s" Margin="0,0,10,0" />
+                                    <Button Content="✕" Padding="6,0" Command="{Binding RemoveCommand}" ToolTip="Audiodatei entfernen" />
+                                </StackPanel>
+                            </WrapPanel>
+                            </StackPanel>
 
                             <controls:TimelineRuler Grid.Row="1" SeekRequested="OnTimelineSeek"
                                                     ToolTip="Klick: Abspielkopf setzen · Umschalt+Ziehen: Loop-Bereich · Strg+Mausrad: Zoom · Umschalt+Mausrad: scrollen" />
