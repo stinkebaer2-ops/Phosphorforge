@@ -2,7 +2,7 @@
 
 Stand-Datei für nahtloses Weiterarbeiten. Abgehakt = funktioniert wirklich, Build + Tests grün.
 
-**Aktueller Meilenstein:** M14 (als Nächstes)
+**Aktueller Meilenstein:** alle Meilensteine M1–M16 abgeschlossen; offen ist nur die Prüfung auf Windows (siehe „Auf Windows prüfen“)
 
 ## Verifikations-Hinweis
 Entwickelt wird in einer Linux-Cloud-Umgebung (.NET 10 SDK, `EnableWindowsTargeting`).
@@ -127,7 +127,14 @@ Diese Punkte sind pro Meilenstein unter „Auf Windows prüfen“ gelistet.
   - [x] Fehler im Audio-Thread → Stille + Protokoll statt Absturz; globale Fehlerbehandlung (seit M1) bleibt
   - Verifiziert (Linux): Build 0 Warnungen, 334 Tests grün
   - **Auf Windows prüfen:** „Hilfe → Leistungstest“ muss „Ziel erreicht“ (unter 15 %) melden
-- [ ] **M16** Installer, Icon, Doku, Release-Build
+- [x] **M16** Installer, Icon, Doku, Release-Build
+  - [x] Eigenes App-Icon (SVG, ICO 16–256 px, PNG), in der exe eingebettet
+  - [x] build/publish.ps1: Tests → Single-File-exe (win-x64, ReadyToRun, self-contained) → Inno Setup → `dist/PhosphorForge-Setup-<Version>.exe`
+  - [x] Installer: Startmenü, optionales Desktop-Symbol, Dateizuordnungen .pfproj/.pfpreset (Doppelklick öffnet bzw. übernimmt Presets), Deinstallation, Deutsch/Englisch
+  - [x] Version zentral in Directory.Build.props (auch für den Installer)
+  - [x] README.md, docs/USER_GUIDE.md (mit Tipps zu Tonhöhe, Flackern und Details), docs/ARCHITECTURE.md aktualisiert
+  - Verifiziert (Linux): Build 0 Warnungen, Tests grün, `dotnet publish -r win-x64` (Single-File, ReadyToRun) erzeugt die exe samt presets/ und demos/; Handbuch-Formeln werden im Test kompiliert
+  - **Auf Windows prüfen:** `build\publish.ps1` mit installiertem Inno Setup 6, Setup durchklicken, Doppelklick auf .pfproj/.pfpreset, Deinstallation
 
 ## Log
 - 2026-11-28: Spezifikation gelesen, ARCHITECTURE.md + PROGRESS.md angelegt, M1 begonnen.
@@ -146,3 +153,4 @@ Diese Punkte sind pro Meilenstein unter „Auf Windows prüfen“ gelistet.
 - 2026-11-29: M13 abgeschlossen (277 Tests grün).
 - 2026-11-29: M14 abgeschlossen (302 Tests grün).
 - 2026-11-29: M15 abgeschlossen (334 Tests grün).
+- 2026-11-29: M16 abgeschlossen (342 Tests grün). Alle Meilensteine fertig; Windows-Prüfung steht aus.

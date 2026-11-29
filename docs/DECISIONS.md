@@ -340,3 +340,16 @@ neue Dateien prüfen und einchecken.
 Eine Ausnahme im NAudio-Callback würde den ganzen Prozess beenden, an der globalen Fehlerbehandlung
 vorbei. `EngineWaveProvider` fängt sie deshalb ab, gibt für diesen Block Stille aus, meldet den Fehler
 einmal je Fehlerserie ins Protokoll und rendert beim nächsten Block normal weiter.
+
+## D55 – Icon, Auslieferung, Installer
+Das Icon (leuchtende 3:2-Lissajous-Figur auf dunklem Schirm mit Raster) entsteht in
+`build/IconFactory.cs` mit eigenem Rasterizer: SVG, ICO (16–256 px; bis 128 px als 32-Bit-DIB, 256 px als
+PNG – so lesen es Windows, der .NET-Ressourcen-Compiler und Inno Setup gleichermaßen) und PNG.
+Auslieferung als self-contained Single-File-exe (win-x64, ReadyToRun, ohne Trimming, weil WPF und
+Reflection-basierte Teile nicht trimmsicher sind; ohne Kompression für schnellen Start, der Installer
+komprimiert ohnehin). Presets und Demos liegen als Ordner neben der exe, damit sie austauschbar bleiben.
+Der Installer kann für alle Benutzer oder nur für den aktuellen Benutzer installieren (Auswahl im Setup);
+Dateizuordnungen werden passend unter HKLM oder HKCU eingetragen und bei der Deinstallation entfernt.
+Eigene Presets und Einstellungen in `%APPDATA%\PhosphorForge` bleiben bei der Deinstallation erhalten.
+Ein Doppelklick auf eine `.pfpreset`-Datei kopiert sie in die eigenen Presets (falls sie nicht schon in
+einem Preset-Ordner liegt) und wendet sie an.

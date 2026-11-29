@@ -16,10 +16,10 @@ tests/PhosphorForge.Tests (net10.0) ─► Core, Audio, Rendering
 
 | Projekt | Inhalt | Externe Pakete |
 |---|---|---|
-| **Core** | Modelle (Projekt, Szene, Shape, Clip), Shape-Engine (Pfade, Bogenlängen-Abtastung, Pfad-Optimierung), DSP (Oversampling, Halfband, DC-Blocker, Limiter, Smoother), Synth (Voices, ADSR, Glide), Modulation (LFO, Matrix, Makros), Effekte, Timeline/Automation, Formel-Compiler, SVG/OBJ-Parser, Serialisierung, Undo-Infrastruktur, Lock-free-Puffer | NCalc, System.Text.Json (BCL) |
-| **Audio** | `IAudioOutput`-Implementierungen (WASAPI Shared/Exclusive, ASIO optional), Geräte-Enumeration + Hotplug, MIDI-Eingang, `AudioEngine` (Echtzeit-Callback), Offline-Renderer, WAV/FLAC-Writer, Audio-Import | NAudio.Core, NAudio.Wasapi, NAudio.Midi, NAudio.Asio |
-| **Rendering** | Phosphor-Simulation (Beam → HDR-Akkumulation → Persistence → Bloom → Tonemapping), Look-Presets, Zusatzansichten (Waveform, FFT, Goniometer), Offline-Frame-Renderer für Video, ffmpeg-Pipe | SkiaSharp |
-| **App** | WPF-Shell, MVVM-ViewModels, eigene Controls (Knob, Slider, Kurven-Editor, Piano-Roll, Timeline), Dialoge, Theme, Lokalisierung, DI-Bootstrap | CommunityToolkit.Mvvm, SkiaSharp.Views.WPF, Serilog, Microsoft.Extensions.DependencyInjection |
+| **Core** | Signal-Engine, Offline-Renderer (`ProjectRenderer`), WAV/FLAC-Writer und -Reader, Lasttest (`EngineBenchmark`), Modelle (Projekt, Szene, Shape, Clip), Shape-Engine (Pfade, Bogenlängen-Abtastung, Pfad-Optimierung), DSP (Oversampling, Halfband, DC-Blocker, Limiter, Smoother), Synth (Voices, ADSR, Glide), Modulation (LFO, Matrix, Makros), Effekte, Timeline/Automation, Formel-Compiler, SVG/OBJ-Parser, Serialisierung, Undo-Infrastruktur, Lock-free-Puffer | NCalc, System.Text.Json (BCL) |
+| **Audio** | WASAPI-Ausgabe (Shared/Exclusive) mit Geräte-Enumeration, Hotplug und Wiederanlauf, `EngineWaveProvider` (Echtzeit-Callback), MIDI-Eingang, Audio-Import (WAV/FLAC eingebaut, MP3 über Media Foundation) | NAudio.Core, NAudio.Wasapi, NAudio.Midi |
+| **Rendering** | Phosphor-Simulation (Strahl → HDR-Akkumulation → Nachleuchten → Bloom → Tonemapping), Looks, einfacher Scope als Fallback, Offline-Frame-Renderer und ffmpeg-Pipe für den Video-Export | SkiaSharp |
+| **App** | WPF-Shell, MVVM-ViewModels, eigene Controls (Knob, Piano-Roll, Automationsspuren, Scope-Host), Dialoge, Theme, Lokalisierung, DI-Bootstrap | CommunityToolkit.Mvvm, SkiaSharp, Serilog, Microsoft.Extensions.DependencyInjection |
 
 **Regel:** Core kennt weder WPF noch NAudio noch SkiaSharp. Audio und Rendering kennen kein WPF.
 Dadurch laufen fast alle Tests plattformunabhängig.
@@ -32,7 +32,7 @@ Gerätezugriffe sind nur unter Windows aktiv. Alles andere (Engine-Logik, Offlin
 | Thread | Aufgabe | Regeln |
 |---|---|---|
 | **UI-Thread** (WPF Dispatcher) | Eingaben, ViewModels, Undo/Redo, Scope-Darstellung pro Frame (`CompositionTarget.Rendering`) | Darf nie auf den Audio-Thread warten |
-| **Audio-Callback** (WASAPI/ASIO-Thread, MMCSS „Pro Audio“) | `AudioEngine.Render(Span<float>)`: Commands abarbeiten, Stimmen rendern, Effekte, Oversampling, Master | **Keine Allokation, keine Locks, kein LINQ, keine Exceptions**, nur vorab allokierte Puffer |
+| **Audio-Callback** (WASAPI-Thread, MMCSS „Pro Audio“) | `SignalEngine.Render(Span<float>)`: Commands abarbeiten, Stimmen rendern, Effekte, Oversampling, Master | **Keine Allokation, keine Locks, kein LINQ, keine Exceptions**, nur vorab allokierte Puffer |
 | **Scene-Compiler** (Hintergrund-Task) | Baut aus dem Szenenmodell eine unveränderliche `CompiledScene` (abgetastete Pfade, LUTs, Effekt-Instanzen) | Darf allokieren; Ergebnis wird atomar übergeben |
 | **MIDI-Thread** (NAudio-Callback) | MIDI-Events → Command-Queue | Kein UI-Zugriff |
 | **Offline-Render** (Task) | WAV/FLAC/MP4-Export schneller als Echtzeit; nutzt dieselbe Engine-Instanz-Klasse ohne Gerät | Fortschritt über `IProgress<T>` |
@@ -114,6 +114,9 @@ legt das Raster in Bildschirmauflösung darüber. In der App rendert `SkiaHost` 
   auf dem Standardgerät (Geräte-Notification von WASAPI).
 - Formeln werden beim Kompilieren validiert; Laufzeitfehler (NaN/∞) werden im Callback ohne
   Exception auf 0 geklemmt.
+- Sollte im Audio-Callback trotzdem eine Ausnahme auftreten, fängt `EngineWaveProvider` sie ab: Stille
+  für diesen Block, ein Protokolleintrag je Fehlerserie, danach normal weiter (D54). Eine Ausnahme im
+  NAudio-Thread würde sonst den Prozess beenden.
 
 ## 8. Dependency Injection
 
@@ -127,3 +130,30 @@ ViewModels werden über den Container erzeugt; Views erhalten ihr ViewModel per 
   `EnableWindowsTargeting` (damit auch auf Nicht-Windows-CI gebaut werden kann).
 - `build/build.ps1`: restore → build Release → test.
 - `build/publish.ps1`: self-contained Single-File win-x64 (ReadyToRun, kein Trimming) → Inno Setup.
+- `build/publish.ps1` liest die Version aus `Directory.Build.props` und übergibt sie an
+  `installer/PhosphorForge.iss` → `dist/PhosphorForge-Setup-<Version>.exe` (Startmenü, optional
+  Desktop-Symbol, Dateizuordnungen .pfproj/.pfpreset, Deinstallation).
+
+## 10. Mitgelieferte Inhalte und Werkzeuge (C#-Datei-Apps)
+
+| Datei | Erzeugt | Aufruf im Repo-Ordner |
+|---|---|---|
+| `build/PresetFactory.cs` | `presets/*.pfpreset` (20) und `demos/*.pfproj` (3) über dieselben Modellklassen wie die App; jede Formel wird dabei kompiliert | `dotnet run build/PresetFactory.cs` |
+| `build/IconFactory.cs` | `assets/icon.svg`, `assets/PhosphorForge.ico` (16–256 px), `assets/icon-256.png` | `dotnet run build/IconFactory.cs` |
+
+Die erzeugten Dateien liegen im Repo; der Build kopiert `presets/` und `demos/` neben die exe.
+Name, Kategorie, Beschreibung und Tags mitgelieferter Presets sind deutsche Übersetzungsschlüssel.
+
+## 11. Qualitätssicherung
+
+- **Unit-Tests** für Shapes, Bogenlängen-Abtastung, Pfad-Optimierung, Formel-Compiler (auch fehlerhafte
+  Eingaben), SVG/OBJ, Modulation, ADSR, Timeline, WAV/FLAC (bit-genau), Speichern → Laden.
+- **Golden-Tests** (`tests/.../Golden/*.wav`): Referenz-Renderings von 7 Presets und einer Demo; Abweichung
+  höchstens 0,001 je Sample. Gewollte Änderungen: `PF_UPDATE_GOLDEN=1 dotnet test`.
+- **Mitgeliefertes**: jedes Preset und jede Demo lädt ohne Warnung und liefert ein gesundes XY-Signal.
+- **Stresstests**: Zufallsprojekte mit Extremwerten, NaN/∞-Formeln, Befehlsflut aus mehreren Threads,
+  schnelle Szenenwechsel.
+- **Leistung**: `EngineBenchmark` (8 Stimmen, alle 10 Effekte, 96 kHz, Puffer 256) als Test (0 Byte
+  Allokation, kein Block über dem Zeitbudget) und als „Hilfe → Leistungstest“ in der App (Ziel < 15 %).
+  Heiße Stellen nutzen `FastMath` (sin/cos/tanh, plattformunabhängig bitgleich).
+- **Lokalisierung**: Test findet jeden sichtbaren Text ohne englische Übersetzung.

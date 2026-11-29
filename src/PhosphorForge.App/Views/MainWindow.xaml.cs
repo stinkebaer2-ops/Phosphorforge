@@ -163,13 +163,17 @@ public partial class MainWindow : Window
         Loaded -= OnLoaded;
         _viewModel.Project.StartSession();
 
-        // Doppelklick auf eine .pfproj-Datei: Pfad kommt als Argument.
+        // Doppelklick auf eine .pfproj- oder .pfpreset-Datei: Pfad kommt als Argument.
         var args = Environment.GetCommandLineArgs();
         _viewModel.ApplyDeviceSettings(_settings.Current.Devices);
 
         if (args.Length > 1 && args[1].EndsWith(".pfproj", StringComparison.OrdinalIgnoreCase) && File.Exists(args[1]))
         {
             _viewModel.Project.OpenPath(args[1], confirmed: false);
+        }
+        else if (args.Length > 1 && args[1].EndsWith(PhosphorForge.Core.Project.PresetSerializer.Extension, StringComparison.OrdinalIgnoreCase) && File.Exists(args[1]))
+        {
+            _viewModel.Presets.OpenExternal(args[1]);
         }
         else if (_settings.Current.ShowWelcome && !_viewModel.Project.IsDirty)
         {

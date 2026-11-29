@@ -170,6 +170,49 @@ public sealed partial class PresetBrowserViewModel : ObservableObject
         }
     }
 
+    /// <summary>
+    /// Öffnet eine Preset-Datei von außen (Doppelklick im Explorer): wird in die eigenen Presets kopiert,
+    /// sofern sie nicht schon in einem Preset-Ordner liegt, und dann angewendet.
+    /// </summary>
+    public void OpenExternal(string path)
+    {
+        string target;
+        try
+        {
+            var preset = PresetSerializer.LoadFile(path);
+            var full = Path.GetFullPath(path);
+            var known = new[] { BuiltInFolder, _paths.UserPresets }
+                .Any(folder => full.StartsWith(Path.GetFullPath(folder) + Path.DirectorySeparatorChar, StringComparison.OrdinalIgnoreCase));
+            if (known)
+            {
+                target = full;
+            }
+            else
+            {
+                Directory.CreateDirectory(_paths.UserPresets);
+                var name = string.IsNullOrWhiteSpace(preset.Name) ? Path.GetFileNameWithoutExtension(path) : preset.Name;
+                target = PresetSerializer.UniqueFileName(_paths.UserPresets, name);
+                File.Copy(full, target);
+                _log.Info("Preset übernommen: {Source} → {Target}", full, target);
+            }
+        }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or InvalidDataException or System.Text.Json.JsonException)
+        {
+            _log.Warn("Preset {Path} konnte nicht geöffnet werden: {Message}", path, ex.Message);
+            _dialogs.Error(L.F("Das Preset konnte nicht geladen werden:\n{0}", ex.Message), L.T("Preset"));
+            return;
+        }
+
+        Refresh();
+        SearchText = string.Empty;
+        SelectedCategory = AllCategories;
+        Selected = Items.FirstOrDefault(i => string.Equals(Path.GetFullPath(i.Info.Path), target, StringComparison.OrdinalIgnoreCase));
+        if (Selected is not null)
+        {
+            Apply(Selected);
+        }
+    }
+
     [RelayCommand]
     private void ToggleFavorite(PresetItemViewModel? item)
     {
