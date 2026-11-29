@@ -1,5 +1,6 @@
 using System.Buffers.Binary;
 using System.Text;
+using PhosphorForge.Core.Localization;
 
 namespace PhosphorForge.Core.AudioFiles;
 
@@ -122,7 +123,7 @@ public sealed class WavWriter : IDisposable
 
         if (_dataBytes > uint.MaxValue - 100)
         {
-            throw new IOException("Die WAV-Datei würde größer als 4 GB werden.");
+            throw new IOException(L.T("Die WAV-Datei würde größer als 4 GB werden."));
         }
     }
 
@@ -200,7 +201,7 @@ public static class WavReader
         var s = data.AsSpan();
         if (s.Length < 12 || !s[..4].SequenceEqual("RIFF"u8) || !s[8..12].SequenceEqual("WAVE"u8))
         {
-            throw new InvalidDataException("Keine WAV-Datei (RIFF/WAVE fehlt).");
+            throw new InvalidDataException(L.T("Keine WAV-Datei (RIFF/WAVE fehlt)."));
         }
 
         int format = 0, channels = 0, rate = 0, bits = 0, blockAlign = 0;
@@ -243,25 +244,25 @@ public static class WavReader
 
         if (!haveFmt || !haveData)
         {
-            throw new InvalidDataException("Die WAV-Datei ist unvollständig (fmt- oder data-Block fehlt).");
+            throw new InvalidDataException(L.T("Die WAV-Datei ist unvollständig (fmt- oder data-Block fehlt)."));
         }
 
         if (channels < 1 || rate < 1 || blockAlign < 1)
         {
-            throw new InvalidDataException("Die WAV-Datei hat ungültige Formatangaben.");
+            throw new InvalidDataException(L.T("Die WAV-Datei hat ungültige Formatangaben."));
         }
 
         var isFloat = format == 3;
         if (!(format == 1 && bits is 8 or 16 or 24 or 32) && !(isFloat && bits is 32 or 64))
         {
-            throw new InvalidDataException($"Dieses WAV-Format wird nicht unterstützt (Format {format}, {bits} Bit).");
+            throw new InvalidDataException(L.F("Dieses WAV-Format wird nicht unterstützt (Format {0}, {1} Bit).", format, bits));
         }
 
         var bytesPer = bits / 8;
         var frames = Math.Min(pcm.Length / blockAlign, maxFrames);
         if (frames > int.MaxValue / 2)
         {
-            throw new InvalidDataException("Die WAV-Datei ist zu lang.");
+            throw new InvalidDataException(L.T("Die WAV-Datei ist zu lang."));
         }
 
         var result = new float[frames * 2];

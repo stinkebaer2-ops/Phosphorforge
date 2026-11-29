@@ -4,6 +4,7 @@ using NAudio.CoreAudioApi.Interfaces;
 using NAudio.Wave;
 using PhosphorForge.Core.Engine;
 using PhosphorForge.Core.Infrastructure;
+using PhosphorForge.Core.Localization;
 
 namespace PhosphorForge.Audio;
 
@@ -136,7 +137,7 @@ public sealed class WasapiOutputService : IAudioOutputService
             _device = ResolveDevice(settings.DeviceId);
             if (_device is null)
             {
-                SetStatus(new AudioOutputStatus(false, null, 0, 0, settings.Exclusive, "Kein Audio-Ausgabegerät gefunden."));
+                SetStatus(new AudioOutputStatus(false, null, 0, 0, settings.Exclusive, L.T("Kein Audio-Ausgabegerät gefunden.")));
                 ScheduleRestart(RetryDelay);
                 return;
             }
@@ -165,8 +166,8 @@ public sealed class WasapiOutputService : IAudioOutputService
             _log.Error(ex, "Audio-Start fehlgeschlagen");
             StopLocked();
             var message = settings.Exclusive
-                ? $"Exklusiver Modus mit {settings.SampleRate} Hz nicht möglich: {ex.Message}"
-                : $"Audio-Start fehlgeschlagen: {ex.Message}";
+                ? L.F("Exklusiver Modus mit {0} Hz nicht möglich: {1}", settings.SampleRate, ex.Message)
+                : L.F("Audio-Start fehlgeschlagen: {0}", ex.Message);
             SetStatus(new AudioOutputStatus(false, null, 0, 0, settings.Exclusive, message));
         }
     }
@@ -229,7 +230,7 @@ public sealed class WasapiOutputService : IAudioOutputService
             }
 
             _log.Warn("Audio-Ausgabe unerwartet beendet: {Message}", error?.Message ?? "ohne Fehler");
-            SetStatus(Status with { IsRunning = false, Error = "Audio-Gerät getrennt. Neustart …" });
+            SetStatus(Status with { IsRunning = false, Error = L.T("Audio-Gerät getrennt. Neustart …") });
             ScheduleRestart(RestartDelay);
         }
     }

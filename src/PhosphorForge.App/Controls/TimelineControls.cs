@@ -3,6 +3,7 @@ using System.Windows;
 using System.Windows.Input;
 using System.Windows.Media;
 using PhosphorForge.Core.Timeline;
+using PhosphorForge.Core.Localization;
 
 namespace PhosphorForge.App.Controls;
 
@@ -225,7 +226,7 @@ public sealed class TimelineRuler : TimelineCanvas
         var w = ActualWidth;
         var h = ActualHeight;
         dc.DrawRectangle(Header, null, new Rect(0, 0, w, h));
-        dc.DrawText(Label("Takt", 10, Muted), new Point(8, (h - 12) / 2));
+        dc.DrawText(Label(L.T("Takt"), 10, Muted), new Point(8, (h - 12) / 2));
         dc.PushClip(new RectangleGeometry(new Rect(GutterWidth, 0, Math.Max(0, w - GutterWidth), h)));
         if (LoopEnabled && LoopEnd > LoopStart)
         {
@@ -358,7 +359,7 @@ public sealed class PianoRollControl : TimelineCanvas
             }
         }
 
-        dc.DrawText(Label("Noten", 10, Text), new Point(8, 4));
+        dc.DrawText(Label(L.T("Noten"), 10, Text), new Point(8, 4));
 
         // Noten.
         if (Notes is { } notes)
@@ -609,7 +610,7 @@ public sealed class AutomationLaneControl : TimelineCanvas
         }
         else
         {
-            dc.DrawText(Label("Klicken, um Punkte zu setzen", 10, Muted), new Point(GutterWidth + 8, (h - 12) / 2));
+            dc.DrawText(Label(L.T("Klicken, um Punkte zu setzen"), 10, Muted), new Point(GutterWidth + 8, (h - 12) / 2));
         }
 
         dc.Pop();

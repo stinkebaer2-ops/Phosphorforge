@@ -6,6 +6,7 @@ using CommunityToolkit.Mvvm.Input;
 using PhosphorForge.Audio;
 using PhosphorForge.Core.Engine;
 using PhosphorForge.Core.Synth;
+using PhosphorForge.Core.Localization;
 
 namespace PhosphorForge.App.ViewModels;
 
@@ -15,7 +16,7 @@ namespace PhosphorForge.App.ViewModels;
 /// </summary>
 public sealed partial class SynthViewModel : ObservableObject, IDisposable
 {
-    private const string NoMidiDevice = "– kein MIDI-Gerät –";
+    private static readonly string NoMidiDevice = L.T("– kein MIDI-Gerät –");
 
     /// <summary>QWERTZ-Belegung: Taste → Halbtonabstand zur Grundnote der PC-Tastatur.</summary>
     private static readonly Dictionary<Key, int> KeyMap = new()
@@ -71,7 +72,7 @@ public sealed partial class SynthViewModel : ObservableObject, IDisposable
     public IReadOnlyList<int> UnisonOptions { get; } = [1, 2, 3, 4];
 
     public IReadOnlyList<string> MidiChannels { get; } =
-        ["Alle Kanäle", .. Enumerable.Range(1, 16).Select(i => $"Kanal {i}")];
+        [L.T("Alle Kanäle"), .. Enumerable.Range(1, 16).Select(i => L.F("Kanal {0}", i))];
 
     public ObservableCollection<string> MidiDevices { get; } = [];
 
@@ -133,9 +134,9 @@ public sealed partial class SynthViewModel : ObservableObject, IDisposable
 
     public int PcBaseNote => (Octave + 1) * 12;
 
-    public string OctaveText => $"Oktave {Octave} (Y = C{Octave})";
+    public string OctaveText => L.F("Oktave {0} (Y = C{1})", Octave, Octave);
 
-    public string MonoText => VoiceLimit == 1 ? "Mono (Legato)" : $"{VoiceLimit} Stimmen";
+    public string MonoText => VoiceLimit == 1 ? L.T("Mono (Legato)") : L.F("{0} Stimmen", VoiceLimit);
 
     // ---------- Noten-Eingabe ----------
     public void NoteOn(int note, double velocity)
@@ -248,7 +249,7 @@ public sealed partial class SynthViewModel : ObservableObject, IDisposable
             keep = NoMidiDevice;
         }
 
-        MidiStatus = MidiDevices.Count == 1 ? "Kein MIDI-Eingang gefunden." : $"{MidiDevices.Count - 1} MIDI-Eingang/-Eingänge gefunden.";
+        MidiStatus = MidiDevices.Count == 1 ? L.T("Kein MIDI-Eingang gefunden.") : L.F("{0} MIDI-Eingang/-Eingänge gefunden.", MidiDevices.Count - 1);
 
         // Erneut öffnen, auch wenn die Auswahl gleich bleibt: nach dem Einstecken kann der Index anders sein.
         if (keep == SelectedMidiDevice)
@@ -270,7 +271,7 @@ public sealed partial class SynthViewModel : ObservableObject, IDisposable
         }
 
         var error = _midi.Open(value);
-        MidiStatus = error ?? $"Verbunden: {value}";
+        MidiStatus = error ?? L.F("Verbunden: {0}", value);
     }
 
     partial void OnMidiChannelIndexChanged(int value) => _midi.ChannelFilter = Math.Clamp(value, 0, 16);

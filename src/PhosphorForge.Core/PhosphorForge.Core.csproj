@@ -5,6 +5,7 @@
   </PropertyGroup>
   <ItemGroup>
     <EmbeddedResource Include="Text\PhosphorStroke.pffont" LogicalName="PhosphorForge.Fonts.PhosphorStroke.pffont" />
+    <EmbeddedResource Include="Localization\English.json" LogicalName="PhosphorForge.Localization.English.json" WithCulture="false" />
   </ItemGroup>
   <ItemGroup>
     <PackageReference Include="NCalc" />

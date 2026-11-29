@@ -1,5 +1,6 @@
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
+using PhosphorForge.App.Services;
 using PhosphorForge.Core;
 
 namespace PhosphorForge.App.ViewModels;
@@ -64,4 +65,43 @@ public sealed partial class MainViewModel : ObservableObject
 
     [RelayCommand]
     private void OpenExport() => ExportRequested?.Invoke(this, EventArgs.Empty);
+
+    /// <summary>Zuletzt benutzte Geräte übernehmen (beim Start).</summary>
+    public void ApplyDeviceSettings(DeviceSettings d)
+    {
+        if (Audio.Devices.FirstOrDefault(x => x.Id == d.AudioDeviceId) is { } device)
+        {
+            Audio.SelectedDevice = device;
+        }
+
+        Audio.Exclusive = d.Exclusive;
+        if (Audio.SampleRates.Contains(d.SampleRate))
+        {
+            Audio.SampleRate = d.SampleRate;
+        }
+
+        if (Audio.BufferSizes.Contains(d.BufferSize))
+        {
+            Audio.BufferSize = d.BufferSize;
+        }
+
+        Synth.Octave = Math.Clamp(d.KeyboardOctave, 0, 8);
+        Synth.MidiChannelIndex = Math.Clamp(d.MidiChannelIndex, 0, Synth.MidiChannels.Count - 1);
+        if (d.MidiDevice.Length > 0 && Synth.MidiDevices.Contains(d.MidiDevice))
+        {
+            Synth.SelectedMidiDevice = d.MidiDevice;
+        }
+    }
+
+    /// <summary>Aktuelle Geräte für die Einstellungen.</summary>
+    public DeviceSettings CaptureDeviceSettings() => new()
+    {
+        AudioDeviceId = Audio.SelectedDevice?.Id ?? string.Empty,
+        Exclusive = Audio.Exclusive,
+        SampleRate = Audio.SampleRate,
+        BufferSize = Audio.BufferSize,
+        MidiDevice = Synth.MidiDevices.IndexOf(Synth.SelectedMidiDevice) > 0 ? Synth.SelectedMidiDevice : string.Empty,
+        MidiChannelIndex = Synth.MidiChannelIndex,
+        KeyboardOctave = Synth.Octave,
+    };
 }

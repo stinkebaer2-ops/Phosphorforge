@@ -1,6 +1,7 @@
 using System.Windows;
 using System.Windows.Threading;
 using Serilog;
+using PhosphorForge.Core.Localization;
 
 namespace PhosphorForge.App.Services;
 
@@ -73,8 +74,8 @@ public sealed class CrashHandler
         try
         {
             MessageBox.Show(
-                "Hoppla, da ist etwas schiefgelaufen. Dein Projekt wurde gesichert und der Fehler protokolliert.\n\n" +
-                $"Details: {ex.Message}",
+                L.T("Hoppla, da ist etwas schiefgelaufen. Dein Projekt wurde gesichert und der Fehler protokolliert.\n\n") +
+                L.F("Details: {0}", ex.Message),
                 Core.AppInfo.Name,
                 MessageBoxButton.OK,
                 MessageBoxImage.Warning);

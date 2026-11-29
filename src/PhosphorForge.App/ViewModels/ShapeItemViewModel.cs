@@ -1,6 +1,7 @@
 using System.Collections.ObjectModel;
 using CommunityToolkit.Mvvm.ComponentModel;
 using PhosphorForge.Core.Shapes;
+using PhosphorForge.Core.Localization;
 
 namespace PhosphorForge.App.ViewModels;
 
@@ -33,7 +34,7 @@ public sealed partial class ShapeItemViewModel : ObservableObject
 
     public ShapeDefinition Model { get; }
 
-    public string TypeName => Model.Type.DisplayName;
+    public string TypeName => Model.Type.Title;
 
     public ObservableCollection<ParamViewModel> Params { get; } = [];
 
@@ -71,7 +72,7 @@ public sealed partial class ShapeItemViewModel : ObservableObject
         foreach (var t in TextParams)
         {
             var d = mine.FirstOrDefault(x => x.TextKey == t.Key);
-            t.Error = d is null ? null : (d.Position is { } pos ? $"Zeichen {pos + 1}: {d.Message}" : d.Message);
+            t.Error = d is null ? null : (d.Position is { } pos ? L.F("Zeichen {0}: {1}", pos + 1, d.Message) : d.Message);
         }
 
         HasAnyError = mine.Count > 0;
@@ -97,9 +98,9 @@ public sealed partial class ParamViewModel : ObservableObject, IResettable
 
     public string Key => Descriptor.Key;
 
-    public string Label => Descriptor.DisplayName;
+    public string Label => Descriptor.Label;
 
-    public string Group => Descriptor.Group;
+    public string Group => Descriptor.GroupTitle;
 
     public double Min => Descriptor.Min;
 
@@ -127,13 +128,13 @@ public sealed partial class ParamViewModel : ObservableObject, IResettable
     }
 
     public string DisplayValue => HasChoices
-        ? Descriptor.Choices![Math.Clamp((int)Math.Round(Value), 0, Descriptor.Choices.Count - 1)]
+        ? Descriptor.ChoiceTitles![Math.Clamp((int)Math.Round(Value), 0, Descriptor.Choices!.Count - 1)]
         : IsInteger ? $"{Value:0}{Descriptor.Unit}" : $"{Value:0.###}{Descriptor.Unit}";
 
     /// <summary>Auswahlparameter (z. B. Körper, Ausrichtung) werden als Liste statt als Regler gezeigt.</summary>
     public bool HasChoices => Descriptor.Choices is { Count: > 0 };
 
-    public IReadOnlyList<string>? Choices => Descriptor.Choices;
+    public IReadOnlyList<string>? Choices => Descriptor.ChoiceTitles;
 
     public int ChoiceIndex
     {
@@ -169,7 +170,7 @@ public sealed partial class TextParamViewModel : ObservableObject
 
     public string Key => Descriptor.Key;
 
-    public string Label => Descriptor.DisplayName;
+    public string Label => Descriptor.Label;
 
     public bool IsFormula => Descriptor.Kind == TextParamKind.Formula;
 

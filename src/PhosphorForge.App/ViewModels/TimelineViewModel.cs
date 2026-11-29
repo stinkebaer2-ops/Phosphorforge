@@ -6,6 +6,7 @@ using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using PhosphorForge.Core.Engine;
 using PhosphorForge.Core.Timeline;
+using PhosphorForge.Core.Localization;
 
 namespace PhosphorForge.App.ViewModels;
 
@@ -37,7 +38,7 @@ public sealed partial class AutomationLaneViewModel : ObservableObject
     public AutomationLane Lane { get; }
 
     /// <summary>Anzeigename (Ziel). Fehlt das Ziel (z. B. Shape gelöscht), steht das in der Spur.</summary>
-    public string Title => Owner.TargetOptions.FirstOrDefault(o => o.Matches(Lane))?.Name ?? "(Ziel fehlt)";
+    public string Title => Owner.TargetOptions.FirstOrDefault(o => o.Matches(Lane))?.Name ?? L.T("(Ziel fehlt)");
 
     [ObservableProperty]
     private bool _enabled;
@@ -102,7 +103,7 @@ public sealed partial class TimelineViewModel : ObservableObject
     /// <summary>Rasterwerte in Beats (0 = frei).</summary>
     public IReadOnlyList<KeyValuePair<string, double>> SnapOptions { get; } =
     [
-        new("1 Takt", -1), new("1/4", 1), new("1/8", 0.5), new("1/16", 0.25), new("1/32", 0.125), new("1/4 Triole", 1.0 / 3), new("1/8 Triole", 1.0 / 6), new("frei", 0),
+        new(L.T("1 Takt"), -1), new("1/4", 1), new("1/8", 0.5), new("1/16", 0.25), new("1/32", 0.125), new(L.T("1/4 Triole"), 1.0 / 3), new(L.T("1/8 Triole"), 1.0 / 6), new(L.T("frei"), 0),
     ];
 
     [ObservableProperty]
@@ -433,12 +434,12 @@ public sealed partial class TimelineViewModel : ObservableObject
         TargetOptions.Clear();
         for (var i = 0; i < _modulation.Macros.Count; i++)
         {
-            TargetOptions.Add(new AutomationTargetOption($"Makro {i + 1}", AutomationTargetKind.Macro, Index: i));
+            TargetOptions.Add(new AutomationTargetOption(L.F("Makro {0}", i + 1), AutomationTargetKind.Macro, Index: i));
         }
 
-        TargetOptions.Add(new AutomationTargetOption("Dauerton-Frequenz", AutomationTargetKind.DroneFrequency));
-        TargetOptions.Add(new AutomationTargetOption("Bildgröße", AutomationTargetKind.Size));
-        TargetOptions.Add(new AutomationTargetOption("Lautstärke", AutomationTargetKind.Volume));
+        TargetOptions.Add(new AutomationTargetOption(L.T("Dauerton-Frequenz"), AutomationTargetKind.DroneFrequency));
+        TargetOptions.Add(new AutomationTargetOption(L.T("Bildgröße"), AutomationTargetKind.Size));
+        TargetOptions.Add(new AutomationTargetOption(L.T("Lautstärke"), AutomationTargetKind.Volume));
         foreach (var shape in _scene.Shapes)
         {
             foreach (var p in shape.Params)

@@ -275,3 +275,22 @@ Originalbytes werden im Projekt-ZIP gespeichert (`assets/audio/`), Undo-Schnapps
 nur den Namen. Die Echtzeit-Aufnahme greift den Ausgang vor dem Metronom-Klick ab, schreibt über
 einen Ringpuffer in einem Hintergrund-Thread (32 Bit float WAV) und meldet verlorene Samples.
 Ändert sich die Samplerate des Geräts, wird die Aufnahme beendet.
+
+## D48 – Übersetzung: Deutsch als Schlüssel
+Deutsch ist Ausgangssprache und zugleich Schlüssel; Englisch liegt als Tabelle Deutsch → Englisch in
+`Core/Localization/English.json` (eingebettet). Im Code `L.T("…")` bzw. `L.F("… {0}", x)`, in XAML
+`{l:Tr '…'}`. Namen aus den Registern (Shapes, Parameter, Effekte, Looks) werden erst bei der Anzeige
+übersetzt (`Title`, `Label`); gespeicherte Projekte enthalten nur Ids. Gründe: kein Schlüssel-Pflegeaufwand,
+fehlende Übersetzungen fallen auf Deutsch zurück, und ein Test findet jeden Text ohne englischen Eintrag
+sowie verwaiste Einträge und abweichende Platzhalter. Die Sprache wird beim Start gesetzt; ein Wechsel
+wirkt nach Neustart (kein Umbau aller Bindungen zur Laufzeit). Zahlenformat folgt weiter Windows.
+Protokolldateien bleiben deutsch (Entwickler-Ausgabe). Die Datei heißt bewusst nicht `*.en.json`,
+sonst legt MSBuild sie als Satelliten-Ressource ab.
+
+## D49 – Startbildschirm, Vollbild, Layout
+Der Startbildschirm erscheint beim Start (abschaltbar), nicht wenn eine Datei per Doppelklick geöffnet
+oder eine Sicherung wiederhergestellt wurde. Demo-Projekte (Ordner `demos\` neben der exe) öffnen als
+unbenannte Kopie, damit das Original nicht überschrieben wird. F11 schaltet ein randloses Vollbild über
+der Taskleiste ein und blendet das Menü aus; Esc oder F11 beendet es. Fenstergröße, Aufteilung und die
+zuletzt benutzten Geräte stehen in `settings.json`; eine gespeicherte Position außerhalb aller
+Bildschirme wird verworfen.

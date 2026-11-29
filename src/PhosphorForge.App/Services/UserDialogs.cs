@@ -1,6 +1,7 @@
 using System.Windows;
 using System.Windows.Controls;
 using Microsoft.Win32;
+using PhosphorForge.Core.Localization;
 
 namespace PhosphorForge.App.Services;
 
@@ -63,11 +64,11 @@ public sealed class WpfUserDialogs : IUserDialogs
     public PresetSaveInfo? AskPresetInfo(string title, string defaultName, IEnumerable<string> categories)
     {
         var name = new TextBox { Text = defaultName, Margin = new Thickness(0, 2, 0, 8) };
-        var category = new ComboBox { IsEditable = true, ItemsSource = categories.ToList(), Text = "Eigene", Margin = new Thickness(0, 2, 0, 8) };
-        var tags = new TextBox { Margin = new Thickness(0, 2, 0, 8), ToolTip = "Mit Komma trennen" };
+        var category = new ComboBox { IsEditable = true, ItemsSource = categories.ToList(), Text = L.T("Eigene"), Margin = new Thickness(0, 2, 0, 8) };
+        var tags = new TextBox { Margin = new Thickness(0, 2, 0, 8), ToolTip = L.T("Mit Komma trennen") };
         var description = new TextBox { Height = 54, TextWrapping = TextWrapping.Wrap, AcceptsReturn = true, Margin = new Thickness(0, 2, 0, 10) };
-        var ok = new Button { Content = "Speichern", IsDefault = true, Padding = new Thickness(14, 3, 14, 3), Margin = new Thickness(0, 0, 6, 0) };
-        var cancel = new Button { Content = "Abbrechen", IsCancel = true, Padding = new Thickness(14, 3, 14, 3) };
+        var ok = new Button { Content = L.T("Speichern"), IsDefault = true, Padding = new Thickness(14, 3, 14, 3), Margin = new Thickness(0, 0, 6, 0) };
+        var cancel = new Button { Content = L.T("Abbrechen"), IsCancel = true, Padding = new Thickness(14, 3, 14, 3) };
         var buttons = new StackPanel { Orientation = Orientation.Horizontal, HorizontalAlignment = HorizontalAlignment.Right, Children = { ok, cancel } };
 
         static TextBlock Label(string text) => new() { Text = text };
@@ -76,8 +77,8 @@ public sealed class WpfUserDialogs : IUserDialogs
             Margin = new Thickness(14),
             Children =
             {
-                Label("Name"), name, Label("Kategorie"), category, Label("Schlagwörter (mit Komma getrennt)"), tags,
-                Label("Beschreibung"), description, buttons,
+                Label(L.T("Name")), name, Label(L.T("Kategorie")), category, Label(L.T("Schlagwörter (mit Komma getrennt)")), tags,
+                Label(L.T("Beschreibung")), description, buttons,
             },
         };
 
@@ -125,7 +126,7 @@ public sealed class WpfUserDialogs : IUserDialogs
 
         return new PresetSaveInfo(
             name.Text.Trim(),
-            string.IsNullOrWhiteSpace(category.Text) ? "Eigene" : category.Text.Trim(),
+            string.IsNullOrWhiteSpace(category.Text) ? L.T("Eigene") : category.Text.Trim(),
             [.. tags.Text.Split(',', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries)],
             description.Text.Trim());
     }

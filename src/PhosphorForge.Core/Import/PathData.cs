@@ -1,6 +1,7 @@
 using System.Globalization;
 using System.Numerics;
 using PhosphorForge.Core.Geometry;
+using PhosphorForge.Core.Localization;
 
 namespace PhosphorForge.Core.Import;
 
@@ -40,7 +41,7 @@ public static class PathData
             }
             else if (!tok.PeekNumber())
             {
-                throw new FormatException($"Unerwartetes Zeichen in Pfaddaten bei Position {tok.Position}.");
+                throw new FormatException(L.F("Unerwartetes Zeichen in Pfaddaten bei Position {0}.", tok.Position));
             }
 
             var rel = char.IsLower(cmd);
@@ -139,7 +140,7 @@ public static class PathData
                     cmd = ' ';
                     break;
                 default:
-                    throw new FormatException($"Unbekannter Pfadbefehl „{cmd}“.");
+                    throw new FormatException(L.F("Unbekannter Pfadbefehl „{0}“.", cmd));
             }
 
             lastCmd = upper;
@@ -256,7 +257,7 @@ public static class PathData
             return _i < _s.Length && (char.IsDigit(_s[_i]) || _s[_i] is '-' or '+' or '.');
         }
 
-        public float Number() => TryNumber(out var f) ? f : throw new FormatException($"Zahl erwartet bei Position {_i}.");
+        public float Number() => TryNumber(out var f) ? f : throw new FormatException(L.F("Zahl erwartet bei Position {0}.", _i));
 
         public Vector2 Point() => new(Number(), Number());
 
@@ -269,7 +270,7 @@ public static class PathData
                 return _s[_i++] == '1';
             }
 
-            throw new FormatException($"Bogen-Flag erwartet bei Position {_i}.");
+            throw new FormatException(L.F("Bogen-Flag erwartet bei Position {0}.", _i));
         }
 
         public bool TryNumber(out float value)

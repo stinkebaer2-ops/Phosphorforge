@@ -5,6 +5,7 @@ using System.Windows.Threading;
 using CommunityToolkit.Mvvm.ComponentModel;
 using PhosphorForge.App.Services;
 using PhosphorForge.Rendering;
+using PhosphorForge.Core.Localization;
 
 namespace PhosphorForge.App.ViewModels;
 
@@ -160,7 +161,7 @@ public sealed partial class ScopeViewModel : ObservableObject
     {
         var fps = FpsSource?.Invoke() ?? 0;
         StatsText = UsePhosphor
-            ? $"{fps:0} FPS · {_scope.FrameMilliseconds:0.0} ms/Frame · Auflösung {_scope.InternalScale * 100:0}%"
-            : $"{fps:0} FPS · einfacher Modus";
+            ? L.F("{0:0} FPS · {1:0.0} ms/Frame · Auflösung {2:0}%", fps, _scope.FrameMilliseconds, _scope.InternalScale * 100)
+            : L.F("{0:0} FPS · einfacher Modus", fps);
     }
 }

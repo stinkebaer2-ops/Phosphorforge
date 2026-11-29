@@ -2,6 +2,7 @@ using System.Numerics;
 using PhosphorForge.Core.Engine;
 using PhosphorForge.Core.Formulas;
 using PhosphorForge.Core.Geometry;
+using PhosphorForge.Core.Localization;
 
 namespace PhosphorForge.Core.Shapes;
 
@@ -56,7 +57,7 @@ public static class SceneCompiler
             catch (Exception ex)
             {
                 // Eine fehlerhafte Shape darf nie die ganze Szene (oder die App) zerstören.
-                diagnostics.Add(new ShapeDiagnostic(shape.Id, $"Shape konnte nicht erzeugt werden: {ex.Message}"));
+                diagnostics.Add(new ShapeDiagnostic(shape.Id, L.F("Shape konnte nicht erzeugt werden: {0}", ex.Message)));
             }
         }
 

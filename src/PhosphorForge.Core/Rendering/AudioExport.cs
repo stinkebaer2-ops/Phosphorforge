@@ -1,6 +1,7 @@
 using PhosphorForge.Core.AudioFiles;
 using PhosphorForge.Core.Engine;
 using PhosphorForge.Core.Project;
+using PhosphorForge.Core.Localization;
 
 namespace PhosphorForge.Core.Rendering;
 
@@ -83,7 +84,7 @@ public static class BuiltInAudioDecoder
         {
             ".flac" => FlacReader.Read(data, maxFrames),
             ".wav" or ".wave" => WavReader.Read(data, maxFrames),
-            _ => throw new InvalidDataException($"„{Path.GetExtension(fileName)}“ kann ohne Systemdecoder nicht gelesen werden."),
+            _ => throw new InvalidDataException(L.F("„{0}“ kann ohne Systemdecoder nicht gelesen werden.", Path.GetExtension(fileName))),
         };
     }
 }

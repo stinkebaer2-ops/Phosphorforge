@@ -6,6 +6,7 @@ using PhosphorForge.App.Services;
 using PhosphorForge.Core.Engine;
 using PhosphorForge.Core.Infrastructure;
 using PhosphorForge.Core.Rendering;
+using PhosphorForge.Core.Localization;
 
 namespace PhosphorForge.App.ViewModels;
 
@@ -35,7 +36,7 @@ public sealed partial class RecordingViewModel : ObservableObject
     [ObservableProperty]
     private string _statusText = string.Empty;
 
-    public string ButtonText => IsRecording ? "■ Aufnahme" : "● Aufnahme";
+    public string ButtonText => IsRecording ? L.T("■ Aufnahme") : L.T("● Aufnahme");
 
     [RelayCommand]
     private void Toggle()
@@ -46,8 +47,8 @@ public sealed partial class RecordingViewModel : ObservableObject
             return;
         }
 
-        var name = $"Aufnahme {DateTime.Now:yyyy-MM-dd HH-mm-ss}.wav";
-        if (_dialogs.SaveFile("Aufnahme speichern unter", "WAV-Datei (*.wav)|*.wav", name) is not { } path)
+        var name = L.F("Aufnahme {0:yyyy-MM-dd HH-mm-ss}.wav", DateTime.Now);
+        if (_dialogs.SaveFile(L.T("Aufnahme speichern unter"), L.T("WAV-Datei (*.wav)|*.wav"), name) is not { } path)
         {
             return;
         }
@@ -59,7 +60,7 @@ public sealed partial class RecordingViewModel : ObservableObject
         }
         catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
         {
-            _dialogs.Error($"Die Aufnahme konnte nicht gestartet werden:\n{ex.Message}", "Aufnahme");
+            _dialogs.Error(L.F("Die Aufnahme konnte nicht gestartet werden:\n{0}", ex.Message), L.T("Aufnahme"));
             return;
         }
 
@@ -82,15 +83,15 @@ public sealed partial class RecordingViewModel : ObservableObject
         _recorder = null;
         IsRecording = false;
         var file = Path.GetFileName(rec.Path);
-        StatusText = rec.Error is null ? $"Gespeichert: {file} ({rec.Elapsed:m\\:ss})" : "Aufnahme abgebrochen";
+        StatusText = rec.Error is null ? L.F("Gespeichert: {0} ({1:m\\:ss})", file, rec.Elapsed) : L.T("Aufnahme abgebrochen");
         _log.Info("Aufnahme beendet: {Path}, {Seconds:0.0} s, {Dropped} verlorene Frames", rec.Path, rec.Elapsed.TotalSeconds, rec.DroppedFrames);
         if (rec.Error is { } error)
         {
-            _dialogs.Error($"Beim Schreiben der Aufnahme ist ein Fehler aufgetreten:\n{error}\n\nDer Teil bis dahin ist in „{file}“ gespeichert.", "Aufnahme");
+            _dialogs.Error(L.F("Beim Schreiben der Aufnahme ist ein Fehler aufgetreten:\n{0}\n\nDer Teil bis dahin ist in „{1}“ gespeichert.", error, file), L.T("Aufnahme"));
         }
         else if (rec.DroppedFrames > 0)
         {
-            _dialogs.Info($"Die Festplatte kam nicht hinterher: {rec.DroppedFrames} Samples fehlen in der Aufnahme.", "Aufnahme");
+            _dialogs.Info(L.F("Die Festplatte kam nicht hinterher: {0} Samples fehlen in der Aufnahme.", rec.DroppedFrames), L.T("Aufnahme"));
         }
     }
 
@@ -110,7 +111,7 @@ public sealed partial class RecordingViewModel : ObservableObject
         if (_engine.SampleRate != rec.SampleRate)
         {
             Stop();
-            _dialogs.Info("Die Samplerate des Audiogeräts hat sich geändert – die Aufnahme wurde beendet.", "Aufnahme");
+            _dialogs.Info(L.T("Die Samplerate des Audiogeräts hat sich geändert – die Aufnahme wurde beendet."), L.T("Aufnahme"));
             return;
         }
 

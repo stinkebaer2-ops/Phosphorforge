@@ -3,6 +3,7 @@ using NAudio.Midi;
 using PhosphorForge.Core.Engine;
 using PhosphorForge.Core.Infrastructure;
 using PhosphorForge.Core.Synth;
+using PhosphorForge.Core.Localization;
 
 namespace PhosphorForge.Audio;
 
@@ -71,7 +72,7 @@ public sealed class MidiInputService(SignalEngine engine, ILog log) : IMidiInput
             var device = GetDevices().FirstOrDefault(d => d.Name == name);
             if (device is null)
             {
-                return $"MIDI-Gerät „{name}“ nicht gefunden.";
+                return L.F("MIDI-Gerät „{0}“ nicht gefunden.", name);
             }
 
             try
@@ -87,7 +88,7 @@ public sealed class MidiInputService(SignalEngine engine, ILog log) : IMidiInput
             catch (Exception ex) when (ex is MmException or DllNotFoundException or InvalidOperationException)
             {
                 log.Warn("MIDI-Gerät {Device} konnte nicht geöffnet werden: {Message}", name, ex.Message);
-                return $"MIDI-Gerät konnte nicht geöffnet werden ({ex.Message}). Wird es von einem anderen Programm benutzt?";
+                return L.F("MIDI-Gerät konnte nicht geöffnet werden ({0}). Wird es von einem anderen Programm benutzt?", ex.Message);
             }
         }
     }

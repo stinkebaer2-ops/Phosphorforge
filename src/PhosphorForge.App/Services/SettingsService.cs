@@ -16,6 +16,61 @@ public sealed class AppSettings
 
     /// <summary>Pfad zu ffmpeg.exe (leer = automatisch suchen).</summary>
     public string FfmpegPath { get; set; } = string.Empty;
+
+    /// <summary>Sprache der Oberfläche ("de", "en"; leer = wie Windows). Wirkt nach Neustart.</summary>
+    public string Language { get; set; } = string.Empty;
+
+    /// <summary>Startbildschirm beim Programmstart zeigen.</summary>
+    public bool ShowWelcome { get; set; } = true;
+
+    public WindowLayout Layout { get; set; } = new();
+
+    public DeviceSettings Devices { get; set; } = new();
+}
+
+/// <summary>Fenstergröße und Aufteilung (0 = Standard).</summary>
+public sealed class WindowLayout
+{
+    public double Left { get; set; }
+
+    public double Top { get; set; }
+
+    public double Width { get; set; }
+
+    public double Height { get; set; }
+
+    public bool Maximized { get; set; }
+
+    public double LeftPanelWidth { get; set; }
+
+    public double RightPanelWidth { get; set; }
+
+    public double TimelineHeight { get; set; }
+
+    public bool TimelineVisible { get; set; } = true;
+
+    /// <summary>„Layout zurücksetzen“ gewählt: beim Beenden nicht überschreiben.</summary>
+    public bool ResetPending { get; set; }
+}
+
+/// <summary>Zuletzt benutzte Geräte und Bedienzustand.</summary>
+public sealed class DeviceSettings
+{
+    /// <summary>Audio-Ausgabegerät (leer = Standardgerät).</summary>
+    public string AudioDeviceId { get; set; } = string.Empty;
+
+    public bool Exclusive { get; set; }
+
+    public int SampleRate { get; set; }
+
+    public int BufferSize { get; set; }
+
+    /// <summary>Name des MIDI-Eingangs (leer = keiner).</summary>
+    public string MidiDevice { get; set; } = string.Empty;
+
+    public int MidiChannelIndex { get; set; }
+
+    public int KeyboardOctave { get; set; } = 4;
 }
 
 /// <summary>Lädt und speichert <see cref="AppSettings"/> als JSON unter %APPDATA%\PhosphorForge.</summary>
@@ -76,6 +131,10 @@ public sealed class SettingsService
                 var s = JsonSerializer.Deserialize<AppSettings>(File.ReadAllText(_path), Options) ?? new AppSettings();
                 s.RecentProjects = [.. (s.RecentProjects ?? []).Where(p => !string.IsNullOrWhiteSpace(p))];
                 s.FavoritePresets = [.. (s.FavoritePresets ?? []).Where(p => !string.IsNullOrWhiteSpace(p))];
+                s.Layout ??= new WindowLayout();
+                s.Devices ??= new DeviceSettings();
+                s.Language ??= string.Empty;
+                s.FfmpegPath ??= string.Empty;
                 return s;
             }
         }

@@ -1,6 +1,7 @@
 using System.ComponentModel;
 using System.Windows;
 using PhosphorForge.App.ViewModels;
+using PhosphorForge.Core.Localization;
 
 namespace PhosphorForge.App.Views;
 
@@ -22,7 +23,7 @@ public partial class ExportWindow : Window
         // Ein laufender Export wird nur nach Rückfrage abgebrochen.
         if (_viewModel.IsBusy)
         {
-            if (MessageBox.Show(this, "Der Export läuft noch. Abbrechen und schließen?", "Exportieren", MessageBoxButton.YesNo, MessageBoxImage.Question) == MessageBoxResult.Yes)
+            if (MessageBox.Show(this, L.T("Der Export läuft noch. Abbrechen und schließen?"), L.T("Exportieren"), MessageBoxButton.YesNo, MessageBoxImage.Question) == MessageBoxResult.Yes)
             {
                 _viewModel.CancelRunning();
             }

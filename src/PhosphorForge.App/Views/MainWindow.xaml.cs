@@ -7,21 +7,27 @@ using System.Windows.Input;
 using PhosphorForge.App.Controls;
 using PhosphorForge.App.Services;
 using PhosphorForge.App.ViewModels;
+using PhosphorForge.Core.Localization;
 
 namespace PhosphorForge.App.Views;
 
 public partial class MainWindow : Window
 {
     private readonly MainViewModel _viewModel;
+    private readonly SettingsService _settings;
+    private readonly AppPaths _paths;
+    private FullscreenState? _fullscreen;
     private const long MaxImportBytes = 20L * 1024 * 1024;
     private readonly ScopeController _scope;
     private GridLength _lastTimelineHeight = new(230);
     private bool _strokeActive;
 
-    public MainWindow(MainViewModel viewModel, ScopeController scope)
+    public MainWindow(MainViewModel viewModel, ScopeController scope, SettingsService settings, AppPaths paths)
     {
         InitializeComponent();
         _viewModel = viewModel;
+        _settings = settings;
+        _paths = paths;
         DataContext = viewModel;
         _scope = scope;
         ParamMenu.Host = viewModel.Modulation;
@@ -34,10 +40,31 @@ public partial class MainWindow : Window
         viewModel.Scope.FpsSource = () => Scope.FramesPerSecond;
         viewModel.ExportRequested += (_, _) => new ExportWindow(viewModel.Export) { Owner = this }.ShowDialog();
         Loaded += OnLoaded;
+        ApplyLayout(settings.Current.Layout);
     }
 
     protected override void OnPreviewKeyDown(KeyEventArgs e)
     {
+        switch (e.Key)
+        {
+            case Key.F1 when Keyboard.Modifiers == ModifierKeys.None:
+                ShowShortcuts();
+                e.Handled = true;
+                return;
+            case Key.F11 when Keyboard.Modifiers == ModifierKeys.None:
+                ToggleFullscreen();
+                e.Handled = true;
+                return;
+            case Key.Escape when _fullscreen is not null:
+                ToggleFullscreen();
+                e.Handled = true;
+                return;
+            case Key.OemComma when Keyboard.Modifiers == ModifierKeys.Control:
+                ShowSettings();
+                e.Handled = true;
+                return;
+        }
+
         // Leertaste = Timeline abspielen/anhalten, außer beim Tippen in Textfeldern oder Bedienen von Listen.
         if (e.Key == Key.Space && Keyboard.Modifiers == ModifierKeys.None
             && e.OriginalSource is not TextBox and not ComboBox and not ComboBoxItem and not ToggleButton)
@@ -84,6 +111,10 @@ public partial class MainWindow : Window
         if (!_viewModel.Project.ConfirmDiscard())
         {
             e.Cancel = true;
+        }
+        else
+        {
+            SaveLayout();
         }
 
         base.OnClosing(e);
@@ -134,9 +165,15 @@ public partial class MainWindow : Window
 
         // Doppelklick auf eine .pfproj-Datei: Pfad kommt als Argument.
         var args = Environment.GetCommandLineArgs();
+        _viewModel.ApplyDeviceSettings(_settings.Current.Devices);
+
         if (args.Length > 1 && args[1].EndsWith(".pfproj", StringComparison.OrdinalIgnoreCase) && File.Exists(args[1]))
         {
             _viewModel.Project.OpenPath(args[1], confirmed: false);
+        }
+        else if (_settings.Current.ShowWelcome && !_viewModel.Project.IsDirty)
+        {
+            ShowWelcome();
         }
     }
 
@@ -158,8 +195,8 @@ public partial class MainWindow : Window
     {
         var dialog = new Microsoft.Win32.OpenFileDialog
         {
-            Title = "Importieren",
-            Filter = "Grafik oder 3D-Modell (*.svg;*.obj)|*.svg;*.obj|SVG-Grafik (*.svg)|*.svg|3D-Modell (*.obj)|*.obj",
+            Title = L.T("Importieren"),
+            Filter = L.T("Grafik oder 3D-Modell (*.svg;*.obj)|*.svg;*.obj|SVG-Grafik (*.svg)|*.svg|3D-Modell (*.obj)|*.obj"),
         };
         if (dialog.ShowDialog(this) != true)
         {
@@ -172,7 +209,7 @@ public partial class MainWindow : Window
             var info = new FileInfo(dialog.FileName);
             if (info.Length > MaxImportBytes)
             {
-                MessageBox.Show(this, "Die Datei ist größer als 20 MB und wird nicht importiert.", "Importieren", MessageBoxButton.OK, MessageBoxImage.Warning);
+                MessageBox.Show(this, L.T("Die Datei ist größer als 20 MB und wird nicht importiert."), L.T("Importieren"), MessageBoxButton.OK, MessageBoxImage.Warning);
                 return;
             }
 
@@ -180,7 +217,7 @@ public partial class MainWindow : Window
         }
         catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
         {
-            MessageBox.Show(this, $"Die Datei konnte nicht gelesen werden:\n{ex.Message}", "Importieren", MessageBoxButton.OK, MessageBoxImage.Warning);
+            MessageBox.Show(this, L.F("Die Datei konnte nicht gelesen werden:\n{0}", ex.Message), L.T("Importieren"), MessageBoxButton.OK, MessageBoxImage.Warning);
             return;
         }
 
@@ -190,7 +227,7 @@ public partial class MainWindow : Window
             : _viewModel.Scene.ImportSvg(content, name);
         if (message is not null)
         {
-            MessageBox.Show(this, message, "Importieren", MessageBoxButton.OK, MessageBoxImage.Information);
+            MessageBox.Show(this, message, L.T("Importieren"), MessageBoxButton.OK, MessageBoxImage.Information);
         }
     }
 
@@ -248,4 +285,150 @@ public partial class MainWindow : Window
             ScopeBorder.Cursor = _viewModel.Scene.IsDrawing ? Cursors.Pen : null;
         }
     }
+
+    // ---------- Layout, Vollbild, Dialoge ----------
+    private void ApplyLayout(WindowLayout layout)
+    {
+        if (layout.ResetPending)
+        {
+            layout.ResetPending = false;
+            return;
+        }
+
+        var screen = new Rect(SystemParameters.VirtualScreenLeft, SystemParameters.VirtualScreenTop, SystemParameters.VirtualScreenWidth, SystemParameters.VirtualScreenHeight);
+        var bounds = new Rect(layout.Left, layout.Top, layout.Width, layout.Height);
+        if (layout.Width >= MinWidth && layout.Height >= MinHeight && bounds.Width <= screen.Width + 16 && bounds.Height <= screen.Height + 16
+            && screen.IntersectsWith(new Rect(bounds.Left + 40, bounds.Top + 10, Math.Max(1, bounds.Width - 80), 30)))
+        {
+            WindowStartupLocation = WindowStartupLocation.Manual;
+            Left = bounds.Left;
+            Top = bounds.Top;
+            Width = bounds.Width;
+            Height = bounds.Height;
+        }
+
+        if (layout.Maximized)
+        {
+            WindowState = WindowState.Maximized;
+        }
+
+        if (layout.LeftPanelWidth >= LeftColumn.MinWidth)
+        {
+            LeftColumn.Width = new GridLength(Math.Min(layout.LeftPanelWidth, 600));
+        }
+
+        if (layout.RightPanelWidth >= RightColumn.MinWidth)
+        {
+            RightColumn.Width = new GridLength(Math.Min(layout.RightPanelWidth, 700));
+        }
+
+        if (layout.TimelineHeight >= 60)
+        {
+            _lastTimelineHeight = new GridLength(Math.Min(layout.TimelineHeight, 900));
+            TimelineRow.Height = _lastTimelineHeight;
+        }
+
+        _viewModel.IsTimelineVisible = layout.TimelineVisible;
+    }
+
+    private void SaveLayout()
+    {
+        var current = _settings.Current;
+        current.Devices = _viewModel.CaptureDeviceSettings();
+        if (!current.Layout.ResetPending)
+        {
+            var bounds = _fullscreen?.Bounds ?? (WindowState == WindowState.Normal ? new Rect(Left, Top, Width, Height) : RestoreBounds);
+            current.Layout = new WindowLayout
+            {
+                Left = bounds.Left,
+                Top = bounds.Top,
+                Width = bounds.Width,
+                Height = bounds.Height,
+                Maximized = (_fullscreen?.State ?? WindowState) == WindowState.Maximized,
+                LeftPanelWidth = LeftColumn.ActualWidth,
+                RightPanelWidth = RightColumn.ActualWidth,
+                TimelineHeight = _viewModel.IsTimelineVisible ? TimelineRow.ActualHeight : _lastTimelineHeight.Value,
+                TimelineVisible = _viewModel.IsTimelineVisible,
+            };
+        }
+
+        _settings.Save();
+    }
+
+    private void ToggleFullscreen()
+    {
+        if (_fullscreen is { } previous)
+        {
+            _fullscreen = null;
+            WindowStyle = previous.Style;
+            ResizeMode = previous.Resize;
+            WindowState = WindowState.Normal;
+            Left = previous.Bounds.Left;
+            Top = previous.Bounds.Top;
+            Width = previous.Bounds.Width;
+            Height = previous.Bounds.Height;
+            WindowState = previous.State;
+            MainMenu.Visibility = Visibility.Visible;
+            return;
+        }
+
+        var normal = WindowState == WindowState.Normal ? new Rect(Left, Top, Width, Height) : RestoreBounds;
+        _fullscreen = new FullscreenState(WindowStyle, ResizeMode, WindowState, normal);
+        MainMenu.Visibility = Visibility.Collapsed;
+        WindowState = WindowState.Normal; // erst „normal“, sonst bleibt die Taskleiste sichtbar
+        WindowStyle = WindowStyle.None;
+        ResizeMode = ResizeMode.NoResize;
+        WindowState = WindowState.Maximized;
+    }
+
+    private void ShowShortcuts() => new ShortcutsWindow { Owner = this }.ShowDialog();
+
+    private void ShowSettings()
+    {
+        var window = new SettingsWindow(_settings, _viewModel.Project, _viewModel.Export, _paths) { Owner = this };
+        if (window.ShowDialog() == true && window.LanguageChanged)
+        {
+            MessageBox.Show(this, L.T("Die Sprache wird beim nächsten Start von PhosphorForge umgestellt."), L.T("Einstellungen"), MessageBoxButton.OK, MessageBoxImage.Information);
+        }
+    }
+
+    private void ShowWelcome()
+    {
+        var welcome = new WelcomeWindow(_settings) { Owner = this };
+        welcome.ShowDialog();
+        switch (welcome.Choice)
+        {
+            case WelcomeChoice.Open:
+                _viewModel.Project.OpenCommand.Execute(null);
+                break;
+            case WelcomeChoice.Recent when welcome.ChosenPath is { } recent:
+                _viewModel.Project.OpenPath(recent, confirmed: false);
+                break;
+            case WelcomeChoice.Demo when welcome.ChosenPath is { } demo:
+                _viewModel.Project.OpenTemplate(demo);
+                break;
+            case WelcomeChoice.Shortcuts:
+                ShowShortcuts();
+                break;
+        }
+    }
+
+    private void OnSettingsClick(object sender, RoutedEventArgs e) => ShowSettings();
+
+    private void OnFullscreenClick(object sender, RoutedEventArgs e) => ToggleFullscreen();
+
+    private void OnShortcutsClick(object sender, RoutedEventArgs e) => ShowShortcuts();
+
+    private void OnWelcomeClick(object sender, RoutedEventArgs e) => ShowWelcome();
+
+    private void OnAboutClick(object sender, RoutedEventArgs e) =>
+        MessageBox.Show(
+            this,
+            L.F("{0} {1}\n\nStudio für Oszilloskop-Musik: Der linke Kanal zeichnet X, der rechte Y.\n\nDaten-Ordner: {2}", PhosphorForge.Core.AppInfo.Name, PhosphorForge.Core.AppInfo.Version, _paths.Root),
+            L.T("Über PhosphorForge"),
+            MessageBoxButton.OK,
+            MessageBoxImage.Information);
+
+    /// <summary>Fensterzustand vor dem Vollbild.</summary>
+    private sealed record FullscreenState(WindowStyle Style, ResizeMode Resize, WindowState State, Rect Bounds);
 }

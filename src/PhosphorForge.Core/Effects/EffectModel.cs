@@ -1,3 +1,4 @@
+using PhosphorForge.Core.Localization;
 using PhosphorForge.Core.Engine;
 using PhosphorForge.Core.Shapes;
 
@@ -50,6 +51,11 @@ public abstract class EffectType
     public abstract string DisplayName { get; }
 
     public abstract string Description { get; }
+
+    /// <summary>Name in der eingestellten Sprache.</summary>
+    public string Title => L.T(DisplayName);
+
+    public string DescriptionText => L.T(Description);
 
     public abstract IReadOnlyList<ParamDescriptor> Params { get; }
 

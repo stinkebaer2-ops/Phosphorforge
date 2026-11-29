@@ -6,13 +6,14 @@ using CommunityToolkit.Mvvm.Input;
 using PhosphorForge.App.Services;
 using PhosphorForge.Audio;
 using PhosphorForge.Core.Engine;
+using PhosphorForge.Core.Localization;
 
 namespace PhosphorForge.App.ViewModels;
 
 /// <summary>Transport, Gerätewahl, Master-Sektion und Pegelanzeige.</summary>
 public sealed partial class AudioViewModel : ObservableObject, IDisposable
 {
-    private static readonly AudioDeviceInfo DefaultDeviceEntry = new(string.Empty, "Standardgerät (folgt Windows)", true);
+    private static readonly AudioDeviceInfo DefaultDeviceEntry = new(string.Empty, L.T("Standardgerät (folgt Windows)"), true);
 
     private readonly SignalEngine _engine;
     private readonly IAudioOutputService _output;
@@ -77,7 +78,7 @@ public sealed partial class AudioViewModel : ObservableObject, IDisposable
     private bool _isRunning;
 
     [ObservableProperty]
-    private string _statusText = "Audio gestoppt";
+    private string _statusText = L.T("Audio gestoppt");
 
     [ObservableProperty]
     private double _frequency = 110;
@@ -115,7 +116,7 @@ public sealed partial class AudioViewModel : ObservableObject, IDisposable
     [ObservableProperty]
     private string _cpuText = "CPU –";
 
-    public string PlayButtonText => IsRunning ? "■ Audio aus" : "▶ Audio an";
+    public string PlayButtonText => IsRunning ? L.T("■ Audio aus") : L.T("▶ Audio an");
 
     /// <summary>Frequenz-Regler arbeitet logarithmisch (Oktaven), damit tiefe Töne fein einstellbar sind.</summary>
     public double FrequencyOctave
@@ -238,8 +239,8 @@ public sealed partial class AudioViewModel : ObservableObject, IDisposable
         StatusText = s switch
         {
             { Error: not null } => s.Error,
-            { IsRunning: true } => $"{s.DeviceName} · {s.SampleRate / 1000.0:0.#} kHz · {s.LatencyMs:0} ms · {(s.Exclusive ? "Exklusiv" : "Shared")}",
-            _ => "Audio gestoppt",
+            { IsRunning: true } => $"{s.DeviceName} · {s.SampleRate / 1000.0:0.#} kHz · {s.LatencyMs:0} ms · {(s.Exclusive ? L.T("Exklusiv") : L.T("Geteilt"))}",
+            _ => L.T("Audio gestoppt"),
         };
     }
 
@@ -248,6 +249,6 @@ public sealed partial class AudioViewModel : ObservableObject, IDisposable
         var m = _engine.Meters;
         PeakLeft = m.PeakLeft;
         PeakRight = m.PeakRight;
-        CpuText = IsRunning ? $"CPU {m.CpuLoad * 100:0}%" + (m.Overloads > 0 ? $" · {m.Overloads} Überlast" : string.Empty) : "CPU –";
+        CpuText = IsRunning ? $"CPU {m.CpuLoad * 100:0}%" + (m.Overloads > 0 ? " · " + L.F("{0} Überlast", m.Overloads) : string.Empty) : "CPU –";
     }
 }

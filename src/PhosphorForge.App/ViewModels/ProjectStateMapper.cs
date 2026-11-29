@@ -2,6 +2,7 @@ using System.Globalization;
 using PhosphorForge.Core.Modulation;
 using PhosphorForge.Core.Project;
 using PhosphorForge.Rendering;
+using PhosphorForge.Core.Localization;
 
 namespace PhosphorForge.App.ViewModels;
 
@@ -167,7 +168,7 @@ public sealed class ProjectStateMapper(
         for (var i = 0; i < modulation.Macros.Count; i++)
         {
             var src = i < m.Macros.Count ? m.Macros[i] : i < defaults.Macros.Count ? defaults.Macros[i] : new MacroSettings();
-            modulation.Macros[i].Name = string.IsNullOrWhiteSpace(src.Name) ? $"Makro {i + 1}" : src.Name;
+            modulation.Macros[i].Name = string.IsNullOrWhiteSpace(src.Name) ? L.F("Makro {0}", i + 1) : src.Name;
             modulation.Macros[i].Value = Math.Clamp(src.Value, 0, 1);
         }
 

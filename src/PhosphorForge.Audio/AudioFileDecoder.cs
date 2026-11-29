@@ -1,6 +1,7 @@
 using NAudio.Wave;
 using PhosphorForge.Core.AudioFiles;
 using PhosphorForge.Core.Rendering;
+using PhosphorForge.Core.Localization;
 
 namespace PhosphorForge.Audio;
 
@@ -10,7 +11,7 @@ namespace PhosphorForge.Audio;
 /// </summary>
 public static class AudioFileDecoder
 {
-    public const string FileFilter = "Audiodateien (*.wav;*.flac;*.mp3;*.m4a)|*.wav;*.flac;*.mp3;*.m4a;*.aac;*.wma|Alle Dateien (*.*)|*.*";
+    public static string FileFilter => L.T("Audiodateien (*.wav;*.flac;*.mp3;*.m4a)|*.wav;*.flac;*.mp3;*.m4a;*.aac;*.wma|Alle Dateien (*.*)|*.*");
 
     /// <summary>Größte importierbare Datei.</summary>
     public const long MaxFileBytes = 256L * 1024 * 1024;
@@ -37,17 +38,17 @@ public static class AudioFileDecoder
         }
         else
         {
-            throw new InvalidDataException($"„{Path.GetExtension(fileName)}“-Dateien können nur unter Windows gelesen werden.");
+            throw new InvalidDataException(L.F("„{0}“-Dateien können nur unter Windows gelesen werden.", Path.GetExtension(fileName)));
         }
 
         if (result.DurationSeconds > BuiltInAudioDecoder.MaxSeconds)
         {
-            throw new InvalidDataException($"Die Datei ist länger als {BuiltInAudioDecoder.MaxSeconds / 60:0} Minuten.");
+            throw new InvalidDataException(L.F("Die Datei ist länger als {0:0} Minuten.", BuiltInAudioDecoder.MaxSeconds / 60));
         }
 
         if (result.Frames == 0)
         {
-            throw new InvalidDataException("Die Datei enthält keine Audiodaten.");
+            throw new InvalidDataException(L.T("Die Datei enthält keine Audiodaten."));
         }
 
         return result;
@@ -85,7 +86,7 @@ public static class AudioFileDecoder
         }
         catch (Exception ex) when (ex is System.Runtime.InteropServices.COMException or ArgumentException or InvalidOperationException)
         {
-            throw new InvalidDataException($"Die Datei konnte nicht dekodiert werden ({ex.Message}).", ex);
+            throw new InvalidDataException(L.F("Die Datei konnte nicht dekodiert werden ({0}).", ex.Message), ex);
         }
         finally
         {

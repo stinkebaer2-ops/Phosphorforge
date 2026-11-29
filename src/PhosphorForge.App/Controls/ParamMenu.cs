@@ -2,6 +2,7 @@ using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Data;
 using PhosphorForge.Core.Modulation;
+using PhosphorForge.Core.Localization;
 
 namespace PhosphorForge.App.Controls;
 
@@ -80,24 +81,24 @@ public static class ParamMenu
 
         if (source is ViewModels.IResettable resettable)
         {
-            menu.Items.Add(Item("Auf Standardwert zurücksetzen", resettable.Reset));
+            menu.Items.Add(Item(L.T("Auf Standardwert zurücksetzen"), resettable.Reset));
         }
 
         if (host is not null && source is not null && property is not null)
         {
             var min = slider.Minimum;
             var max = slider.Maximum;
-            menu.Items.Add(Item("MIDI-Learn …", () => host.BeginMidiLearn(host.CreateTarget(source, property, min, max, name))));
+            menu.Items.Add(Item(L.T("MIDI-Learn …"), () => host.BeginMidiLearn(host.CreateTarget(source, property, min, max, name))));
             if (host.HasMidiMapping(source, property))
             {
-                menu.Items.Add(Item("MIDI-Zuordnung entfernen", () => host.RemoveMidiMapping(source, property)));
+                menu.Items.Add(Item(L.T("MIDI-Zuordnung entfernen"), () => host.RemoveMidiMapping(source, property)));
             }
 
             var target = host.ResolveModTarget(source, property);
-            var modulate = new MenuItem { Header = "Modulieren mit", IsEnabled = target is not null };
+            var modulate = new MenuItem { Header = L.T("Modulieren mit"), IsEnabled = target is not null };
             if (target is null)
             {
-                modulate.ToolTip = "Dieser Regler ist nicht modulierbar.";
+                modulate.ToolTip = L.T("Dieser Regler ist nicht modulierbar.");
             }
             else
             {
@@ -157,6 +158,6 @@ public static class ParamMenu
             }
         }
 
-        return BindingOperations.GetBindingExpression(slider, System.Windows.Controls.Primitives.RangeBase.ValueProperty)?.ResolvedSourcePropertyName ?? "Regler";
+        return BindingOperations.GetBindingExpression(slider, System.Windows.Controls.Primitives.RangeBase.ValueProperty)?.ResolvedSourcePropertyName ?? L.T("Regler");
     }
 }

@@ -3,6 +3,7 @@ using System.Numerics;
 using System.Xml;
 using System.Xml.Linq;
 using PhosphorForge.Core.Geometry;
+using PhosphorForge.Core.Localization;
 
 namespace PhosphorForge.Core.Import;
 
@@ -33,13 +34,13 @@ public static class SvgImporter
         }
         catch (Exception ex)
         {
-            return new SvgImportResult(new PathSet(), [$"Keine gültige SVG-Datei: {ex.Message}"]);
+            return new SvgImportResult(new PathSet(), [L.F("Keine gültige SVG-Datei: {0}", ex.Message)]);
         }
 
         var root = doc.Root;
         if (root is null || root.Name.LocalName != "svg")
         {
-            return new SvgImportResult(new PathSet(), ["Die Datei enthält kein <svg>-Element."]);
+            return new SvgImportResult(new PathSet(), [L.T("Die Datei enthält kein <svg>-Element.")]);
         }
 
         var size = DocumentSize(root);
@@ -49,12 +50,12 @@ public static class SvgImporter
         Visit(root, Matrix3x2.Identity, polylines, tolerance, unsupported, warnings);
         foreach (var u in unsupported)
         {
-            warnings.Add($"<{u}> wird nicht unterstützt und wurde übersprungen.");
+            warnings.Add(L.F("<{0}> wird nicht unterstützt und wurde übersprungen.", u));
         }
 
         if (polylines.Count == 0)
         {
-            warnings.Add("Keine zeichenbaren Pfade gefunden.");
+            warnings.Add(L.T("Keine zeichenbaren Pfade gefunden."));
             return new SvgImportResult(new PathSet(), warnings);
         }
 
@@ -152,7 +153,7 @@ public static class SvgImporter
             }
             catch (Exception ex) when (ex is FormatException or ArgumentException or OverflowException)
             {
-                warnings.Add($"<{name}> fehlerhaft, übersprungen: {ex.Message}");
+                warnings.Add(L.F("<{0}> fehlerhaft, übersprungen: {1}", name, ex.Message));
             }
         }
     }

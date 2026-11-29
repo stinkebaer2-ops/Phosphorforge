@@ -8,6 +8,7 @@ using PhosphorForge.Core.Import;
 using PhosphorForge.Core.Infrastructure;
 using PhosphorForge.Core.Meshes;
 using PhosphorForge.Core.Shapes;
+using PhosphorForge.Core.Localization;
 
 namespace PhosphorForge.App.ViewModels;
 
@@ -28,8 +29,8 @@ public sealed partial class SceneViewModel : ObservableObject
         _compileTimer = new DispatcherTimer(TimeSpan.FromMilliseconds(15), DispatcherPriority.Normal, (_, _) => CompileNow(), Dispatcher.CurrentDispatcher);
         _compileTimer.Stop();
 
-        ShapeTypes = ShapeRegistry.All.OrderBy(t => t.Category == "Formel").ThenBy(t => t.DisplayName).ToList();
-        Model = new Scene { Name = "Szene 1" };
+        ShapeTypes = ShapeRegistry.All.OrderBy(t => t.Category == "Formel").ThenBy(t => t.Title, StringComparer.CurrentCulture).ToList();
+        Model = new Scene { Name = L.T("Szene 1") };
         AddShapeInternal(ShapeRegistry.Create("circle"));
         SelectedShape = Shapes.FirstOrDefault();
         _engine.SetImmediate(EngineParam.Oversampling, _oversampling);
@@ -49,7 +50,7 @@ public sealed partial class SceneViewModel : ObservableObject
     private ShapeItemViewModel? _selectedShape;
 
     [ObservableProperty]
-    private string _sceneName = "Szene 1";
+    private string _sceneName = L.T("Szene 1");
 
     [ObservableProperty]
     private bool _optimizePaths = true;
@@ -106,7 +107,7 @@ public sealed partial class SceneViewModel : ObservableObject
             return;
         }
 
-        var shape = ShapeRegistry.Create(type.Id, UniqueName(type.DisplayName));
+        var shape = ShapeRegistry.Create(type.Id, UniqueName(type.Title));
         SelectedShape = AddShapeInternal(shape);
         ScheduleCompile();
     }
@@ -180,7 +181,7 @@ public sealed partial class SceneViewModel : ObservableObject
         var edges = MeshEdges.Build(data.Vertices, data.Faces, data.Lines, shape.GetF("featureAngle")).Count;
         if (edges > ObjMeshShapeType.MaxEdges)
         {
-            warnings.Add($"Das Modell hat {edges:N0} Kanten; gezeichnet werden die ersten {ObjMeshShapeType.MaxEdges:N0}. Ein höherer „Kanten-Filter“ oder ein einfacheres Modell sieht meist besser aus.");
+            warnings.Add(L.F("Das Modell hat {0:N0} Kanten; gezeichnet werden die ersten {1:N0}. Ein höherer „Kanten-Filter“ oder ein einfacheres Modell sieht meist besser aus.", edges, ObjMeshShapeType.MaxEdges));
         }
 
         SelectedShape = AddShapeInternal(shape);
@@ -209,7 +210,7 @@ public sealed partial class SceneViewModel : ObservableObject
         if (_drawTarget is null || !Shapes.Contains(_drawTarget))
         {
             _drawStrokes.Clear();
-            var shape = ShapeRegistry.Create("freehand", UniqueName("Zeichnung"));
+            var shape = ShapeRegistry.Create("freehand", UniqueName(L.T("Zeichnung")));
             shape.SetText(FreehandShapeType.PointsKey, string.Empty);
             _drawTarget = AddShapeInternal(shape);
             SelectedShape = _drawTarget;
@@ -300,7 +301,7 @@ public sealed partial class SceneViewModel : ObservableObject
     public void AddShapeCopy(ShapeDefinition template, string name)
     {
         var copy = template.Clone();
-        copy.Name = UniqueName(string.IsNullOrWhiteSpace(name) ? copy.Type.DisplayName : name);
+        copy.Name = UniqueName(string.IsNullOrWhiteSpace(name) ? copy.Type.Title : name);
         copy.Effects = [.. template.Effects.Select(e => e.Clone())];
         SelectedShape = AddShapeInternal(copy);
         ScheduleCompile();
@@ -366,7 +367,7 @@ public sealed partial class SceneViewModel : ObservableObject
 
             if (!quiet)
             {
-                CompileInfo = $"{Model.Shapes.Count(s => s.Enabled)} aktive Shape(s) · kompiliert in {sw.Elapsed.TotalMilliseconds:0.0} ms";
+                CompileInfo = L.F("{0} aktive Shape(s) · kompiliert in {1:0.0} ms", Model.Shapes.Count(s => s.Enabled), sw.Elapsed.TotalMilliseconds);
             }
 
             Compiled?.Invoke(this, EventArgs.Empty);
@@ -374,7 +375,7 @@ public sealed partial class SceneViewModel : ObservableObject
         catch (Exception ex)
         {
             _log.Error(ex, "Szene konnte nicht kompiliert werden");
-            CompileInfo = "Fehler beim Kompilieren (siehe Log).";
+            CompileInfo = L.T("Fehler beim Kompilieren (siehe Log).");
         }
     }
 }

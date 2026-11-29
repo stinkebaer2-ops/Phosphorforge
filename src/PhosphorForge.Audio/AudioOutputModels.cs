@@ -1,9 +1,11 @@
+using PhosphorForge.Core.Localization;
+
 namespace PhosphorForge.Audio;
 
 /// <summary>Ein Ausgabegerät.</summary>
 public sealed record AudioDeviceInfo(string Id, string Name, bool IsDefault)
 {
-    public override string ToString() => IsDefault ? $"{Name} (Standard)" : Name;
+    public override string ToString() => IsDefault ? L.F("{0} (Standard)", Name) : Name;
 }
 
 /// <summary>Gewünschte Ausgabe-Einstellungen. <see cref="DeviceId"/> = null bedeutet Standardgerät (folgt Wechseln).</summary>

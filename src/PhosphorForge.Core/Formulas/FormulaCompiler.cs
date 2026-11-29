@@ -4,6 +4,7 @@ using System.Text.RegularExpressions;
 using NCalc;
 using NCalc.Factories;
 using Linq = System.Linq.Expressions;
+using PhosphorForge.Core.Localization;
 
 namespace PhosphorForge.Core.Formulas;
 
@@ -78,12 +79,12 @@ public static partial class FormulaCompiler
     {
         if (string.IsNullOrWhiteSpace(text))
         {
-            return new FormulaResult(null, "Formel ist leer.", 0);
+            return new FormulaResult(null, L.T("Formel ist leer."), 0);
         }
 
         if (text.Length > MaxLength)
         {
-            return new FormulaResult(null, $"Formel ist zu lang (max. {MaxLength} Zeichen).", MaxLength);
+            return new FormulaResult(null, L.F("Formel ist zu lang (max. {0} Zeichen).", MaxLength), MaxLength);
         }
 
         LogicalExpression ast;
@@ -93,7 +94,7 @@ public static partial class FormulaCompiler
         }
         catch (Exception ex)
         {
-            return new FormulaResult(null, "Syntaxfehler: " + CleanMessage(ex.Message), ExtractPosition(ex.Message, text));
+            return new FormulaResult(null, L.T("Syntaxfehler: ") + CleanMessage(ex.Message), ExtractPosition(ex.Message, text));
         }
 
         try
@@ -110,7 +111,7 @@ public static partial class FormulaCompiler
         }
         catch (Exception ex)
         {
-            return new FormulaResult(null, "Formel kann nicht übersetzt werden: " + ex.Message, null);
+            return new FormulaResult(null, L.T("Formel kann nicht übersetzt werden: ") + ex.Message, null);
         }
     }
 
@@ -176,7 +177,7 @@ public static partial class FormulaCompiler
             BinaryExpression b => Binary(b),
             TernaryExpression t => Linq.Expression.Condition(IsTrue(Build(t.LeftExpression)), Build(t.MiddleExpression), Build(t.RightExpression)),
             Function f => Call(f),
-            _ => throw new FormulaException($"Ausdruck wird nicht unterstützt: {node}"),
+            _ => throw new FormulaException(L.F("Ausdruck wird nicht unterstützt: {0}", node)),
         };
 
         private static Linq.Expression Value(ValueExpression v)
@@ -189,7 +190,7 @@ public static partial class FormulaCompiler
                 long x => x,
                 decimal x => (double)x,
                 bool x => x ? 1 : 0,
-                _ => throw new FormulaException($"Nur Zahlen sind erlaubt, nicht „{v.Value}“.", v.Value?.ToString()),
+                _ => throw new FormulaException(L.F("Nur Zahlen sind erlaubt, nicht „{0}“.", v.Value), v.Value?.ToString()),
             };
             return Linq.Expression.Constant(d);
         }
@@ -211,7 +212,7 @@ public static partial class FormulaCompiler
                 return Linq.Expression.Constant(c);
             }
 
-            throw new FormulaException($"Unbekannte Variable „{name}“. Erlaubt: t, time, freq, note, velocity, lfo1–lfo4, env, macro1–macro8, pi, tau, e.", name);
+            throw new FormulaException(L.F("Unbekannte Variable „{0}“. Erlaubt: t, time, freq, note, velocity, lfo1–lfo4, env, macro1–macro8, pi, tau, e.", name), name);
         }
 
         private Linq.Expression Unary(UnaryExpression u)
@@ -222,7 +223,7 @@ public static partial class FormulaCompiler
                 UnaryExpressionType.Negate => Linq.Expression.Negate(x),
                 UnaryExpressionType.Positive => x,
                 UnaryExpressionType.Not => Linq.Expression.Condition(IsTrue(x), Zero, One),
-                _ => throw new FormulaException($"Operator {u.Type} wird nicht unterstützt."),
+                _ => throw new FormulaException(L.F("Operator {0} wird nicht unterstützt.", u.Type)),
             };
         }
 
@@ -247,7 +248,7 @@ public static partial class FormulaCompiler
                 BinaryExpressionType.NotEqual => Bool(Linq.Expression.NotEqual(l, r)),
                 BinaryExpressionType.And => Bool(Linq.Expression.AndAlso(IsTrue(l), IsTrue(r))),
                 BinaryExpressionType.Or => Bool(Linq.Expression.OrElse(IsTrue(l), IsTrue(r))),
-                _ => throw new FormulaException($"Operator {b.Type} wird nicht unterstützt."),
+                _ => throw new FormulaException(L.F("Operator {0} wird nicht unterstützt.", b.Type)),
             };
         }
 
@@ -256,13 +257,13 @@ public static partial class FormulaCompiler
             var name = f.Identifier.Name.ToLowerInvariant();
             if (!Functions.TryGetValue(name, out var arity))
             {
-                throw new FormulaException($"Unbekannte Funktion „{f.Identifier.Name}“.", f.Identifier.Name);
+                throw new FormulaException(L.F("Unbekannte Funktion „{0}“.", f.Identifier.Name), f.Identifier.Name);
             }
 
             var count = f.Parameters.Count;
             if (count != arity)
             {
-                throw new FormulaException($"{name}() erwartet {arity} Argument(e), nicht {count}.", f.Identifier.Name);
+                throw new FormulaException(L.F("{0}() erwartet {1} Argument(e), nicht {2}.", name, arity, count), f.Identifier.Name);
             }
 
             var a = new Linq.Expression[count];
@@ -301,14 +302,14 @@ public static partial class FormulaCompiler
                 "clamp" => Fn(nameof(FormulaFunctions.Clamp), a),
                 "lerp" => Fn(nameof(FormulaFunctions.Lerp), a),
                 "if" => Linq.Expression.Condition(IsTrue(a[0]), a[1], a[2]),
-                _ => throw new FormulaException($"Unbekannte Funktion „{name}“.", name),
+                _ => throw new FormulaException(L.F("Unbekannte Funktion „{0}“.", name), name),
             };
         }
 
         private static Linq.Expression MathCall(string name, Linq.Expression[] args)
         {
             var types = args.Select(_ => typeof(double)).ToArray();
-            var m = typeof(Math).GetMethod(name, types) ?? throw new FormulaException($"Funktion {name} nicht verfügbar.");
+            var m = typeof(Math).GetMethod(name, types) ?? throw new FormulaException(L.F("Funktion {0} nicht verfügbar.", name));
             return Linq.Expression.Call(m, args);
         }
 

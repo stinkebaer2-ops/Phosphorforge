@@ -8,6 +8,7 @@ using PhosphorForge.Core.Project;
 using PhosphorForge.Core.Rendering;
 using PhosphorForge.Rendering.Phosphor;
 using SkiaSharp;
+using PhosphorForge.Core.Localization;
 
 namespace PhosphorForge.Rendering.Video;
 
@@ -54,7 +55,7 @@ public static class VideoExporter
     public static readonly IReadOnlyList<(string Name, int Width, int Height)> Resolutions =
     [
         ("1080p (1920 × 1080)", 1920, 1080),
-        ("1080 × 1080 (quadratisch)", 1080, 1080),
+        (L.T("1080 × 1080 (quadratisch)"), 1080, 1080),
         ("1440p (2560 × 1440)", 2560, 1440),
         ("4K (3840 × 2160)", 3840, 2160),
         ("720p (1280 × 720)", 1280, 720),
@@ -85,7 +86,7 @@ public static class VideoExporter
 
         if (!File.Exists(options.FfmpegPath))
         {
-            throw new FileNotFoundException("ffmpeg wurde nicht gefunden.", options.FfmpegPath);
+            throw new FileNotFoundException(L.T("ffmpeg wurde nicht gefunden."), options.FfmpegPath);
         }
 
         // 1) Ton offline rendern (im Speicher: wird für die Bilder gebraucht).
@@ -206,7 +207,7 @@ public static class VideoExporter
                 throw;
             }
 
-            throw new IOException($"ffmpeg hat die Verbindung beendet:\n{Tail(errors)}", ex);
+            throw new IOException(L.F("ffmpeg hat die Verbindung beendet:\n{0}", Tail(errors)), ex);
         }
 
         while (!process.WaitForExit(200))
@@ -221,7 +222,7 @@ public static class VideoExporter
         process.WaitForExit();
         if (process.ExitCode != 0 || !File.Exists(outPath))
         {
-            throw new IOException($"ffmpeg ist mit Code {process.ExitCode} beendet worden:\n{Tail(errors)}");
+            throw new IOException(L.F("ffmpeg ist mit Code {0} beendet worden:\n{1}", process.ExitCode, Tail(errors)));
         }
     }
 

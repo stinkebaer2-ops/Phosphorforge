@@ -6,6 +6,7 @@ using PhosphorForge.Audio;
 using PhosphorForge.Core.Engine;
 using PhosphorForge.Core.Infrastructure;
 using PhosphorForge.Core.Project;
+using PhosphorForge.Core.Localization;
 
 namespace PhosphorForge.App.ViewModels;
 
@@ -42,7 +43,7 @@ public sealed partial class AudioTrackViewModel : ObservableObject
     private string _fileName = string.Empty;
 
     [ObservableProperty]
-    private string _info = "Keine Audiodatei";
+    private string _info = L.T("Keine Audiodatei");
 
     [ObservableProperty]
     private bool _isLoading;
@@ -73,7 +74,7 @@ public sealed partial class AudioTrackViewModel : ObservableObject
     [RelayCommand]
     private async Task Import()
     {
-        if (_dialogs.OpenFile("Audiodatei importieren", AudioFileDecoder.FileFilter) is not { } path)
+        if (_dialogs.OpenFile(L.T("Audiodatei importieren"), AudioFileDecoder.FileFilter) is not { } path)
         {
             return;
         }
@@ -83,7 +84,7 @@ public sealed partial class AudioTrackViewModel : ObservableObject
         {
             if (new FileInfo(path).Length > AudioFileDecoder.MaxFileBytes)
             {
-                _dialogs.Error("Die Datei ist größer als 256 MB.", "Audiodatei importieren");
+                _dialogs.Error(L.T("Die Datei ist größer als 256 MB."), L.T("Audiodatei importieren"));
                 return;
             }
 
@@ -91,13 +92,13 @@ public sealed partial class AudioTrackViewModel : ObservableObject
         }
         catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
         {
-            _dialogs.Error($"Die Datei konnte nicht gelesen werden:\n{ex.Message}", "Audiodatei importieren");
+            _dialogs.Error(L.F("Die Datei konnte nicht gelesen werden:\n{0}", ex.Message), L.T("Audiodatei importieren"));
             return;
         }
 
         if (await LoadAsync(Path.GetFileName(path), bytes) is { } error)
         {
-            _dialogs.Error($"Die Datei konnte nicht geladen werden:\n{error}", "Audiodatei importieren");
+            _dialogs.Error(L.F("Die Datei konnte nicht geladen werden:\n{0}", error), L.T("Audiodatei importieren"));
         }
     }
 
@@ -123,7 +124,7 @@ public sealed partial class AudioTrackViewModel : ObservableObject
         Data = null;
         Clip = null;
         FileName = string.Empty;
-        Info = "Keine Audiodatei";
+        Info = L.T("Keine Audiodatei");
         IsLoading = false;
         _engine.SetAudioClip(null);
     }
@@ -164,7 +165,7 @@ public sealed partial class AudioTrackViewModel : ObservableObject
                 {
                     if (t.Result is { } error)
                     {
-                        _dialogs.Error($"Die Audiodatei „{settings.FileName}“ im Projekt konnte nicht geladen werden:\n{error}", "Audiodatei");
+                        _dialogs.Error(L.F("Die Audiodatei „{0}“ im Projekt konnte nicht geladen werden:\n{1}", settings.FileName, error), L.T("Audiodatei"));
                     }
                 },
                 TaskScheduler.FromCurrentSynchronizationContext());
@@ -177,7 +178,7 @@ public sealed partial class AudioTrackViewModel : ObservableObject
         var version = ++_loadVersion;
         var previousInfo = Info;
         IsLoading = true;
-        Info = $"Lade „{fileName}“ …";
+        Info = L.F("Lade „{0}“ …", fileName);
         try
         {
             var decoded = await Task.Run(() => AudioFileDecoder.Decode(bytes, fileName));

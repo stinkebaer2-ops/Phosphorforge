@@ -1,0 +1,213 @@
+1 = Mono mit Legato (gebundenes Spiel ohne Neuanschlag)
+AUDIO
+AUDIO-GERÄT
+Abbrechen
+Abspielen / Pause (Leertaste)
+Aktiv
+Alle Noten aus
+Alt+F4
+Anschauen
+Anschlagdynamik: {0:P0}
+Ansicht folgt dem Abspielkopf
+Anwenden
+Attack: {0:0} ms
+Audioausgabe starten oder stoppen
+Audiodatei _importieren…
+Audiodatei entfernen
+Audiospur
+Auflösung
+Aus der Liste wählen oder eine eigene Samplerate eintippen (8000–384000 Hz)
+Ausgang in Echtzeit als WAV (32 Bit float) aufnehmen – ohne Metronom
+Ausgewählte Shape als Preset speichern
+Automation lesen
+Automationsspur für das gewählte Ziel anlegen
+Automationsspuren steuern die Regler
+BPM
+Bilder pro Sekunde
+Bipolar (−1 … +1)
+Bittiefe
+Bypass
+CRT-Look (Krümmung, Rauschen, Zeilen)
+DC-Blocker
+Datei importieren…
+Datei zum eigenen Signal mischen
+Dauerton (Drone) mit fester Tonhöhe
+Decay: {0:0} ms
+Die Datei beginnt so viele Sekunden nach dem Anfang der Timeline (negativ = früher)
+Doppelklick = Standardwert
+Doppelklick = anwenden
+Duplizieren
+Durchsuchen…
+EFFEKTE
+EIGENSCHAFTEN
+Ecken-Verweilen: {0:P0}
+Effekt hinzufügen
+Effekt löschen
+Eigene Farbe als #RRGGBB
+Eigenes Preset löschen (mitgelieferte bleiben)
+Exklusiver Modus (niedrigste Latenz)
+Exportieren
+Exportieren…
+Exportiert wird ohne Metronom und ohne Loop, vom Anfang der Timeline an. Die Wiedergabe läuft währenddessen weiter.
+Favorit
+Fehler – Details im Inspector
+Folgen
+Format
+Früher anwenden
+Geräte neu einlesen
+Glide nur bei gebundenem Spiel
+Glide: {0:0} ms
+Glow: {0:0.00}
+Größe: {0:P0}
+Hängende Töne stoppen
+Hört, wie es auf einer Mono-Anlage klingt (Bild wird zur Linie)
+Importieren…
+Intensität: {0:0.00}
+KLANG / BILD
+Klick
+Klick: Abspielkopf setzen · Umschalt+Ziehen: Loop-Bereich · Strg+Mausrad: Zoom · Umschalt+Mausrad: scrollen
+Klick: Note setzen · Ziehen: verschieben · rechter Rand: Länge · Rechtsklick: löschen · Mausrad: Tonhöhe
+Klick: Punkt setzen · Ziehen: verschieben · Doppelklick: linear/weich/Stufe · Rechtsklick: löschen
+Krümmung: {0:P0}
+LFOs neu starten
+Laufenden Export abbrechen
+Lautstärke: {0:P0}
+Lernen abbrechen
+Liste neu einlesen
+Look
+Loop-Bereich wiederholen (Bereich im Lineal mit Umschalt+Ziehen setzen)
+Länge
+Länge (Sekunden)
+Länge des Stücks in Schlägen
+Löschen
+Löschen (Entf)
+MASTER
+MASTER-EFFEKTE
+MIDI
+MIDI-Geräte neu einlesen
+MIDI-Zuordnungen
+MODULATION
+Makros
+Max. interne Auflösung: {0:P0}
+Menge
+Metronom (wird nicht exportiert)
+Metronom-Lautstärke
+Mischen
+Mit der Maus direkt auf den Scope zeichnen. Jeder Strich wird Teil einer neuen Freihand-Shape.
+Modulationsmatrix
+Mono-Check
+Nach oben (früher zeichnen)
+Nach unten (später zeichnen)
+Nachleuchten: {0:0} ms
+Name
+Name der Szene
+Name des Makros
+Noten löschen
+Nur die Datei auf dem Scope zeigen und hören (ersetzt das Signal)
+Okt +
+Okt −
+Oktave höher (Bild auf)
+Oktave tiefer (Bild ab)
+Ordner
+Ordner mit eigenen Presets öffnen
+Oversampling (Anti-Aliasing)
+PC-Tastatur: Y–M und Q–P spielen Noten
+PRESETS
+Pegel
+Pegel L (X)
+Pegel R (Y)
+Pegel {0:0.00}
+Pfad zu ffmpeg.exe (leer = neben dem Programm bzw. im PATH suchen)
+Pfadreihenfolge optimieren
+Phosphor-Simulation (aus = einfacher Modus)
+Pitch-Bend-Bereich: ±{0:0} Halbtöne
+Position: Takt.Schlag.Tausendstel
+Puffergröße (Samples)
+Qualität automatisch anpassen
+Raster
+Rauschen: {0:P0}
+Release: {0:0} ms
+Route löschen
+SCOPE
+SHAPE · 
+SHAPES
+SVG-Grafik oder 3D-Modell (OBJ) als Shape laden
+SYNTH
+SZENE
+Samplerate (Hz)
+Samplerate (nur exklusiv; Shared nutzt die Windows-Einstellung)
+Schließen
+Schläge
+Schläge pro Takt (1–16)
+Shape als P_reset speichern…
+Shape hinzufügen
+Shape speichern…
+Shape-Preset: wird hinzugefügt. Szenen-Preset: ersetzt Bild und Klang (Noten bleiben). Strg+Z macht es rückgängig.
+Soft-Clip / Limiter
+Speichern _unter…
+Spielt die Szene ständig mit der Tonhöhe aus „Klang / Bild“. Aus = nur gespielte Noten klingen.
+Sprung-Tempo (Blanking): {0:0.0}x
+Spur löschen
+Später anwenden
+Stimmen
+Stopp (zurück zum Anfang bzw. Loop-Anfang)
+Strahlbreite: {0:0.0} px
+Strg+E
+Strg+N
+Strg+O
+Strg+S
+Strg+T
+Strg+Umschalt+S
+Strg+Y
+Strg+Z
+Suchen nach Name, Kategorie, Schlagwort
+Summe: klingt wie ein Akkord, Formen überlagern sich. Zeitscheiben: jede Stimme bleibt als eigene Form sichtbar.
+Sustain: {0:P0}
+Szene als _Preset speichern…
+Szene mit Synth, Modulation, Effekten und Look als Preset speichern
+Szene speichern…
+TIMELINE
+Takt
+Tempo (20–400)
+Tempo: {0}
+Tonhöhe Dauerton: {0:0.##} Hz
+Transform-Ziele (Position, Rotation, Skalierung) und Gesamtbild wirken sofort. Form-Parameter (z. B. Zacken) werden etwa 30-mal pro Sekunde neu berechnet.
+Unisono (Kopien pro Stimme)
+Unisono-Verstimmung: {0:0} Cent
+VIDEO (MP4)
+Versatz
+Vorschlag: Länge der Timeline, sonst der Audiodatei, sonst 10 Sekunden
+WAV, MP3 oder FLAC laden – zum Anschauen oder zum Mischen. Die Datei wird im Projekt gespeichert.
+Wiederholfrequenz des Bildes = Tonhöhe (20 Hz … 2,5 kHz)
+X invertieren
+X/Y tauschen
+Y invertieren
+Zeitscheibe: {0:0.0} ms
+Zeitscheiben statt Summe
+Ziehen zum Umsortieren
+Ziel der neuen Automationsspur
+Zoom: {0:0.00}x
+Zum Anfang
+Zuordnung löschen
+_Ansicht
+_Bearbeiten
+_Beenden
+_Datei
+_Exportieren (Audio/Video)…
+_Neu
+_Speichern
+_Timeline ein/aus
+_Zuletzt geöffnet
+aktiv
+ffmpeg
+s
+t läuft von 0 bis 1. Variablen: time, freq, note, velocity, lfo1–4, env, macro1–8, pi, tau. Funktionen: sin cos tan abs pow sqrt exp log noise saw tri square clamp lerp min max floor frac if.
+Ö_ffnen…
+♩ Klick
+✎ Zeichnen
+⟲ Loop
+🔍 Suchen …
+＋ Effekt hinzufügen
+＋ Route
+＋ Shape hinzufügen
+＋ Spur

@@ -1,0 +1,54 @@
+<Window x:Class="PhosphorForge.App.Views.SettingsWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:l="clr-namespace:PhosphorForge.App.Localization"
+        Title="{l:Tr 'Einstellungen'}"
+        Width="520" SizeToContent="Height" ResizeMode="NoResize"
+        WindowStartupLocation="CenterOwner" ShowInTaskbar="False"
+        Background="{StaticResource BackgroundBrush}"
+        Foreground="{StaticResource TextBrush}">
+    <StackPanel Margin="18">
+        <Grid>
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="160" />
+                <ColumnDefinition Width="*" />
+                <ColumnDefinition Width="Auto" />
+            </Grid.ColumnDefinitions>
+            <Grid.RowDefinitions>
+                <RowDefinition Height="Auto" />
+                <RowDefinition Height="Auto" />
+                <RowDefinition Height="Auto" />
+                <RowDefinition Height="Auto" />
+                <RowDefinition Height="Auto" />
+                <RowDefinition Height="Auto" />
+            </Grid.RowDefinitions>
+
+            <TextBlock Grid.Row="0" VerticalAlignment="Center" Text="{l:Tr 'Sprache'}" />
+            <ComboBox x:Name="LanguageBox" Grid.Row="0" Grid.Column="1" Grid.ColumnSpan="2" Margin="0,4" DisplayMemberPath="Name" SelectedValuePath="Code" />
+            <TextBlock Grid.Row="1" Grid.Column="1" Grid.ColumnSpan="2" FontSize="11" Foreground="{StaticResource MutedTextBrush}" TextWrapping="Wrap"
+                       Text="{l:Tr 'Eine geänderte Sprache gilt nach dem nächsten Start.'}" />
+
+            <TextBlock Grid.Row="2" VerticalAlignment="Center" Margin="0,10,0,0" Text="{l:Tr 'Automatisch sichern'}" />
+            <ComboBox x:Name="AutosaveBox" Grid.Row="2" Grid.Column="1" Grid.ColumnSpan="2" Margin="0,10,0,4" DisplayMemberPath="Name" SelectedValuePath="Minutes" />
+
+            <TextBlock Grid.Row="3" VerticalAlignment="Center" Text="{l:Tr 'ffmpeg (Video)'}" />
+            <TextBox x:Name="FfmpegBox" Grid.Row="3" Grid.Column="1" Margin="0,4" VerticalContentAlignment="Center"
+                     ToolTip="{l:Tr 'Pfad zu ffmpeg.exe (leer = neben dem Programm bzw. im PATH suchen)'}" />
+            <Button Grid.Row="3" Grid.Column="2" Margin="6,4,0,4" Padding="8,1" Content="{l:Tr 'Durchsuchen…'}" Click="OnBrowseClick" />
+
+            <CheckBox x:Name="WelcomeBox" Grid.Row="4" Grid.Column="1" Grid.ColumnSpan="2" Margin="0,10,0,0" Content="{l:Tr 'Startbildschirm beim Programmstart zeigen'}" />
+
+            <StackPanel Grid.Row="5" Grid.Column="1" Grid.ColumnSpan="2" Margin="0,14,0,0" Orientation="Horizontal">
+                <Button Padding="10,2" Content="{l:Tr 'Daten-Ordner öffnen'}" Click="OnOpenDataFolderClick"
+                        ToolTip="{l:Tr 'Einstellungen, eigene Presets, Sicherungen und Protokolle'}" />
+                <Button Padding="10,2" Margin="6,0,0,0" Content="{l:Tr 'Layout zurücksetzen'}" Click="OnResetLayoutClick"
+                        ToolTip="{l:Tr 'Fenstergröße und Aufteilung beim nächsten Start auf Standard'}" />
+            </StackPanel>
+        </Grid>
+
+        <StackPanel Margin="0,18,0,0" Orientation="Horizontal" HorizontalAlignment="Right">
+            <Button Padding="14,3" Content="{l:Tr 'OK'}" IsDefault="True" Click="OnOkClick" />
+            <Button Padding="14,3" Margin="8,0,0,0" Content="{l:Tr 'Abbrechen'}" IsCancel="True" />
+        </StackPanel>
+    </StackPanel>
+</Window>

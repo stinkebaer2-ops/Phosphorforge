@@ -2,7 +2,7 @@
 
 Stand-Datei für nahtloses Weiterarbeiten. Abgehakt = funktioniert wirklich, Build + Tests grün.
 
-**Aktueller Meilenstein:** M13 (als Nächstes)
+**Aktueller Meilenstein:** M14 (als Nächstes)
 
 ## Verifikations-Hinweis
 Entwickelt wird in einer Linux-Cloud-Umgebung (.NET 10 SDK, `EnableWindowsTargeting`).
@@ -104,7 +104,14 @@ Diese Punkte sind pro Meilenstein unter „Auf Windows prüfen“ gelistet.
   - [x] Audiospur in der Timeline: WAV/MP3/FLAC importieren, „Anschauen“ (ersetzt das Signal) oder „Mischen“, Pegel, Versatz; die Datei wird im Projekt gespeichert
   - Verifiziert (Linux): Build 0 Warnungen, 273 Tests grün (u. a. Export-Längen, FLAC-Rundreise, Abbruch ohne Reste, Aufnahme = Ausgang ohne Klick, Audiospur gleich Datei, Video 1080p30 mit h264+aac per ffprobe)
   - **Auf Windows prüfen:** Export-Dialog (Audio + Video mit installiertem ffmpeg), MP3-Import (Media Foundation), Aufnahme starten/stoppen, Audiospur Anschauen/Mischen beim Abspielen
-- [ ] **M13** UI-Feinschliff, Willkommensbildschirm, DE/EN, Shortcuts (F1), Vollbild (F11)
+- [x] **M13 Oberfläche, Sprache, Startbildschirm**
+  - [x] Deutsch/Englisch: alle Texte (Menüs, Regler, Shapes, Effekte, Meldungen, Fehlermeldungen beim Laden) über eine Übersetzungstabelle; Einstellung „Wie Windows / Deutsch / English“, wirkt nach Neustart
+  - [x] Startbildschirm: Neues Projekt, Öffnen, zuletzt geöffnet, Demo-Projekte (als Vorlage, Original bleibt unverändert), „Beim Start anzeigen“
+  - [x] F1 Tastenkürzel-Übersicht, F11 Vollbild (Esc beendet), Menü „Hilfe“ (Tastenkürzel, Startbildschirm, Über)
+  - [x] Einstellungen (Strg+,): Sprache, Autosave-Abstand, ffmpeg-Pfad, Startbildschirm, Daten-Ordner öffnen, Layout zurücksetzen
+  - [x] Gespeichertes Layout: Fensterposition/-größe/maximiert, Breite der Seitenleisten, Höhe und Sichtbarkeit der Timeline; zuletzt benutzte Audio- und MIDI-Geräte, MIDI-Kanal, Oktave
+  - Verifiziert (Linux): Build 0 Warnungen, 277 Tests grün (u. a. jeder Text im Quelltext und in den Registern hat eine englische Übersetzung, keine verwaisten Einträge, Platzhalter und Zugriffstasten stimmen überein)
+  - **Auf Windows prüfen:** Sprache auf English stellen und neu starten, Startbildschirm, F1/F11, Fenster verschieben → nach Neustart gleiche Position, Audio-Gerät bleibt gewählt
 - [ ] **M14** 20 Presets + 3 Demo-Projekte
 - [ ] **M15** Performance, Stresstests, Fehlerbehandlung, Golden-Tests
 - [ ] **M16** Installer, Icon, Doku, Release-Build
@@ -123,3 +130,4 @@ Diese Punkte sind pro Meilenstein unter „Auf Windows prüfen“ gelistet.
 - 2026-11-28: M10 abgeschlossen (235 Tests grün).
 - 2026-11-28: M11 abgeschlossen (249 Tests grün).
 - 2026-11-29: M12 abgeschlossen (273 Tests grün).
+- 2026-11-29: M13 abgeschlossen (277 Tests grün).

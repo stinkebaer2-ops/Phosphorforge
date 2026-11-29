@@ -1,4 +1,5 @@
 using System.Buffers.Binary;
+using PhosphorForge.Core.Localization;
 
 namespace PhosphorForge.Core.AudioFiles;
 
@@ -13,7 +14,7 @@ public static class FlacReader
     {
         if (data.Length < 42 || !data.AsSpan(0, 4).SequenceEqual("fLaC"u8))
         {
-            throw new InvalidDataException("Keine FLAC-Datei (Kennung „fLaC“ fehlt).");
+            throw new InvalidDataException(L.T("Keine FLAC-Datei (Kennung „fLaC“ fehlt)."));
         }
 
         var pos = 4;
@@ -24,7 +25,7 @@ public static class FlacReader
         {
             if (pos + 4 > data.Length)
             {
-                throw new InvalidDataException("Die FLAC-Datei ist unvollständig (Metadaten).");
+                throw new InvalidDataException(L.T("Die FLAC-Datei ist unvollständig (Metadaten)."));
             }
 
             last = (data[pos] & 0x80) != 0;
@@ -33,7 +34,7 @@ public static class FlacReader
             pos += 4;
             if (pos + length > data.Length)
             {
-                throw new InvalidDataException("Die FLAC-Datei ist unvollständig (Metadaten).");
+                throw new InvalidDataException(L.T("Die FLAC-Datei ist unvollständig (Metadaten)."));
             }
 
             if (type == 0)
@@ -54,7 +55,7 @@ public static class FlacReader
 
         if (rate == 0)
         {
-            throw new InvalidDataException("In der FLAC-Datei fehlt STREAMINFO.");
+            throw new InvalidDataException(L.T("In der FLAC-Datei fehlt STREAMINFO."));
         }
 
         var limit = Math.Min(maxFrames, total > 0 ? total : long.MaxValue);
@@ -88,7 +89,7 @@ public static class FlacReader
                 6 => (int)r.Read(8) + 1,
                 7 => (int)r.Read(16) + 1,
                 >= 8 => 256 << (bsCode - 8),
-                _ => throw new InvalidDataException("Ungültige Blockgröße in der FLAC-Datei."),
+                _ => throw new InvalidDataException(L.T("Ungültige Blockgröße in der FLAC-Datei.")),
             };
             if (srCode == 12)
             {
@@ -108,7 +109,7 @@ public static class FlacReader
                 5 => 20,
                 6 => 24,
                 7 => 32,
-                _ => throw new InvalidDataException("Ungültige Bittiefe in der FLAC-Datei."),
+                _ => throw new InvalidDataException(L.T("Ungültige Bittiefe in der FLAC-Datei.")),
             };
             r.Read(8); // CRC-8 (die CRC-16 am Ende deckt den Kopf mit ab)
             var frameChannels = chCode < 8 ? chCode + 1 : 2;
@@ -127,13 +128,13 @@ public static class FlacReader
             var crcPos = r.BytePosition;
             if (crcPos + 2 > data.Length)
             {
-                throw new InvalidDataException("Die FLAC-Datei ist unvollständig (Frame).");
+                throw new InvalidDataException(L.T("Die FLAC-Datei ist unvollständig (Frame)."));
             }
 
             var crc = BinaryPrimitives.ReadUInt16BigEndian(data.AsSpan(crcPos));
             if (Crc.Crc16(data.AsSpan(frameStart, crcPos - frameStart)) != crc)
             {
-                throw new InvalidDataException($"Die FLAC-Datei ist beschädigt (Prüfsumme falsch bei Sample {frames}).");
+                throw new InvalidDataException(L.F("Die FLAC-Datei ist beschädigt (Prüfsumme falsch bei Sample {0}).", frames));
             }
 
             Decorrelate(decoded, blockSize, chCode);
@@ -247,7 +248,7 @@ public static class FlacReader
             var precision = (int)r.Read(4) + 1;
             if (precision == 16)
             {
-                throw new InvalidDataException("Ungültige LPC-Genauigkeit in der FLAC-Datei.");
+                throw new InvalidDataException(L.T("Ungültige LPC-Genauigkeit in der FLAC-Datei."));
             }
 
             var shift = r.ReadSigned(5);
@@ -271,7 +272,7 @@ public static class FlacReader
         }
         else
         {
-            throw new InvalidDataException($"Unbekannter Subframe-Typ {type} in der FLAC-Datei.");
+            throw new InvalidDataException(L.F("Unbekannter Subframe-Typ {0} in der FLAC-Datei.", type));
         }
 
         if (wasted > 0)
@@ -288,7 +289,7 @@ public static class FlacReader
         var method = (int)r.Read(2);
         if (method > 1)
         {
-            throw new InvalidDataException("Unbekannte Residuen-Kodierung in der FLAC-Datei.");
+            throw new InvalidDataException(L.T("Unbekannte Residuen-Kodierung in der FLAC-Datei."));
         }
 
         var paramBits = method == 0 ? 4 : 5;
@@ -302,7 +303,7 @@ public static class FlacReader
             var count = k == 0 ? size - order : size;
             if (count < 0 || i + count > n)
             {
-                throw new InvalidDataException("Ungültige Partitionierung in der FLAC-Datei.");
+                throw new InvalidDataException(L.T("Ungültige Partitionierung in der FLAC-Datei."));
             }
 
             var param = (int)r.Read(paramBits);
@@ -338,7 +339,7 @@ public static class FlacReader
             >= 0xF8 and < 0xFC => 4,
             >= 0xFC and < 0xFE => 5,
             0xFE => 6,
-            _ => throw new InvalidDataException("Ungültige Frame-Nummer in der FLAC-Datei."),
+            _ => throw new InvalidDataException(L.T("Ungültige Frame-Nummer in der FLAC-Datei.")),
         };
         for (var i = 0; i < extra; i++)
         {
@@ -362,7 +363,7 @@ public static class FlacReader
                 var index = (int)(_bit >> 3);
                 if (index >= _data.Length)
                 {
-                    throw new InvalidDataException("Die FLAC-Datei ist unvollständig.");
+                    throw new InvalidDataException(L.T("Die FLAC-Datei ist unvollständig."));
                 }
 
                 v = (v << 1) | (uint)((_data[index] >> (7 - (int)(_bit & 7))) & 1);
@@ -391,7 +392,7 @@ public static class FlacReader
                 zeros++;
                 if (zeros > 1UL << 24)
                 {
-                    throw new InvalidDataException("Die FLAC-Datei ist beschädigt (Rice-Kodierung).");
+                    throw new InvalidDataException(L.T("Die FLAC-Datei ist beschädigt (Rice-Kodierung)."));
                 }
             }
 

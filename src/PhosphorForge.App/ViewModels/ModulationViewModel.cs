@@ -11,6 +11,7 @@ using PhosphorForge.Core.Engine;
 using PhosphorForge.Core.Modulation;
 using PhosphorForge.Core.Shapes;
 using PhosphorForge.Core.Synth;
+using PhosphorForge.Core.Localization;
 
 namespace PhosphorForge.App.ViewModels;
 
@@ -106,7 +107,7 @@ public sealed partial class LfoViewModel : ObservableObject
     public string Title => $"LFO {Index + 1}";
 
     private static readonly string[] Names =
-        ["Sinus", "Dreieck", "Sägezahn ↑", "Sägezahn ↓", "Rechteck", "Zufall (Stufen)", "Zufall (weich)"];
+        [L.T("Sinus"), L.T("Dreieck"), L.T("Sägezahn ↑"), L.T("Sägezahn ↓"), L.T("Rechteck"), L.T("Zufall (Stufen)"), L.T("Zufall (weich)")];
 
     /// <summary>Instanz-Eigenschaft, weil WPF-Bindungen keine statischen Eigenschaften über den Pfad finden.</summary>
     public IReadOnlyList<string> ShapeNames => Names;
@@ -137,7 +138,7 @@ public sealed partial class LfoViewModel : ObservableObject
 
     public string RateText => $"{Rate:0.###} Hz";
 
-    public string PhaseText => $"Phase {Phase * 360:0}°";
+    public string PhaseText => L.F("Phase {0:0}°", Phase * 360);
 
     partial void OnShapeIndexChanged(int value) => Send(EngineParam.LfoShape, value);
 
@@ -156,7 +157,7 @@ public sealed partial class MacroViewModel(SignalEngine engine, int index) : Obs
     public int Index { get; } = index;
 
     [ObservableProperty]
-    private string _name = $"Makro {index + 1}";
+    private string _name = L.F("Makro {0}", index + 1);
 
     [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(ValueText))]
@@ -213,13 +214,13 @@ public sealed partial class ModulationViewModel : ObservableObject, IParamMenuHo
 {
     private static readonly (EngineModTarget Target, string Name)[] EngineTargetNames =
     [
-        (EngineModTarget.Pitch, "Tonhöhe (±24 Halbtöne)"),
-        (EngineModTarget.Size, "Bildgröße"),
-        (EngineModTarget.Volume, "Lautstärke"),
-        (EngineModTarget.OffsetX, "Gesamtbild X"),
-        (EngineModTarget.OffsetY, "Gesamtbild Y"),
-        (EngineModTarget.Rotation, "Gesamtbild drehen"),
-        (EngineModTarget.Scale, "Gesamtbild skalieren"),
+        (EngineModTarget.Pitch, L.T("Tonhöhe (±24 Halbtöne)")),
+        (EngineModTarget.Size, L.T("Bildgröße")),
+        (EngineModTarget.Volume, L.T("Lautstärke")),
+        (EngineModTarget.OffsetX, L.T("Gesamtbild X")),
+        (EngineModTarget.OffsetY, L.T("Gesamtbild Y")),
+        (EngineModTarget.Rotation, L.T("Gesamtbild drehen")),
+        (EngineModTarget.Scale, L.T("Gesamtbild skalieren")),
     ];
 
     private readonly SignalEngine _engine;
@@ -247,11 +248,11 @@ public sealed partial class ModulationViewModel : ObservableObject, IParamMenuHo
         Sources =
         [
             .. Enumerable.Range(0, 4).Select(i => new SourceOption(ModSource.Lfo1 + i, $"LFO {i + 1}")),
-            .. Enumerable.Range(0, 8).Select(i => new SourceOption(ModSource.Macro1 + i, $"Makro {i + 1}")),
-            new SourceOption(ModSource.ModWheel, "Modrad"),
-            new SourceOption(ModSource.Velocity, "Anschlag"),
-            new SourceOption(ModSource.Envelope, "Hüllkurve"),
-            new SourceOption(ModSource.KeyTrack, "Tonhöhe (Key-Track)"),
+            .. Enumerable.Range(0, 8).Select(i => new SourceOption(ModSource.Macro1 + i, L.F("Makro {0}", i + 1))),
+            new SourceOption(ModSource.ModWheel, L.T("Modrad")),
+            new SourceOption(ModSource.Velocity, L.T("Anschlag")),
+            new SourceOption(ModSource.Envelope, L.T("Hüllkurve")),
+            new SourceOption(ModSource.KeyTrack, L.T("Tonhöhe (Key-Track)")),
             new SourceOption(ModSource.PitchBend, "Pitch-Bend"),
         ];
 
@@ -278,7 +279,7 @@ public sealed partial class ModulationViewModel : ObservableObject, IParamMenuHo
     public IReadOnlyList<SourceOption> Sources { get; }
 
     [ObservableProperty]
-    private string _learnStatus = "Rechtsklick auf einen Regler → „MIDI-Learn“ oder „Modulieren mit …“.";
+    private string _learnStatus = L.T("Rechtsklick auf einen Regler → „MIDI-Learn“ oder „Modulieren mit …“.");
 
     [ObservableProperty]
     private bool _isLearning;
@@ -308,7 +309,7 @@ public sealed partial class ModulationViewModel : ObservableObject, IParamMenuHo
     {
         Routes.Add(new ModRouteViewModel(this, source, target, 0.25));
         RoutesChanged();
-        LearnStatus = $"Route angelegt: {Sources.First(s => s.Source == source).Name} → {target.Display}. Menge unten in der Matrix einstellen.";
+        LearnStatus = L.F("Route angelegt: {0} → {1}. Menge unten in der Matrix einstellen.", Sources.First(s => s.Source == source).Name, target.Display);
     }
 
     /// <summary>Wird bei jeder Matrix-Änderung aufgerufen: Live-Routen an die Engine, Form-Routen merken.</summary>
@@ -438,7 +439,7 @@ public sealed partial class ModulationViewModel : ObservableObject, IParamMenuHo
     {
         _learnTarget = target;
         IsLearning = true;
-        LearnStatus = $"MIDI-Learn: jetzt einen Regler am MIDI-Gerät bewegen (für „{target.Name}“) …";
+        LearnStatus = L.F("MIDI-Learn: jetzt einen Regler am MIDI-Gerät bewegen (für „{0}“) …", target.Name);
     }
 
     [RelayCommand]
@@ -446,7 +447,7 @@ public sealed partial class ModulationViewModel : ObservableObject, IParamMenuHo
     {
         _learnTarget = null;
         IsLearning = false;
-        LearnStatus = "MIDI-Learn abgebrochen.";
+        LearnStatus = L.T("MIDI-Learn abgebrochen.");
     }
 
     [RelayCommand]
@@ -482,7 +483,7 @@ public sealed partial class ModulationViewModel : ObservableObject, IParamMenuHo
             MidiMappings.Add(new MidiMapping(controller, t));
             _learnTarget = null;
             IsLearning = false;
-            LearnStatus = $"Zugeordnet: CC {controller} → {t.Name}";
+            LearnStatus = L.F("Zugeordnet: CC {0} → {1}", controller, t.Name);
             return;
         }
 

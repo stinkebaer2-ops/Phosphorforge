@@ -7,6 +7,7 @@ using CommunityToolkit.Mvvm.Input;
 using PhosphorForge.App.Services;
 using PhosphorForge.Core.Infrastructure;
 using PhosphorForge.Core.Project;
+using PhosphorForge.Core.Localization;
 
 namespace PhosphorForge.App.ViewModels;
 
@@ -22,7 +23,7 @@ namespace PhosphorForge.App.ViewModels;
 /// </summary>
 public sealed partial class ProjectViewModel : ObservableObject
 {
-    public const string ProjectFilter = "PhosphorForge-Projekt (*.pfproj)|*.pfproj";
+    public static string ProjectFilter => L.T("PhosphorForge-Projekt (*.pfproj)|*.pfproj");
     private const string AutosaveFile = "autosave.pfproj";
     private const string SessionLockFile = "session.lock";
 
@@ -90,6 +91,20 @@ public sealed partial class ProjectViewModel : ObservableObject
         crashHandler.RegisterRescueAction(RescueSave);
     }
 
+    /// <summary>Autosave-Abstand ändern (0 = aus).</summary>
+    public void SetAutosaveMinutes(int minutes)
+    {
+        minutes = Math.Clamp(minutes, 0, 60);
+        _settings.Current.AutosaveMinutes = minutes;
+        _settings.Save();
+        _autosaveTimer.Stop();
+        if (minutes > 0)
+        {
+            _autosaveTimer.Interval = TimeSpan.FromMinutes(minutes);
+            _autosaveTimer.Start();
+        }
+    }
+
     public UndoService Undo { get; } = new();
 
     public ObservableCollection<string> RecentProjects { get; } = [];
@@ -102,13 +117,18 @@ public sealed partial class ProjectViewModel : ObservableObject
     [NotifyPropertyChangedFor(nameof(DisplayName))]
     private bool _isDirty;
 
+    /// <summary>Name einer geöffneten Vorlage (Demo), solange das Projekt noch nicht gespeichert ist.</summary>
     [ObservableProperty]
-    private string _undoText = "Rückgängig";
+    [NotifyPropertyChangedFor(nameof(DisplayName))]
+    private string? _templateName;
 
     [ObservableProperty]
-    private string _redoText = "Wiederholen";
+    private string _undoText = L.T("Rückgängig");
 
-    public string Name => CurrentPath is null ? "Unbenannt" : Path.GetFileNameWithoutExtension(CurrentPath);
+    [ObservableProperty]
+    private string _redoText = L.T("Wiederholen");
+
+    public string Name => CurrentPath is null ? TemplateName ?? L.T("Unbenannt") : Path.GetFileNameWithoutExtension(CurrentPath);
 
     /// <summary>Für die Titelleiste: Name plus Stern bei ungespeicherten Änderungen.</summary>
     public string DisplayName => Name + (IsDirty ? " *" : string.Empty);
@@ -155,7 +175,7 @@ public sealed partial class ProjectViewModel : ObservableObject
 
     /// <summary>Szenen-Preset anwenden (Noten und Automation bleiben).</summary>
     public void ApplyScenePreset(ProjectDocument doc, string presetName) =>
-        RunUndoable($"Preset „{presetName}“", () =>
+        RunUndoable(L.F("Preset „{0}“", presetName), () =>
         {
             _applying = true;
             try
@@ -235,8 +255,8 @@ public sealed partial class ProjectViewModel : ObservableObject
 
     private void OnUndoChanged()
     {
-        UndoText = Undo.UndoDescription is { } u ? $"Rückgängig: {u}" : "Rückgängig";
-        RedoText = Undo.RedoDescription is { } r ? $"Wiederholen: {r}" : "Wiederholen";
+        UndoText = Undo.UndoDescription is { } u ? L.F("Rückgängig: {0}", u) : L.T("Rückgängig");
+        RedoText = Undo.RedoDescription is { } r ? L.F("Wiederholen: {0}", r) : L.T("Wiederholen");
         UndoCommand.NotifyCanExecuteChanged();
         RedoCommand.NotifyCanExecuteChanged();
     }
@@ -277,6 +297,7 @@ public sealed partial class ProjectViewModel : ObservableObject
         ApplyJson(_defaultsJson);
         Undo.Clear();
         CurrentPath = null;
+        TemplateName = null;
         MarkSaved();
     }
 
@@ -288,7 +309,7 @@ public sealed partial class ProjectViewModel : ObservableObject
             return;
         }
 
-        if (_dialogs.OpenFile("Projekt öffnen", ProjectFilter) is { } path)
+        if (_dialogs.OpenFile(L.T("Projekt öffnen"), ProjectFilter) is { } path)
         {
             OpenPath(path, confirmed: true);
         }
@@ -303,8 +324,11 @@ public sealed partial class ProjectViewModel : ObservableObject
         }
     }
 
+    /// <summary>Öffnet eine Vorlage (Demo-Projekt) als neues, unbenanntes Projekt; das Original bleibt unverändert.</summary>
+    public bool OpenTemplate(string path) => OpenPath(path, confirmed: false, asTemplate: true);
+
     /// <summary>Öffnet ein Projekt (z. B. per Doppelklick auf die Datei oder aus der Liste).</summary>
-    public bool OpenPath(string path, bool confirmed)
+    public bool OpenPath(string path, bool confirmed, bool asTemplate = false)
     {
         if (!confirmed && !ConfirmDiscard())
         {
@@ -320,7 +344,7 @@ public sealed partial class ProjectViewModel : ObservableObject
         catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or InvalidDataException)
         {
             _log.Warn("Projekt {Path} konnte nicht geöffnet werden: {Message}", path, ex.Message);
-            _dialogs.Error($"Das Projekt konnte nicht geöffnet werden:\n{ex.Message}", "Projekt öffnen");
+            _dialogs.Error(L.F("Das Projekt konnte nicht geöffnet werden:\n{0}", ex.Message), L.T("Projekt öffnen"));
             if (ex is FileNotFoundException or DirectoryNotFoundException)
             {
                 _settings.RemoveRecent(path);
@@ -333,14 +357,19 @@ public sealed partial class ProjectViewModel : ObservableObject
         StopTransport();
         ApplyDocument(doc, keepTimeline: false);
         Undo.Clear();
-        CurrentPath = path;
+        CurrentPath = asTemplate ? null : path;
+        TemplateName = asTemplate ? Path.GetFileNameWithoutExtension(path) : null;
         MarkSaved();
-        _settings.AddRecent(path);
-        RefreshRecent();
+        if (!asTemplate)
+        {
+            _settings.AddRecent(path);
+            RefreshRecent();
+        }
+
         _log.Info("Projekt geöffnet: {Path}", path);
         if (warnings.Count > 0)
         {
-            _dialogs.Info("Einige Teile des Projekts konnten nicht übernommen werden:\n\n• " + string.Join("\n• ", warnings), "Projekt öffnen");
+            _dialogs.Info(L.T("Einige Teile des Projekts konnten nicht übernommen werden:\n\n• ") + string.Join("\n• ", warnings), L.T("Projekt öffnen"));
         }
 
         return true;
@@ -354,7 +383,7 @@ public sealed partial class ProjectViewModel : ObservableObject
 
     private bool SaveCore(string? path)
     {
-        path ??= _dialogs.SaveFile("Projekt speichern", ProjectFilter, Name + ".pfproj");
+        path ??= _dialogs.SaveFile(L.T("Projekt speichern"), ProjectFilter, Name + ".pfproj");
         if (path is null)
         {
             return false;
@@ -371,7 +400,7 @@ public sealed partial class ProjectViewModel : ObservableObject
         {
             CurrentPath = previous;
             _log.Warn("Projekt {Path} konnte nicht gespeichert werden: {Message}", path, ex.Message);
-            _dialogs.Error($"Das Projekt konnte nicht gespeichert werden:\n{ex.Message}", "Speichern");
+            _dialogs.Error(L.F("Das Projekt konnte nicht gespeichert werden:\n{0}", ex.Message), L.T("Speichern"));
             return false;
         }
 
@@ -398,7 +427,7 @@ public sealed partial class ProjectViewModel : ObservableObject
             return true;
         }
 
-        return _dialogs.AskYesNoCancel($"Änderungen an „{Name}“ speichern?", "PhosphorForge") switch
+        return _dialogs.AskYesNoCancel(L.F("Änderungen an „{0}“ speichern?", Name), "PhosphorForge") switch
         {
             true => SaveCore(CurrentPath),
             false => true,
@@ -451,8 +480,8 @@ public sealed partial class ProjectViewModel : ObservableObject
 
         var when = File.GetLastWriteTime(AutosavePath);
         if (!_dialogs.AskYesNo(
-                $"PhosphorForge wurde beim letzten Mal nicht normal beendet.\n\nDen automatisch gesicherten Stand vom {when:g} wiederherstellen?",
-                "Wiederherstellung"))
+                L.F("PhosphorForge wurde beim letzten Mal nicht normal beendet.\n\nDen automatisch gesicherten Stand vom {0:g} wiederherstellen?", when),
+                L.T("Wiederherstellung")))
         {
             return;
         }
@@ -470,7 +499,7 @@ public sealed partial class ProjectViewModel : ObservableObject
         catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or InvalidDataException)
         {
             _log.Warn("Autosave konnte nicht gelesen werden: {Message}", ex.Message);
-            _dialogs.Error($"Die Sicherung konnte nicht gelesen werden:\n{ex.Message}", "Wiederherstellung");
+            _dialogs.Error(L.F("Die Sicherung konnte nicht gelesen werden:\n{0}", ex.Message), L.T("Wiederherstellung"));
         }
     }
 

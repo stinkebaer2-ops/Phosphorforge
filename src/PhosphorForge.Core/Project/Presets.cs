@@ -1,6 +1,7 @@
 using System.Text.Json;
 using System.Text.Json.Nodes;
 using PhosphorForge.Core.Shapes;
+using PhosphorForge.Core.Localization;
 
 namespace PhosphorForge.Core.Project;
 
@@ -97,17 +98,17 @@ public static class PresetSerializer
         JsonObject root;
         try
         {
-            root = JsonNode.Parse(json) as JsonObject ?? throw new InvalidDataException("Das Preset ist beschädigt (kein JSON-Objekt).");
+            root = JsonNode.Parse(json) as JsonObject ?? throw new InvalidDataException(L.T("Das Preset ist beschädigt (kein JSON-Objekt)."));
         }
         catch (JsonException ex)
         {
-            throw new InvalidDataException($"Das Preset ist beschädigt: {ex.Message}", ex);
+            throw new InvalidDataException(L.F("Das Preset ist beschädigt: {0}", ex.Message), ex);
         }
 
         var version = ProjectMigrations.ReadVersion(root);
         if (version > PresetDocument.CurrentFormatVersion)
         {
-            throw new InvalidDataException("Das Preset stammt aus einer neueren PhosphorForge-Version.");
+            throw new InvalidDataException(L.T("Das Preset stammt aus einer neueren PhosphorForge-Version."));
         }
 
         // Eingebettetes Projekt durch die Projekt-Migrationen schicken.
@@ -120,11 +121,11 @@ public static class PresetSerializer
         try
         {
             preset = root.Deserialize<PresetDocument>(ProjectSerializer.CreateOptions(indented: false))
-                ?? throw new InvalidDataException("Das Preset ist leer.");
+                ?? throw new InvalidDataException(L.T("Das Preset ist leer."));
         }
         catch (JsonException ex)
         {
-            throw new InvalidDataException($"Das Preset passt nicht zum erwarteten Aufbau: {ex.Message}", ex);
+            throw new InvalidDataException(L.F("Das Preset passt nicht zum erwarteten Aufbau: {0}", ex.Message), ex);
         }
 
         preset.Name ??= string.Empty;
@@ -136,10 +137,10 @@ public static class PresetSerializer
         {
             case PresetKind.Shape:
                 preset.Shape = ProjectSerializer.NormalizeShapes(preset.Shape is null ? [] : [preset.Shape], warnings).FirstOrDefault()
-                    ?? throw new InvalidDataException("Das Shape-Preset enthält keine verwendbare Shape.");
+                    ?? throw new InvalidDataException(L.T("Das Shape-Preset enthält keine verwendbare Shape."));
                 break;
             case PresetKind.Scene:
-                preset.Project = ProjectSerializer.Normalize(preset.Project ?? throw new InvalidDataException("Das Szenen-Preset ist leer."), warnings);
+                preset.Project = ProjectSerializer.Normalize(preset.Project ?? throw new InvalidDataException(L.T("Das Szenen-Preset ist leer.")), warnings);
                 break;
         }
 
@@ -151,7 +152,7 @@ public static class PresetSerializer
         var info = new FileInfo(path);
         if (info.Length > MaxBytes)
         {
-            throw new InvalidDataException("Die Preset-Datei ist zu groß.");
+            throw new InvalidDataException(L.T("Die Preset-Datei ist zu groß."));
         }
 
         return FromJson(File.ReadAllText(path), warnings);

@@ -2,6 +2,7 @@
         xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
         xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+        xmlns:l="clr-namespace:PhosphorForge.App.Localization"
         xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
         xmlns:vm="clr-namespace:PhosphorForge.App.ViewModels"
         xmlns:controls="clr-namespace:PhosphorForge.App.Controls"
@@ -15,7 +16,7 @@
     <Window.Resources>
         <DataTemplate x:Key="ParamTemplate">
             <StackPanel>
-                <DockPanel Margin="0,6,0,2" Background="Transparent" ToolTip="Doppelklick = Standardwert">
+                <DockPanel Margin="0,6,0,2" Background="Transparent" ToolTip="{l:Tr 'Doppelklick = Standardwert'}">
                     <DockPanel.InputBindings>
                         <MouseBinding Gesture="LeftDoubleClick"
                                       Command="{Binding DataContext.Scene.ResetParamCommand, RelativeSource={RelativeSource AncestorType=Window}}"
@@ -58,8 +59,8 @@
         <DataTemplate x:Key="EffectChainTemplate">
             <StackPanel>
                 <Grid>
-                    <ComboBox ItemsSource="{Binding AvailableTypes}" SelectedItem="{Binding TypeToAdd}" DisplayMemberPath="DisplayName" ToolTip="Effekt hinzufügen" />
-                    <TextBlock Margin="8,0,0,0" VerticalAlignment="Center" IsHitTestVisible="False" Foreground="Black" Text="＋ Effekt hinzufügen" />
+                    <ComboBox ItemsSource="{Binding AvailableTypes}" SelectedItem="{Binding TypeToAdd}" DisplayMemberPath="Title" ToolTip="{l:Tr 'Effekt hinzufügen'}" />
+                    <TextBlock Margin="8,0,0,0" VerticalAlignment="Center" IsHitTestVisible="False" Foreground="Black" Text="{l:Tr '＋ Effekt hinzufügen'}" />
                 </Grid>
                 <ItemsControl ItemsSource="{Binding Effects}">
                     <ItemsControl.ItemTemplate>
@@ -71,14 +72,14 @@
                                     <DockPanel>
                                         <TextBlock DockPanel.Dock="Left" Text="⠿" Margin="0,0,6,0" Cursor="SizeAll" FontSize="14"
                                                    Foreground="{StaticResource MutedTextBrush}" controls:ReorderBehavior.IsHandle="True"
-                                                   ToolTip="Ziehen zum Umsortieren" />
-                                        <Button DockPanel.Dock="Right" Content="✕" Padding="5,0" Margin="2,0,0,0" ToolTip="Effekt löschen"
+                                                   ToolTip="{l:Tr 'Ziehen zum Umsortieren'}" />
+                                        <Button DockPanel.Dock="Right" Content="✕" Padding="5,0" Margin="2,0,0,0" ToolTip="{l:Tr 'Effekt löschen'}"
                                                 Command="{Binding Owner.RemoveCommand}" CommandParameter="{Binding}" />
-                                        <Button DockPanel.Dock="Right" Content="↓" Padding="5,0" Margin="2,0,0,0" ToolTip="Später anwenden"
+                                        <Button DockPanel.Dock="Right" Content="↓" Padding="5,0" Margin="2,0,0,0" ToolTip="{l:Tr 'Später anwenden'}"
                                                 Command="{Binding Owner.MoveDownCommand}" CommandParameter="{Binding}" />
-                                        <Button DockPanel.Dock="Right" Content="↑" Padding="5,0" Margin="2,0,0,0" ToolTip="Früher anwenden"
+                                        <Button DockPanel.Dock="Right" Content="↑" Padding="5,0" Margin="2,0,0,0" ToolTip="{l:Tr 'Früher anwenden'}"
                                                 Command="{Binding Owner.MoveUpCommand}" CommandParameter="{Binding}" />
-                                        <CheckBox DockPanel.Dock="Right" Content="Bypass" Margin="4,0" IsChecked="{Binding Bypass}" VerticalAlignment="Center" />
+                                        <CheckBox DockPanel.Dock="Right" Content="{l:Tr 'Bypass'}" Margin="4,0" IsChecked="{Binding Bypass}" VerticalAlignment="Center" />
                                         <TextBlock FontWeight="SemiBold" VerticalAlignment="Center" Text="{Binding Title}" />
                                     </DockPanel>
                                     <ItemsControl ItemsSource="{Binding Params}" ItemTemplate="{StaticResource ParamTemplate}" />
@@ -104,11 +105,11 @@
 
     <DockPanel>
         <!-- Menü -->
-        <Menu DockPanel.Dock="Top">
-            <MenuItem Header="_Datei">
-                <MenuItem Header="_Neu" InputGestureText="Strg+N" Command="{Binding Project.NewCommand}" />
-                <MenuItem Header="Ö_ffnen…" InputGestureText="Strg+O" Command="{Binding Project.OpenCommand}" />
-                <MenuItem Header="_Zuletzt geöffnet" ItemsSource="{Binding Project.RecentProjects}" IsEnabled="{Binding Project.HasRecentProjects}">
+        <Menu x:Name="MainMenu" DockPanel.Dock="Top">
+            <MenuItem Header="{l:Tr '_Datei'}">
+                <MenuItem Header="{l:Tr '_Neu'}" InputGestureText="{l:Tr 'Strg+N'}" Command="{Binding Project.NewCommand}" />
+                <MenuItem Header="{l:Tr 'Ö_ffnen…'}" InputGestureText="{l:Tr 'Strg+O'}" Command="{Binding Project.OpenCommand}" />
+                <MenuItem Header="{l:Tr '_Zuletzt geöffnet'}" ItemsSource="{Binding Project.RecentProjects}" IsEnabled="{Binding Project.HasRecentProjects}">
                     <MenuItem.ItemContainerStyle>
                         <Style TargetType="MenuItem" BasedOn="{StaticResource {x:Type MenuItem}}">
                             <Setter Property="Header" Value="{Binding}" />
@@ -118,24 +119,33 @@
                     </MenuItem.ItemContainerStyle>
                 </MenuItem>
                 <Separator />
-                <MenuItem Header="_Speichern" InputGestureText="Strg+S" Command="{Binding Project.SaveCommand}" />
-                <MenuItem Header="Speichern _unter…" InputGestureText="Strg+Umschalt+S" Command="{Binding Project.SaveAsCommand}" />
+                <MenuItem Header="{l:Tr '_Speichern'}" InputGestureText="{l:Tr 'Strg+S'}" Command="{Binding Project.SaveCommand}" />
+                <MenuItem Header="{l:Tr 'Speichern _unter…'}" InputGestureText="{l:Tr 'Strg+Umschalt+S'}" Command="{Binding Project.SaveAsCommand}" />
                 <Separator />
-                <MenuItem Header="Szene als _Preset speichern…" Command="{Binding Presets.SaveScenePresetCommand}" />
-                <MenuItem Header="Shape als P_reset speichern…" Command="{Binding Presets.SaveShapePresetCommand}" />
+                <MenuItem Header="{l:Tr 'Szene als _Preset speichern…'}" Command="{Binding Presets.SaveScenePresetCommand}" />
+                <MenuItem Header="{l:Tr 'Shape als P_reset speichern…'}" Command="{Binding Presets.SaveShapePresetCommand}" />
                 <Separator />
-                <MenuItem Header="Audiodatei _importieren…" Command="{Binding Track.ImportCommand}" />
-                <MenuItem Header="_Exportieren (Audio/Video)…" InputGestureText="Strg+E" Command="{Binding OpenExportCommand}" />
+                <MenuItem Header="{l:Tr 'Audiodatei _importieren…'}" Command="{Binding Track.ImportCommand}" />
+                <MenuItem Header="{l:Tr '_Exportieren (Audio/Video)…'}" InputGestureText="{l:Tr 'Strg+E'}" Command="{Binding OpenExportCommand}" />
                 <MenuItem Header="{Binding Recording.ButtonText}" Command="{Binding Recording.ToggleCommand}" />
                 <Separator />
-                <MenuItem Header="_Beenden" InputGestureText="Alt+F4" Click="OnExitClick" />
+                <MenuItem Header="{l:Tr '_Beenden'}" InputGestureText="{l:Tr 'Alt+F4'}" Click="OnExitClick" />
             </MenuItem>
-            <MenuItem Header="_Bearbeiten">
-                <MenuItem Header="{Binding Project.UndoText}" InputGestureText="Strg+Z" Command="{Binding Project.UndoCommand}" />
-                <MenuItem Header="{Binding Project.RedoText}" InputGestureText="Strg+Y" Command="{Binding Project.RedoCommand}" />
+            <MenuItem Header="{l:Tr '_Bearbeiten'}">
+                <MenuItem Header="{Binding Project.UndoText}" InputGestureText="{l:Tr 'Strg+Z'}" Command="{Binding Project.UndoCommand}" />
+                <MenuItem Header="{Binding Project.RedoText}" InputGestureText="{l:Tr 'Strg+Y'}" Command="{Binding Project.RedoCommand}" />
+                <Separator />
+                <MenuItem Header="{l:Tr '_Einstellungen…'}" InputGestureText="{l:Tr 'Strg+,'}" Click="OnSettingsClick" />
             </MenuItem>
-            <MenuItem Header="_Ansicht">
-                <MenuItem Header="_Timeline ein/aus" InputGestureText="Strg+T" Command="{Binding ToggleTimelineCommand}" />
+            <MenuItem Header="{l:Tr '_Ansicht'}">
+                <MenuItem Header="{l:Tr '_Timeline ein/aus'}" InputGestureText="{l:Tr 'Strg+T'}" Command="{Binding ToggleTimelineCommand}" />
+                <MenuItem Header="{l:Tr '_Vollbild'}" InputGestureText="F11" Click="OnFullscreenClick" />
+            </MenuItem>
+            <MenuItem Header="{l:Tr '_Hilfe'}">
+                <MenuItem Header="{l:Tr '_Tastenkürzel'}" InputGestureText="F1" Click="OnShortcutsClick" />
+                <MenuItem Header="{l:Tr '_Startbildschirm'}" Click="OnWelcomeClick" />
+                <Separator />
+                <MenuItem Header="{l:Tr '_Über PhosphorForge'}" Click="OnAboutClick" />
             </MenuItem>
         </Menu>
 
@@ -145,28 +155,28 @@
             <DockPanel>
                 <Button DockPanel.Dock="Left" Style="{StaticResource TransportButton}"
                         Content="{Binding Audio.PlayButtonText}" Command="{Binding Audio.TogglePlayCommand}"
-                        ToolTip="Audioausgabe starten oder stoppen" />
+                        ToolTip="{l:Tr 'Audioausgabe starten oder stoppen'}" />
                 <!-- Transport der Timeline -->
                 <StackPanel DockPanel.Dock="Left" Orientation="Horizontal" Margin="12,0,0,0" VerticalAlignment="Center" DataContext="{Binding Timeline}">
-                    <Button Content="⏮" Padding="8,2" Focusable="False" Command="{Binding RewindCommand}" ToolTip="Zum Anfang" />
-                    <Button Content="{Binding PlayPauseText}" Padding="10,2" Margin="2,0,0,0" Focusable="False" Command="{Binding PlayPauseCommand}" ToolTip="Abspielen / Pause (Leertaste)" />
-                    <Button Content="⏹" Padding="8,2" Margin="2,0,0,0" Focusable="False" Command="{Binding StopCommand}" ToolTip="Stopp (zurück zum Anfang bzw. Loop-Anfang)" />
+                    <Button Content="⏮" Padding="8,2" Focusable="False" Command="{Binding RewindCommand}" ToolTip="{l:Tr 'Zum Anfang'}" />
+                    <Button Content="{Binding PlayPauseText}" Padding="10,2" Margin="2,0,0,0" Focusable="False" Command="{Binding PlayPauseCommand}" ToolTip="{l:Tr 'Abspielen / Pause (Leertaste)'}" />
+                    <Button Content="⏹" Padding="8,2" Margin="2,0,0,0" Focusable="False" Command="{Binding StopCommand}" ToolTip="{l:Tr 'Stopp (zurück zum Anfang bzw. Loop-Anfang)'}" />
                     <TextBlock Margin="10,0,0,0" MinWidth="64" VerticalAlignment="Center" FontFamily="Consolas" FontSize="13"
-                               Text="{Binding PositionText}" ToolTip="Position: Takt.Schlag.Tausendstel" />
-                    <TextBlock Margin="10,0,4,0" VerticalAlignment="Center" Foreground="{StaticResource MutedTextBrush}" Text="BPM" />
-                    <TextBox Width="48" VerticalAlignment="Center" Text="{Binding Bpm, StringFormat={}{0:0.##}, UpdateSourceTrigger=LostFocus}" ToolTip="Tempo (20–400)" />
-                    <ToggleButton Margin="8,0,0,0" Padding="8,2" Focusable="False" Content="⟲ Loop" IsChecked="{Binding LoopEnabled}" ToolTip="Loop-Bereich wiederholen (Bereich im Lineal mit Umschalt+Ziehen setzen)" />
-                    <ToggleButton Margin="4,0,0,0" Padding="8,2" Focusable="False" Content="♩ Klick" IsChecked="{Binding Metronome}" ToolTip="Metronom (wird nicht exportiert)" />
+                               Text="{Binding PositionText}" ToolTip="{l:Tr 'Position: Takt.Schlag.Tausendstel'}" />
+                    <TextBlock Margin="10,0,4,0" VerticalAlignment="Center" Foreground="{StaticResource MutedTextBrush}" Text="{l:Tr 'BPM'}" />
+                    <TextBox Width="48" VerticalAlignment="Center" Text="{Binding Bpm, StringFormat={}{0:0.##}, UpdateSourceTrigger=LostFocus}" ToolTip="{l:Tr 'Tempo (20–400)'}" />
+                    <ToggleButton Margin="8,0,0,0" Padding="8,2" Focusable="False" Content="{l:Tr '⟲ Loop'}" IsChecked="{Binding LoopEnabled}" ToolTip="{l:Tr 'Loop-Bereich wiederholen (Bereich im Lineal mit Umschalt+Ziehen setzen)'}" />
+                    <ToggleButton Margin="4,0,0,0" Padding="8,2" Focusable="False" Content="{l:Tr '♩ Klick'}" IsChecked="{Binding Metronome}" ToolTip="{l:Tr 'Metronom (wird nicht exportiert)'}" />
                 </StackPanel>
                 <StackPanel DockPanel.Dock="Left" Orientation="Horizontal" Margin="10,0,0,0" VerticalAlignment="Center" DataContext="{Binding Recording}">
                     <Button Padding="8,2" Focusable="False" Content="{Binding ButtonText}" Command="{Binding ToggleCommand}"
-                            ToolTip="Ausgang in Echtzeit als WAV (32 Bit float) aufnehmen – ohne Metronom" />
+                            ToolTip="{l:Tr 'Ausgang in Echtzeit als WAV (32 Bit float) aufnehmen – ohne Metronom'}" />
                     <TextBlock Margin="6,0,0,0" VerticalAlignment="Center" FontSize="11" Foreground="{StaticResource MutedTextBrush}" Text="{Binding StatusText}" />
                 </StackPanel>
                 <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" VerticalAlignment="Center">
                     <StackPanel Margin="0,0,12,0" VerticalAlignment="Center">
-                        <ProgressBar Style="{StaticResource MeterBar}" Value="{Binding Audio.PeakLeft, Mode=OneWay}" ToolTip="Pegel L (X)" />
-                        <ProgressBar Style="{StaticResource MeterBar}" Value="{Binding Audio.PeakRight, Mode=OneWay}" ToolTip="Pegel R (Y)" />
+                        <ProgressBar Style="{StaticResource MeterBar}" Value="{Binding Audio.PeakLeft, Mode=OneWay}" ToolTip="{l:Tr 'Pegel L (X)'}" />
+                        <ProgressBar Style="{StaticResource MeterBar}" Value="{Binding Audio.PeakRight, Mode=OneWay}" ToolTip="{l:Tr 'Pegel R (Y)'}" />
                     </StackPanel>
                     <TextBlock VerticalAlignment="Center" FontSize="11" MinWidth="70"
                                Foreground="{StaticResource MutedTextBrush}" Text="{Binding Audio.CpuText}" />
@@ -194,13 +204,13 @@
                 <StackPanel DockPanel.Dock="Left" Width="150" Margin="0,0,8,0" VerticalAlignment="Center">
                     <TextBlock FontSize="11" Text="{Binding OctaveText}" />
                     <StackPanel Orientation="Horizontal" Margin="0,4,0,0">
-                        <Button Content="Okt −" Padding="8,1" Command="{Binding OctaveDownCommand}" ToolTip="Oktave tiefer (Bild ab)" />
-                        <Button Content="Okt +" Padding="8,1" Margin="4,0,0,0" Command="{Binding OctaveUpCommand}" ToolTip="Oktave höher (Bild auf)" />
+                        <Button Content="{l:Tr 'Okt −'}" Padding="8,1" Command="{Binding OctaveDownCommand}" ToolTip="{l:Tr 'Oktave tiefer (Bild ab)'}" />
+                        <Button Content="{l:Tr 'Okt +'}" Padding="8,1" Margin="4,0,0,0" Command="{Binding OctaveUpCommand}" ToolTip="{l:Tr 'Oktave höher (Bild auf)'}" />
                     </StackPanel>
-                    <Button Content="Alle Noten aus" Padding="8,1" Margin="0,4,0,0" HorizontalAlignment="Left"
-                            Command="{Binding PanicCommand}" ToolTip="Hängende Töne stoppen" />
+                    <Button Content="{l:Tr 'Alle Noten aus'}" Padding="8,1" Margin="0,4,0,0" HorizontalAlignment="Left"
+                            Command="{Binding PanicCommand}" ToolTip="{l:Tr 'Hängende Töne stoppen'}" />
                     <TextBlock FontSize="10" Margin="0,4,0,0" TextWrapping="Wrap" Foreground="{StaticResource MutedTextBrush}"
-                               Text="PC-Tastatur: Y–M und Q–P spielen Noten" />
+                               Text="{l:Tr 'PC-Tastatur: Y–M und Q–P spielen Noten'}" />
                 </StackPanel>
                 <controls:PianoKeyboard x:Name="PianoKeys" Height="78" FirstNote="36" Octaves="5"
                                         PcBaseNote="{Binding PcBaseNote}" />
@@ -216,37 +226,37 @@
 
             <Grid Grid.Row="0">
                 <Grid.ColumnDefinitions>
-                    <ColumnDefinition Width="220" MinWidth="160" />
+                    <ColumnDefinition x:Name="LeftColumn" Width="220" MinWidth="160" />
                     <ColumnDefinition Width="4" />
                     <ColumnDefinition Width="*" MinWidth="320" />
                     <ColumnDefinition Width="4" />
-                    <ColumnDefinition Width="300" MinWidth="220" />
+                    <ColumnDefinition x:Name="RightColumn" Width="300" MinWidth="220" />
                 </Grid.ColumnDefinitions>
 
                 <!-- Links: Szenen & Shapes -->
                 <Border Grid.Column="0" Style="{StaticResource Panel}">
                     <TabControl>
-                        <TabItem Header="SHAPES">
+                        <TabItem Header="{l:Tr 'SHAPES'}">
                             <DockPanel DataContext="{Binding Scene}" Margin="0,6,0,0">
                                 <StackPanel DockPanel.Dock="Top" Margin="8,0,8,6">
-                                    <TextBox Text="{Binding SceneName, UpdateSourceTrigger=PropertyChanged}" ToolTip="Name der Szene" />
+                                    <TextBox Text="{Binding SceneName, UpdateSourceTrigger=PropertyChanged}" ToolTip="{l:Tr 'Name der Szene'}" />
                                     <Grid Margin="0,6,0,0">
                                         <ComboBox ItemsSource="{Binding ShapeTypes}" SelectedItem="{Binding ShapeTypeToAdd}"
-                                                  DisplayMemberPath="DisplayName" ToolTip="Shape hinzufügen" />
+                                                  DisplayMemberPath="Title" ToolTip="{l:Tr 'Shape hinzufügen'}" />
                                         <TextBlock Margin="8,0,0,0" VerticalAlignment="Center" IsHitTestVisible="False"
-                                                   Foreground="Black" Text="＋ Shape hinzufügen" />
+                                                   Foreground="Black" Text="{l:Tr '＋ Shape hinzufügen'}" />
                                     </Grid>
                                     <UniformGrid Margin="0,6,0,0" Columns="2">
-                                        <Button Content="Importieren…" Click="OnImportClick" Margin="0,0,2,0"
-                                                ToolTip="SVG-Grafik oder 3D-Modell (OBJ) als Shape laden" />
-                                        <ToggleButton Content="✎ Zeichnen" IsChecked="{Binding IsDrawing}" Margin="2,0,0,0"
-                                                      ToolTip="Mit der Maus direkt auf den Scope zeichnen. Jeder Strich wird Teil einer neuen Freihand-Shape." />
+                                        <Button Content="{l:Tr 'Importieren…'}" Click="OnImportClick" Margin="0,0,2,0"
+                                                ToolTip="{l:Tr 'SVG-Grafik oder 3D-Modell (OBJ) als Shape laden'}" />
+                                        <ToggleButton Content="{l:Tr '✎ Zeichnen'}" IsChecked="{Binding IsDrawing}" Margin="2,0,0,0"
+                                                      ToolTip="{l:Tr 'Mit der Maus direkt auf den Scope zeichnen. Jeder Strich wird Teil einer neuen Freihand-Shape.'}" />
                                     </UniformGrid>
                                     <UniformGrid Margin="0,6,0,0" Columns="4">
-                                        <Button Content="↑" Command="{Binding MoveUpCommand}" ToolTip="Nach oben (früher zeichnen)" Margin="0,0,2,0" />
-                                        <Button Content="↓" Command="{Binding MoveDownCommand}" ToolTip="Nach unten (später zeichnen)" Margin="2,0" />
-                                        <Button Content="⧉" Command="{Binding DuplicateShapeCommand}" ToolTip="Duplizieren" Margin="2,0" />
-                                        <Button Content="✕" Command="{Binding RemoveShapeCommand}" ToolTip="Löschen (Entf)" Margin="2,0,0,0" />
+                                        <Button Content="↑" Command="{Binding MoveUpCommand}" ToolTip="{l:Tr 'Nach oben (früher zeichnen)'}" Margin="0,0,2,0" />
+                                        <Button Content="↓" Command="{Binding MoveDownCommand}" ToolTip="{l:Tr 'Nach unten (später zeichnen)'}" Margin="2,0" />
+                                        <Button Content="⧉" Command="{Binding DuplicateShapeCommand}" ToolTip="{l:Tr 'Duplizieren'}" Margin="2,0" />
+                                        <Button Content="✕" Command="{Binding RemoveShapeCommand}" ToolTip="{l:Tr 'Löschen (Entf)'}" Margin="2,0,0,0" />
                                     </UniformGrid>
                                 </StackPanel>
                                 <TextBlock DockPanel.Dock="Bottom" Margin="8,4" FontSize="10" TextWrapping="Wrap"
@@ -259,8 +269,8 @@
                                     <ListBox.ItemTemplate>
                                         <DataTemplate>
                                             <DockPanel>
-                                                <CheckBox DockPanel.Dock="Left" IsChecked="{Binding Enabled}" VerticalAlignment="Center" Margin="0,0,6,0" ToolTip="Aktiv" />
-                                                <TextBlock DockPanel.Dock="Right" Text="⚠" Foreground="OrangeRed" Margin="4,0,0,0" ToolTip="Fehler – Details im Inspector">
+                                                <CheckBox DockPanel.Dock="Left" IsChecked="{Binding Enabled}" VerticalAlignment="Center" Margin="0,0,6,0" ToolTip="{l:Tr 'Aktiv'}" />
+                                                <TextBlock DockPanel.Dock="Right" Text="⚠" Foreground="OrangeRed" Margin="4,0,0,0" ToolTip="{l:Tr 'Fehler – Details im Inspector'}">
                                                     <TextBlock.Style>
                                                         <Style TargetType="TextBlock">
                                                             <Setter Property="Visibility" Value="Collapsed" />
@@ -282,12 +292,12 @@
                                 </ListBox>
                             </DockPanel>
                         </TabItem>
-                        <TabItem Header="PRESETS">
+                        <TabItem Header="{l:Tr 'PRESETS'}">
                             <DockPanel DataContext="{Binding Presets}" Margin="0,6,0,0">
                                 <StackPanel DockPanel.Dock="Top" Margin="8,0,8,6">
                                     <Grid>
-                                        <TextBox x:Name="PresetSearch" Text="{Binding SearchText, UpdateSourceTrigger=PropertyChanged}" ToolTip="Suchen nach Name, Kategorie, Schlagwort" />
-                                        <TextBlock Margin="6,0,0,0" VerticalAlignment="Center" IsHitTestVisible="False" Foreground="{StaticResource MutedTextBrush}" Text="🔍 Suchen …">
+                                        <TextBox x:Name="PresetSearch" Text="{Binding SearchText, UpdateSourceTrigger=PropertyChanged}" ToolTip="{l:Tr 'Suchen nach Name, Kategorie, Schlagwort'}" />
+                                        <TextBlock Margin="6,0,0,0" VerticalAlignment="Center" IsHitTestVisible="False" Foreground="{StaticResource MutedTextBrush}" Text="{l:Tr '🔍 Suchen …'}">
                                             <TextBlock.Style>
                                                 <Style TargetType="TextBlock">
                                                     <Setter Property="Visibility" Value="Collapsed" />
@@ -304,16 +314,16 @@
                                 </StackPanel>
                                 <StackPanel DockPanel.Dock="Bottom" Margin="8,4,8,6">
                                     <TextBlock FontSize="10" TextWrapping="Wrap" Foreground="{StaticResource MutedTextBrush}" Text="{Binding Selected.Details}" />
-                                    <Button Margin="0,6,0,0" Content="Anwenden" Command="{Binding ApplyCommand}"
-                                            ToolTip="Shape-Preset: wird hinzugefügt. Szenen-Preset: ersetzt Bild und Klang (Noten bleiben). Strg+Z macht es rückgängig." />
+                                    <Button Margin="0,6,0,0" Content="{l:Tr 'Anwenden'}" Command="{Binding ApplyCommand}"
+                                            ToolTip="{l:Tr 'Shape-Preset: wird hinzugefügt. Szenen-Preset: ersetzt Bild und Klang (Noten bleiben). Strg+Z macht es rückgängig.'}" />
                                     <UniformGrid Margin="0,4,0,0" Columns="2">
-                                        <Button Content="Shape speichern…" Margin="0,0,2,0" Command="{Binding SaveShapePresetCommand}" ToolTip="Ausgewählte Shape als Preset speichern" />
-                                        <Button Content="Szene speichern…" Margin="2,0,0,0" Command="{Binding SaveScenePresetCommand}" ToolTip="Szene mit Synth, Modulation, Effekten und Look als Preset speichern" />
+                                        <Button Content="{l:Tr 'Shape speichern…'}" Margin="0,0,2,0" Command="{Binding SaveShapePresetCommand}" ToolTip="{l:Tr 'Ausgewählte Shape als Preset speichern'}" />
+                                        <Button Content="{l:Tr 'Szene speichern…'}" Margin="2,0,0,0" Command="{Binding SaveScenePresetCommand}" ToolTip="{l:Tr 'Szene mit Synth, Modulation, Effekten und Look als Preset speichern'}" />
                                     </UniformGrid>
                                     <UniformGrid Margin="0,4,0,0" Columns="3">
-                                        <Button Content="Löschen" Margin="0,0,2,0" Command="{Binding DeleteCommand}" ToolTip="Eigenes Preset löschen (mitgelieferte bleiben)" />
-                                        <Button Content="Ordner" Margin="2,0" Command="{Binding OpenFolderCommand}" ToolTip="Ordner mit eigenen Presets öffnen" />
-                                        <Button Content="↻" Margin="2,0,0,0" Command="{Binding RefreshCommand}" ToolTip="Liste neu einlesen" />
+                                        <Button Content="{l:Tr 'Löschen'}" Margin="0,0,2,0" Command="{Binding DeleteCommand}" ToolTip="{l:Tr 'Eigenes Preset löschen (mitgelieferte bleiben)'}" />
+                                        <Button Content="{l:Tr 'Ordner'}" Margin="2,0" Command="{Binding OpenFolderCommand}" ToolTip="{l:Tr 'Ordner mit eigenen Presets öffnen'}" />
+                                        <Button Content="↻" Margin="2,0,0,0" Command="{Binding RefreshCommand}" ToolTip="{l:Tr 'Liste neu einlesen'}" />
                                     </UniformGrid>
                                     <TextBlock Margin="0,4,0,0" FontSize="10" TextWrapping="Wrap" Foreground="{StaticResource MutedTextBrush}" Text="{Binding StatusText}" />
                                 </StackPanel>
@@ -321,12 +331,12 @@
                                          HorizontalContentAlignment="Stretch">
                                     <ListBox.ItemTemplate>
                                         <DataTemplate>
-                                            <DockPanel Background="Transparent" ToolTip="Doppelklick = anwenden">
+                                            <DockPanel Background="Transparent" ToolTip="{l:Tr 'Doppelklick = anwenden'}">
                                                 <DockPanel.InputBindings>
                                                     <MouseBinding Gesture="LeftDoubleClick" Command="{Binding DataContext.ApplyCommand, RelativeSource={RelativeSource AncestorType=ListBox}}" CommandParameter="{Binding}" />
                                                 </DockPanel.InputBindings>
                                                 <Button DockPanel.Dock="Left" Content="{Binding FavoriteGlyph}" Padding="3,0" Margin="0,0,6,0" VerticalAlignment="Center"
-                                                        Background="Transparent" BorderThickness="0" Foreground="Gold" Focusable="False" ToolTip="Favorit"
+                                                        Background="Transparent" BorderThickness="0" Foreground="Gold" Focusable="False" ToolTip="{l:Tr 'Favorit'}"
                                                         Command="{Binding DataContext.ToggleFavoriteCommand, RelativeSource={RelativeSource AncestorType=ListBox}}" CommandParameter="{Binding}" />
                                                 <StackPanel>
                                                     <TextBlock Text="{Binding Name}" TextTrimming="CharacterEllipsis" />
@@ -356,7 +366,7 @@
                 <!-- Rechts: Inspector -->
                 <Border Grid.Column="4" Style="{StaticResource Panel}">
                     <DockPanel>
-                        <TextBlock DockPanel.Dock="Top" Style="{StaticResource PanelHeaderText}" Text="EIGENSCHAFTEN" />
+                        <TextBlock DockPanel.Dock="Top" Style="{StaticResource PanelHeaderText}" Text="{l:Tr 'EIGENSCHAFTEN'}" />
                         <ScrollViewer VerticalScrollBarVisibility="Auto">
                             <StackPanel>
                             <StackPanel Margin="12,0,12,0" DataContext="{Binding Scene}">
@@ -371,9 +381,9 @@
                                         </Style>
                                     </StackPanel.Style>
                                     <TextBlock Style="{StaticResource SectionHeader}">
-                                        <Run Text="SHAPE · " /><Run Text="{Binding TypeName, Mode=OneWay}" />
+                                        <Run Text="{l:Tr 'SHAPE · '}" /><Run Text="{Binding TypeName, Mode=OneWay}" />
                                     </TextBlock>
-                                    <TextBox Text="{Binding Name, UpdateSourceTrigger=PropertyChanged}" ToolTip="Name" />
+                                    <TextBox Text="{Binding Name, UpdateSourceTrigger=PropertyChanged}" ToolTip="{l:Tr 'Name'}" />
                                     <ItemsControl ItemsSource="{Binding TextParams}">
                                         <ItemsControl.ItemTemplate>
                                             <DataTemplate>
@@ -398,7 +408,7 @@
                                         </ItemsControl.ItemTemplate>
                                     </ItemsControl>
                                     <TextBlock FontSize="10" TextWrapping="Wrap" Margin="0,4,0,0" Foreground="{StaticResource MutedTextBrush}"
-                                               Text="t läuft von 0 bis 1. Variablen: time, freq, note, velocity, lfo1–4, env, macro1–8, pi, tau. Funktionen: sin cos tan abs pow sqrt exp log noise saw tri square clamp lerp min max floor frac if.">
+                                               Text="{l:Tr 't läuft von 0 bis 1. Variablen: time, freq, note, velocity, lfo1–4, env, macro1–8, pi, tau. Funktionen: sin cos tan abs pow sqrt exp log noise saw tri square clamp lerp min max floor frac if.'}">
                                         <TextBlock.Style>
                                             <Style TargetType="TextBlock">
                                                 <Setter Property="Visibility" Value="Collapsed" />
@@ -413,25 +423,25 @@
                                     <ItemsControl ItemsSource="{Binding Params}" ItemTemplate="{StaticResource ParamTemplate}" />
 
                                     <!-- Effektkette der Shape -->
-                                    <TextBlock Style="{StaticResource SectionHeader}" Text="EFFEKTE" />
+                                    <TextBlock Style="{StaticResource SectionHeader}" Text="{l:Tr 'EFFEKTE'}" />
                                     <ContentControl Content="{Binding Effects}" ContentTemplate="{StaticResource EffectChainTemplate}" />
                                 </StackPanel>
 
-                                <TextBlock Style="{StaticResource SectionHeader}" Text="SZENE" />
-                                <CheckBox Content="Pfadreihenfolge optimieren" IsChecked="{Binding OptimizePaths}" />
-                                <TextBlock Style="{StaticResource FieldLabel}" Text="{Binding BlankingSpeed, StringFormat=Sprung-Tempo (Blanking): {0:0.0}x}" />
+                                <TextBlock Style="{StaticResource SectionHeader}" Text="{l:Tr 'SZENE'}" />
+                                <CheckBox Content="{l:Tr 'Pfadreihenfolge optimieren'}" IsChecked="{Binding OptimizePaths}" />
+                                <TextBlock Style="{StaticResource FieldLabel}" Text="{Binding BlankingSpeed, StringFormat={l:Tr 'Sprung-Tempo (Blanking): {0:0.0}x'}}" />
                                 <Slider Minimum="1" Maximum="30" SmallChange="0.5" LargeChange="2" Value="{Binding BlankingSpeed}" />
-                                <TextBlock Style="{StaticResource FieldLabel}" Text="{Binding CornerDwell, StringFormat=Ecken-Verweilen: {0:P0}}" />
+                                <TextBlock Style="{StaticResource FieldLabel}" Text="{Binding CornerDwell, StringFormat={l:Tr 'Ecken-Verweilen: {0:P0}'}}" />
                                 <Slider Minimum="0" Maximum="1" SmallChange="0.05" LargeChange="0.2" Value="{Binding CornerDwell}" />
-                                <TextBlock Style="{StaticResource FieldLabel}" Text="Oversampling (Anti-Aliasing)" />
+                                <TextBlock Style="{StaticResource FieldLabel}" Text="{l:Tr 'Oversampling (Anti-Aliasing)'}" />
                                 <ComboBox ItemsSource="{Binding OversamplingOptions}" SelectedItem="{Binding Oversampling}" ItemStringFormat="{}{0}x" />
                             </StackPanel>
                             <StackPanel Margin="12,0,12,0" DataContext="{Binding Scope}">
-                                <TextBlock Style="{StaticResource SectionHeader}" Text="SCOPE" />
-                                <TextBlock Style="{StaticResource FieldLabel}" Text="Look" />
-                                <ComboBox ItemsSource="{Binding Looks}" SelectedItem="{Binding SelectedLook}" DisplayMemberPath="DisplayName" />
+                                <TextBlock Style="{StaticResource SectionHeader}" Text="{l:Tr 'SCOPE'}" />
+                                <TextBlock Style="{StaticResource FieldLabel}" Text="{l:Tr 'Look'}" />
+                                <ComboBox ItemsSource="{Binding Looks}" SelectedItem="{Binding SelectedLook}" DisplayMemberPath="Title" />
                                 <TextBox Margin="0,4,0,0" Text="{Binding CustomColor, UpdateSourceTrigger=PropertyChanged}"
-                                         ToolTip="Eigene Farbe als #RRGGBB">
+                                         ToolTip="{l:Tr 'Eigene Farbe als #RRGGBB'}">
                                     <TextBox.Style>
                                         <Style TargetType="TextBox">
                                             <Setter Property="Visibility" Value="Collapsed" />
@@ -443,105 +453,105 @@
                                         </Style>
                                     </TextBox.Style>
                                 </TextBox>
-                                <TextBlock Style="{StaticResource FieldLabel}" Text="{Binding Intensity, StringFormat=Intensität: {0:0.00}}" />
+                                <TextBlock Style="{StaticResource FieldLabel}" Text="{Binding Intensity, StringFormat={l:Tr 'Intensität: {0:0.00}'}}" />
                                 <Slider Minimum="0.05" Maximum="6" SmallChange="0.05" LargeChange="0.5" Value="{Binding Intensity}" />
-                                <TextBlock Style="{StaticResource FieldLabel}" Text="{Binding BeamWidth, StringFormat=Strahlbreite: {0:0.0} px}" />
+                                <TextBlock Style="{StaticResource FieldLabel}" Text="{Binding BeamWidth, StringFormat={l:Tr 'Strahlbreite: {0:0.0} px'}}" />
                                 <Slider Minimum="0.6" Maximum="8" SmallChange="0.1" LargeChange="1" Value="{Binding BeamWidth}" />
-                                <TextBlock Style="{StaticResource FieldLabel}" Text="{Binding Glow, StringFormat=Glow: {0:0.00}}" />
+                                <TextBlock Style="{StaticResource FieldLabel}" Text="{Binding Glow, StringFormat={l:Tr 'Glow: {0:0.00}'}}" />
                                 <Slider Minimum="0" Maximum="3" SmallChange="0.05" LargeChange="0.25" Value="{Binding Glow}" />
-                                <TextBlock Style="{StaticResource FieldLabel}" Text="{Binding PersistenceMs, StringFormat=Nachleuchten: {0:0} ms}" />
+                                <TextBlock Style="{StaticResource FieldLabel}" Text="{Binding PersistenceMs, StringFormat={l:Tr 'Nachleuchten: {0:0} ms'}}" />
                                 <Slider Minimum="0.7" Maximum="3.48" SmallChange="0.05" LargeChange="0.25" Value="{Binding PersistenceLog}" />
-                                <TextBlock Style="{StaticResource FieldLabel}" Text="{Binding Zoom, StringFormat=Zoom: {0:0.00}x}" />
+                                <TextBlock Style="{StaticResource FieldLabel}" Text="{Binding Zoom, StringFormat={l:Tr 'Zoom: {0:0.00}x'}}" />
                                 <Slider Minimum="0.25" Maximum="4" SmallChange="0.05" LargeChange="0.25" Value="{Binding Zoom}" />
-                                <CheckBox Content="Raster" IsChecked="{Binding ShowGrid}" />
-                                <CheckBox Content="CRT-Look (Krümmung, Rauschen, Zeilen)" IsChecked="{Binding Crt}" />
+                                <CheckBox Content="{l:Tr 'Raster'}" IsChecked="{Binding ShowGrid}" />
+                                <CheckBox Content="{l:Tr 'CRT-Look (Krümmung, Rauschen, Zeilen)'}" IsChecked="{Binding Crt}" />
                                 <StackPanel IsEnabled="{Binding Crt}">
-                                    <TextBlock Style="{StaticResource FieldLabel}" Text="{Binding Curvature, StringFormat=Krümmung: {0:P0}}" />
+                                    <TextBlock Style="{StaticResource FieldLabel}" Text="{Binding Curvature, StringFormat={l:Tr 'Krümmung: {0:P0}'}}" />
                                     <Slider Minimum="0" Maximum="1" SmallChange="0.05" LargeChange="0.2" Value="{Binding Curvature}" />
-                                    <TextBlock Style="{StaticResource FieldLabel}" Text="{Binding Noise, StringFormat=Rauschen: {0:P0}}" />
+                                    <TextBlock Style="{StaticResource FieldLabel}" Text="{Binding Noise, StringFormat={l:Tr 'Rauschen: {0:P0}'}}" />
                                     <Slider Minimum="0" Maximum="1" SmallChange="0.05" LargeChange="0.2" Value="{Binding Noise}" />
                                 </StackPanel>
-                                <CheckBox Content="Phosphor-Simulation (aus = einfacher Modus)" IsChecked="{Binding UsePhosphor}" />
-                                <CheckBox Content="Qualität automatisch anpassen" IsChecked="{Binding AutoQuality}" />
-                                <TextBlock Style="{StaticResource FieldLabel}" Text="{Binding ResolutionScale, StringFormat=Max. interne Auflösung: {0:P0}}" />
+                                <CheckBox Content="{l:Tr 'Phosphor-Simulation (aus = einfacher Modus)'}" IsChecked="{Binding UsePhosphor}" />
+                                <CheckBox Content="{l:Tr 'Qualität automatisch anpassen'}" IsChecked="{Binding AutoQuality}" />
+                                <TextBlock Style="{StaticResource FieldLabel}" Text="{Binding ResolutionScale, StringFormat={l:Tr 'Max. interne Auflösung: {0:P0}'}}" />
                                 <Slider Minimum="0.25" Maximum="1" SmallChange="0.05" LargeChange="0.25" Value="{Binding ResolutionScale}" />
                                 <TextBlock Style="{StaticResource FieldLabel}" Text="{Binding StatsText}" />
                             </StackPanel>
                             <StackPanel Margin="12,0,12,0" DataContext="{Binding Synth}">
-                                <TextBlock Style="{StaticResource SectionHeader}" Text="SYNTH" />
-                                <CheckBox Content="Dauerton (Drone) mit fester Tonhöhe" IsChecked="{Binding Drone}"
-                                          ToolTip="Spielt die Szene ständig mit der Tonhöhe aus „Klang / Bild“. Aus = nur gespielte Noten klingen." />
-                                <TextBlock Style="{StaticResource FieldLabel}" Text="Stimmen" />
+                                <TextBlock Style="{StaticResource SectionHeader}" Text="{l:Tr 'SYNTH'}" />
+                                <CheckBox Content="{l:Tr 'Dauerton (Drone) mit fester Tonhöhe'}" IsChecked="{Binding Drone}"
+                                          ToolTip="{l:Tr 'Spielt die Szene ständig mit der Tonhöhe aus „Klang / Bild“. Aus = nur gespielte Noten klingen.'}" />
+                                <TextBlock Style="{StaticResource FieldLabel}" Text="{l:Tr 'Stimmen'}" />
                                 <ComboBox ItemsSource="{Binding VoiceLimits}" SelectedItem="{Binding VoiceLimit}"
-                                          ToolTip="1 = Mono mit Legato (gebundenes Spiel ohne Neuanschlag)" />
-                                <CheckBox Content="Zeitscheiben statt Summe" IsChecked="{Binding TimeSlice}"
-                                          ToolTip="Summe: klingt wie ein Akkord, Formen überlagern sich. Zeitscheiben: jede Stimme bleibt als eigene Form sichtbar." />
+                                          ToolTip="{l:Tr '1 = Mono mit Legato (gebundenes Spiel ohne Neuanschlag)'}" />
+                                <CheckBox Content="{l:Tr 'Zeitscheiben statt Summe'}" IsChecked="{Binding TimeSlice}"
+                                          ToolTip="{l:Tr 'Summe: klingt wie ein Akkord, Formen überlagern sich. Zeitscheiben: jede Stimme bleibt als eigene Form sichtbar.'}" />
                                 <StackPanel IsEnabled="{Binding TimeSlice}">
-                                    <TextBlock Style="{StaticResource FieldLabel}" Text="{Binding SliceMs, StringFormat=Zeitscheibe: {0:0.0} ms}" />
+                                    <TextBlock Style="{StaticResource FieldLabel}" Text="{Binding SliceMs, StringFormat={l:Tr 'Zeitscheibe: {0:0.0} ms'}}" />
                                     <Slider Minimum="0.2" Maximum="20" SmallChange="0.1" LargeChange="1" Value="{Binding SliceMs}" />
                                 </StackPanel>
-                                <TextBlock Style="{StaticResource FieldLabel}" Text="{Binding AttackMs, StringFormat=Attack: {0:0} ms}" />
+                                <TextBlock Style="{StaticResource FieldLabel}" Text="{Binding AttackMs, StringFormat={l:Tr 'Attack: {0:0} ms'}}" />
                                 <Slider Minimum="0" Maximum="3000" SmallChange="5" LargeChange="100" Value="{Binding AttackMs}" />
-                                <TextBlock Style="{StaticResource FieldLabel}" Text="{Binding DecayMs, StringFormat=Decay: {0:0} ms}" />
+                                <TextBlock Style="{StaticResource FieldLabel}" Text="{Binding DecayMs, StringFormat={l:Tr 'Decay: {0:0} ms'}}" />
                                 <Slider Minimum="0" Maximum="5000" SmallChange="10" LargeChange="200" Value="{Binding DecayMs}" />
-                                <TextBlock Style="{StaticResource FieldLabel}" Text="{Binding Sustain, StringFormat=Sustain: {0:P0}}" />
+                                <TextBlock Style="{StaticResource FieldLabel}" Text="{Binding Sustain, StringFormat={l:Tr 'Sustain: {0:P0}'}}" />
                                 <Slider Minimum="0" Maximum="1" SmallChange="0.01" LargeChange="0.1" Value="{Binding Sustain}" />
-                                <TextBlock Style="{StaticResource FieldLabel}" Text="{Binding ReleaseMs, StringFormat=Release: {0:0} ms}" />
+                                <TextBlock Style="{StaticResource FieldLabel}" Text="{Binding ReleaseMs, StringFormat={l:Tr 'Release: {0:0} ms'}}" />
                                 <Slider Minimum="0" Maximum="8000" SmallChange="10" LargeChange="250" Value="{Binding ReleaseMs}" />
-                                <TextBlock Style="{StaticResource FieldLabel}" Text="{Binding GlideMs, StringFormat=Glide: {0:0} ms}" />
+                                <TextBlock Style="{StaticResource FieldLabel}" Text="{Binding GlideMs, StringFormat={l:Tr 'Glide: {0:0} ms'}}" />
                                 <Slider Minimum="0" Maximum="2000" SmallChange="5" LargeChange="100" Value="{Binding GlideMs}" />
-                                <CheckBox Content="Glide nur bei gebundenem Spiel" IsChecked="{Binding GlideLegato}" />
-                                <TextBlock Style="{StaticResource FieldLabel}" Text="Unisono (Kopien pro Stimme)" />
+                                <CheckBox Content="{l:Tr 'Glide nur bei gebundenem Spiel'}" IsChecked="{Binding GlideLegato}" />
+                                <TextBlock Style="{StaticResource FieldLabel}" Text="{l:Tr 'Unisono (Kopien pro Stimme)'}" />
                                 <ComboBox ItemsSource="{Binding UnisonOptions}" SelectedItem="{Binding Unison}" />
-                                <TextBlock Style="{StaticResource FieldLabel}" Text="{Binding UnisonDetune, StringFormat=Unisono-Verstimmung: {0:0} Cent}" />
+                                <TextBlock Style="{StaticResource FieldLabel}" Text="{Binding UnisonDetune, StringFormat={l:Tr 'Unisono-Verstimmung: {0:0} Cent'}}" />
                                 <Slider Minimum="0" Maximum="100" SmallChange="1" LargeChange="10" Value="{Binding UnisonDetune}" />
-                                <TextBlock Style="{StaticResource FieldLabel}" Text="{Binding VelocitySensitivity, StringFormat=Anschlagdynamik: {0:P0}}" />
+                                <TextBlock Style="{StaticResource FieldLabel}" Text="{Binding VelocitySensitivity, StringFormat={l:Tr 'Anschlagdynamik: {0:P0}'}}" />
                                 <Slider Minimum="0" Maximum="1" SmallChange="0.05" LargeChange="0.2" Value="{Binding VelocitySensitivity}" />
-                                <TextBlock Style="{StaticResource FieldLabel}" Text="{Binding PitchBendRange, StringFormat=Pitch-Bend-Bereich: ±{0:0} Halbtöne}" />
+                                <TextBlock Style="{StaticResource FieldLabel}" Text="{Binding PitchBendRange, StringFormat={l:Tr 'Pitch-Bend-Bereich: ±{0:0} Halbtöne'}}" />
                                 <Slider Minimum="0" Maximum="24" SmallChange="1" LargeChange="2" IsSnapToTickEnabled="True" TickFrequency="1" Value="{Binding PitchBendRange}" />
 
-                                <TextBlock Style="{StaticResource SectionHeader}" Text="MIDI" />
+                                <TextBlock Style="{StaticResource SectionHeader}" Text="{l:Tr 'MIDI'}" />
                                 <ComboBox ItemsSource="{Binding MidiDevices}" SelectedItem="{Binding SelectedMidiDevice}" />
                                 <ComboBox Margin="0,4,0,0" ItemsSource="{Binding MidiChannels}" SelectedIndex="{Binding MidiChannelIndex}" />
                                 <TextBlock Style="{StaticResource FieldLabel}" Text="{Binding MidiStatus}" TextWrapping="Wrap" />
                                 <Button Margin="0,6,0,0" HorizontalAlignment="Left" Padding="10,2"
-                                        Content="MIDI-Geräte neu einlesen" Command="{Binding RefreshMidiDevicesCommand}" />
+                                        Content="{l:Tr 'MIDI-Geräte neu einlesen'}" Command="{Binding RefreshMidiDevicesCommand}" />
                             </StackPanel>
                             <StackPanel Margin="12,0,12,12" DataContext="{Binding Audio}">
-                                <TextBlock Style="{StaticResource SectionHeader}" Text="KLANG / BILD" />
+                                <TextBlock Style="{StaticResource SectionHeader}" Text="{l:Tr 'KLANG / BILD'}" />
                                 <TextBlock Style="{StaticResource FieldLabel}"
-                                           Text="{Binding Frequency, StringFormat=Tonhöhe Dauerton: {0:0.##} Hz}" />
+                                           Text="{Binding Frequency, StringFormat={l:Tr 'Tonhöhe Dauerton: {0:0.##} Hz'}}" />
                                 <Slider Minimum="4.32" Maximum="11.29" SmallChange="0.0833" LargeChange="1"
                                         Value="{Binding FrequencyOctave}"
-                                        ToolTip="Wiederholfrequenz des Bildes = Tonhöhe (20 Hz … 2,5 kHz)" />
+                                        ToolTip="{l:Tr 'Wiederholfrequenz des Bildes = Tonhöhe (20 Hz … 2,5 kHz)'}" />
                                 <TextBlock Style="{StaticResource FieldLabel}"
-                                           Text="{Binding ShapeSize, StringFormat=Größe: {0:P0}}" />
+                                           Text="{Binding ShapeSize, StringFormat={l:Tr 'Größe: {0:P0}'}}" />
                                 <Slider Minimum="0" Maximum="1" SmallChange="0.01" LargeChange="0.1" Value="{Binding ShapeSize}" />
 
-                                <TextBlock Style="{StaticResource SectionHeader}" Text="MASTER" />
+                                <TextBlock Style="{StaticResource SectionHeader}" Text="{l:Tr 'MASTER'}" />
                                 <TextBlock Style="{StaticResource FieldLabel}"
-                                           Text="{Binding Volume, StringFormat=Lautstärke: {0:P0}}" />
+                                           Text="{Binding Volume, StringFormat={l:Tr 'Lautstärke: {0:P0}'}}" />
                                 <Slider Minimum="0" Maximum="1" SmallChange="0.01" LargeChange="0.1" Value="{Binding Volume}" />
-                                <CheckBox Content="DC-Blocker" IsChecked="{Binding DcBlocker}" />
-                                <CheckBox Content="Soft-Clip / Limiter" IsChecked="{Binding Limiter}" />
-                                <CheckBox Content="X/Y tauschen" IsChecked="{Binding SwapXY}" />
-                                <CheckBox Content="X invertieren" IsChecked="{Binding InvertX}" />
-                                <CheckBox Content="Y invertieren" IsChecked="{Binding InvertY}" />
-                                <CheckBox Content="Mono-Check" IsChecked="{Binding MonoCheck}"
-                                          ToolTip="Hört, wie es auf einer Mono-Anlage klingt (Bild wird zur Linie)" />
+                                <CheckBox Content="{l:Tr 'DC-Blocker'}" IsChecked="{Binding DcBlocker}" />
+                                <CheckBox Content="{l:Tr 'Soft-Clip / Limiter'}" IsChecked="{Binding Limiter}" />
+                                <CheckBox Content="{l:Tr 'X/Y tauschen'}" IsChecked="{Binding SwapXY}" />
+                                <CheckBox Content="{l:Tr 'X invertieren'}" IsChecked="{Binding InvertX}" />
+                                <CheckBox Content="{l:Tr 'Y invertieren'}" IsChecked="{Binding InvertY}" />
+                                <CheckBox Content="{l:Tr 'Mono-Check'}" IsChecked="{Binding MonoCheck}"
+                                          ToolTip="{l:Tr 'Hört, wie es auf einer Mono-Anlage klingt (Bild wird zur Linie)'}" />
 
-                                <TextBlock Style="{StaticResource SectionHeader}" Text="MASTER-EFFEKTE" />
+                                <TextBlock Style="{StaticResource SectionHeader}" Text="{l:Tr 'MASTER-EFFEKTE'}" />
                                 <ContentControl Content="{Binding MasterEffects}" ContentTemplate="{StaticResource EffectChainTemplate}" />
 
-                                <TextBlock Style="{StaticResource SectionHeader}" Text="AUDIO-GERÄT" />
+                                <TextBlock Style="{StaticResource SectionHeader}" Text="{l:Tr 'AUDIO-GERÄT'}" />
                                 <ComboBox ItemsSource="{Binding Devices}" SelectedItem="{Binding SelectedDevice}" />
-                                <CheckBox Content="Exklusiver Modus (niedrigste Latenz)" IsChecked="{Binding Exclusive}" />
-                                <TextBlock Style="{StaticResource FieldLabel}" Text="Samplerate (nur exklusiv; Shared nutzt die Windows-Einstellung)" TextWrapping="Wrap" />
+                                <CheckBox Content="{l:Tr 'Exklusiver Modus (niedrigste Latenz)'}" IsChecked="{Binding Exclusive}" />
+                                <TextBlock Style="{StaticResource FieldLabel}" Text="{l:Tr 'Samplerate (nur exklusiv; Shared nutzt die Windows-Einstellung)'}" TextWrapping="Wrap" />
                                 <ComboBox ItemsSource="{Binding SampleRates}" SelectedItem="{Binding SampleRate}" IsEnabled="{Binding Exclusive}" />
-                                <TextBlock Style="{StaticResource FieldLabel}" Text="Puffergröße (Samples)" />
+                                <TextBlock Style="{StaticResource FieldLabel}" Text="{l:Tr 'Puffergröße (Samples)'}" />
                                 <ComboBox ItemsSource="{Binding BufferSizes}" SelectedItem="{Binding BufferSize}" />
                                 <Button Margin="0,8,0,0" HorizontalAlignment="Left" Padding="10,2"
-                                        Content="Geräte neu einlesen" Command="{Binding RefreshDevicesCommand}" />
+                                        Content="{l:Tr 'Geräte neu einlesen'}" Command="{Binding RefreshDevicesCommand}" />
                             </StackPanel>
                             </StackPanel>
                         </ScrollViewer>
@@ -554,7 +564,7 @@
             <!-- Unten: Modulation und Timeline (Strg+T ein-/ausklappen) -->
             <Border x:Name="TimelinePanel" Grid.Row="2" Style="{StaticResource Panel}">
                 <TabControl>
-                    <TabItem Header="MODULATION">
+                    <TabItem Header="{l:Tr 'MODULATION'}">
                         <ScrollViewer HorizontalScrollBarVisibility="Auto" VerticalScrollBarVisibility="Auto" DataContext="{Binding Modulation}">
                             <StackPanel Orientation="Horizontal" Margin="8,6">
                                 <!-- LFOs -->
@@ -575,11 +585,11 @@
                                                         <TextBlock FontWeight="SemiBold" Text="{Binding Title}" />
                                                     </DockPanel>
                                                     <ComboBox Margin="0,4,0,0" ItemsSource="{Binding ShapeNames}" SelectedIndex="{Binding ShapeIndex}" />
-                                                    <TextBlock Style="{StaticResource FieldLabel}" Text="{Binding RateText, StringFormat=Tempo: {0}}" />
+                                                    <TextBlock Style="{StaticResource FieldLabel}" Text="{Binding RateText, StringFormat={l:Tr 'Tempo: {0}'}}" />
                                                     <Slider Minimum="-2" Maximum="1.7" SmallChange="0.02" LargeChange="0.2" Value="{Binding RateLog}" />
                                                     <TextBlock Style="{StaticResource FieldLabel}" Text="{Binding PhaseText}" />
                                                     <Slider Minimum="0" Maximum="1" SmallChange="0.01" LargeChange="0.125" Value="{Binding Phase}" />
-                                                    <CheckBox Content="Bipolar (−1 … +1)" IsChecked="{Binding Bipolar}" />
+                                                    <CheckBox Content="{l:Tr 'Bipolar (−1 … +1)'}" IsChecked="{Binding Bipolar}" />
                                                 </StackPanel>
                                             </Border>
                                         </DataTemplate>
@@ -589,12 +599,12 @@
                                 <!-- Makros -->
                                 <Border Width="190" Margin="0,0,8,0" Padding="8,4" Background="{StaticResource PanelHeaderBrush}">
                                     <StackPanel>
-                                        <TextBlock FontWeight="SemiBold" Text="Makros" />
+                                        <TextBlock FontWeight="SemiBold" Text="{l:Tr 'Makros'}" />
                                         <ItemsControl ItemsSource="{Binding Macros}">
                                             <ItemsControl.ItemTemplate>
                                                 <DataTemplate>
                                                     <DockPanel Margin="0,2,0,0">
-                                                        <TextBox DockPanel.Dock="Left" Width="70" FontSize="11" Text="{Binding Name, UpdateSourceTrigger=PropertyChanged}" ToolTip="Name des Makros" />
+                                                        <TextBox DockPanel.Dock="Left" Width="70" FontSize="11" Text="{Binding Name, UpdateSourceTrigger=PropertyChanged}" ToolTip="{l:Tr 'Name des Makros'}" />
                                                         <TextBlock DockPanel.Dock="Right" Width="34" FontSize="10" TextAlignment="Right" Text="{Binding ValueText}" />
                                                         <Slider Margin="4,0" Minimum="0" Maximum="1" SmallChange="0.01" LargeChange="0.1" Value="{Binding Value}" ToolTip="{Binding Name}" />
                                                     </DockPanel>
@@ -608,9 +618,9 @@
                                 <Border MinWidth="430" Margin="0,0,8,0" Padding="8,4" Background="{StaticResource PanelHeaderBrush}">
                                     <StackPanel>
                                         <DockPanel>
-                                            <Button DockPanel.Dock="Right" Content="LFOs neu starten" Padding="8,1" Command="{Binding ResetLfosCommand}" />
-                                            <Button DockPanel.Dock="Right" Content="＋ Route" Padding="8,1" Margin="0,0,4,0" Command="{Binding AddRouteCommand}" />
-                                            <TextBlock FontWeight="SemiBold" Text="Modulationsmatrix" />
+                                            <Button DockPanel.Dock="Right" Content="{l:Tr 'LFOs neu starten'}" Padding="8,1" Command="{Binding ResetLfosCommand}" />
+                                            <Button DockPanel.Dock="Right" Content="{l:Tr '＋ Route'}" Padding="8,1" Margin="0,0,4,0" Command="{Binding AddRouteCommand}" />
+                                            <TextBlock FontWeight="SemiBold" Text="{l:Tr 'Modulationsmatrix'}" />
                                         </DockPanel>
                                         <ItemsControl Margin="0,4,0,0" ItemsSource="{Binding Routes}">
                                             <ItemsControl.ItemTemplate>
@@ -621,25 +631,25 @@
                                                         <TextBlock DockPanel.Dock="Left" Margin="4,0" VerticalAlignment="Center" Text="→" />
                                                         <ComboBox DockPanel.Dock="Left" Width="170" FontSize="11"
                                                                   ItemsSource="{Binding Owner.Targets}" SelectedItem="{Binding Target}" />
-                                                        <Button DockPanel.Dock="Right" Content="✕" Padding="5,0" Margin="4,0,0,0" ToolTip="Route löschen"
+                                                        <Button DockPanel.Dock="Right" Content="✕" Padding="5,0" Margin="4,0,0,0" ToolTip="{l:Tr 'Route löschen'}"
                                                                 Command="{Binding Owner.RemoveRouteCommand}" CommandParameter="{Binding}" />
                                                         <TextBlock DockPanel.Dock="Right" Width="40" FontSize="10" TextAlignment="Right" VerticalAlignment="Center" Text="{Binding AmountText}" />
-                                                        <Slider Margin="6,0,0,0" Minimum="-1" Maximum="1" SmallChange="0.01" LargeChange="0.1" Value="{Binding Amount}" ToolTip="Menge" />
+                                                        <Slider Margin="6,0,0,0" Minimum="-1" Maximum="1" SmallChange="0.01" LargeChange="0.1" Value="{Binding Amount}" ToolTip="{l:Tr 'Menge'}" />
                                                     </DockPanel>
                                                 </DataTemplate>
                                             </ItemsControl.ItemTemplate>
                                         </ItemsControl>
                                         <TextBlock Style="{StaticResource FieldLabel}" TextWrapping="Wrap" MaxWidth="420" HorizontalAlignment="Left"
-                                                   Text="Transform-Ziele (Position, Rotation, Skalierung) und Gesamtbild wirken sofort. Form-Parameter (z. B. Zacken) werden etwa 30-mal pro Sekunde neu berechnet." />
+                                                   Text="{l:Tr 'Transform-Ziele (Position, Rotation, Skalierung) und Gesamtbild wirken sofort. Form-Parameter (z. B. Zacken) werden etwa 30-mal pro Sekunde neu berechnet.'}" />
                                     </StackPanel>
                                 </Border>
 
                                 <!-- MIDI-Learn -->
                                 <Border Width="240" Padding="8,4" Background="{StaticResource PanelHeaderBrush}">
                                     <StackPanel>
-                                        <TextBlock FontWeight="SemiBold" Text="MIDI-Zuordnungen" />
+                                        <TextBlock FontWeight="SemiBold" Text="{l:Tr 'MIDI-Zuordnungen'}" />
                                         <TextBlock Style="{StaticResource FieldLabel}" TextWrapping="Wrap" Text="{Binding LearnStatus}" />
-                                        <Button Content="Lernen abbrechen" Padding="8,1" Margin="0,4,0,0" HorizontalAlignment="Left"
+                                        <Button Content="{l:Tr 'Lernen abbrechen'}" Padding="8,1" Margin="0,4,0,0" HorizontalAlignment="Left"
                                                 Command="{Binding CancelLearnCommand}">
                                             <Button.Style>
                                                 <Style TargetType="Button">
@@ -656,7 +666,7 @@
                                             <ItemsControl.ItemTemplate>
                                                 <DataTemplate>
                                                     <DockPanel Margin="0,1">
-                                                        <Button DockPanel.Dock="Right" Content="✕" Padding="5,0" ToolTip="Zuordnung löschen"
+                                                        <Button DockPanel.Dock="Right" Content="✕" Padding="5,0" ToolTip="{l:Tr 'Zuordnung löschen'}"
                                                                 Command="{Binding DataContext.RemoveMappingCommand, RelativeSource={RelativeSource AncestorType=ItemsControl}}"
                                                                 CommandParameter="{Binding}" />
                                                         <TextBlock FontSize="11" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" Text="{Binding Display}" />
@@ -669,7 +679,7 @@
                             </StackPanel>
                         </ScrollViewer>
                     </TabItem>
-                    <TabItem Header="TIMELINE">
+                    <TabItem Header="{l:Tr 'TIMELINE'}">
                         <Grid DataContext="{Binding Timeline}">
                             <Grid.Resources>
                                 <!-- Alle Timeline-Ansichten teilen Zoom, Scrollposition, Raster, Loop und Abspielkopf. -->
@@ -700,54 +710,54 @@
                             <!-- Werkzeugleiste -->
                             <StackPanel Grid.Row="0">
                             <WrapPanel Margin="4,3" Orientation="Horizontal">
-                                <TextBlock VerticalAlignment="Center" Foreground="{StaticResource MutedTextBrush}" Text="Raster" />
+                                <TextBlock VerticalAlignment="Center" Foreground="{StaticResource MutedTextBrush}" Text="{l:Tr 'Raster'}" />
                                 <ComboBox Width="92" Margin="4,0,10,0" ItemsSource="{Binding SnapOptions}" DisplayMemberPath="Key"
                                           SelectedValuePath="Value" SelectedValue="{Binding SnapSetting}" />
-                                <TextBlock VerticalAlignment="Center" Foreground="{StaticResource MutedTextBrush}" Text="Takt" />
-                                <TextBox Width="30" Margin="4,0,2,0" VerticalAlignment="Center" Text="{Binding BeatsPerBar, UpdateSourceTrigger=LostFocus}" ToolTip="Schläge pro Takt (1–16)" />
+                                <TextBlock VerticalAlignment="Center" Foreground="{StaticResource MutedTextBrush}" Text="{l:Tr 'Takt'}" />
+                                <TextBox Width="30" Margin="4,0,2,0" VerticalAlignment="Center" Text="{Binding BeatsPerBar, UpdateSourceTrigger=LostFocus}" ToolTip="{l:Tr 'Schläge pro Takt (1–16)'}" />
                                 <TextBlock VerticalAlignment="Center" Foreground="{StaticResource MutedTextBrush}" Text="/4" Margin="0,0,10,0" />
-                                <TextBlock VerticalAlignment="Center" Foreground="{StaticResource MutedTextBrush}" Text="Länge" />
-                                <TextBox Width="44" Margin="4,0,2,0" VerticalAlignment="Center" Text="{Binding LengthBeats, StringFormat={}{0:0.##}, UpdateSourceTrigger=LostFocus}" ToolTip="Länge des Stücks in Schlägen" />
-                                <TextBlock VerticalAlignment="Center" Foreground="{StaticResource MutedTextBrush}" Text="Schläge" Margin="0,0,10,0" />
-                                <CheckBox VerticalAlignment="Center" Content="Folgen" IsChecked="{Binding Follow}" ToolTip="Ansicht folgt dem Abspielkopf" Margin="0,0,10,0" />
-                                <CheckBox VerticalAlignment="Center" Content="Automation lesen" IsChecked="{Binding AutomationActive}" ToolTip="Automationsspuren steuern die Regler" Margin="0,0,10,0" />
-                                <TextBlock VerticalAlignment="Center" Foreground="{StaticResource MutedTextBrush}" Text="Klick" />
+                                <TextBlock VerticalAlignment="Center" Foreground="{StaticResource MutedTextBrush}" Text="{l:Tr 'Länge'}" />
+                                <TextBox Width="44" Margin="4,0,2,0" VerticalAlignment="Center" Text="{Binding LengthBeats, StringFormat={}{0:0.##}, UpdateSourceTrigger=LostFocus}" ToolTip="{l:Tr 'Länge des Stücks in Schlägen'}" />
+                                <TextBlock VerticalAlignment="Center" Foreground="{StaticResource MutedTextBrush}" Text="{l:Tr 'Schläge'}" Margin="0,0,10,0" />
+                                <CheckBox VerticalAlignment="Center" Content="{l:Tr 'Folgen'}" IsChecked="{Binding Follow}" ToolTip="{l:Tr 'Ansicht folgt dem Abspielkopf'}" Margin="0,0,10,0" />
+                                <CheckBox VerticalAlignment="Center" Content="{l:Tr 'Automation lesen'}" IsChecked="{Binding AutomationActive}" ToolTip="{l:Tr 'Automationsspuren steuern die Regler'}" Margin="0,0,10,0" />
+                                <TextBlock VerticalAlignment="Center" Foreground="{StaticResource MutedTextBrush}" Text="{l:Tr 'Klick'}" />
                                 <Slider Width="60" Margin="4,0,10,0" VerticalAlignment="Center" Minimum="0" Maximum="1" SmallChange="0.05" LargeChange="0.1"
-                                        Value="{Binding MetronomeVolume}" ToolTip="Metronom-Lautstärke" />
-                                <ComboBox Width="190" FontSize="11" ItemsSource="{Binding TargetOptions}" SelectedItem="{Binding TargetToAdd}" ToolTip="Ziel der neuen Automationsspur" />
-                                <Button Content="＋ Spur" Padding="8,1" Margin="4,0,10,0" Command="{Binding AddLaneCommand}" ToolTip="Automationsspur für das gewählte Ziel anlegen" />
-                                <Button Content="Noten löschen" Padding="8,1" Command="{Binding ClearNotesCommand}" />
+                                        Value="{Binding MetronomeVolume}" ToolTip="{l:Tr 'Metronom-Lautstärke'}" />
+                                <ComboBox Width="190" FontSize="11" ItemsSource="{Binding TargetOptions}" SelectedItem="{Binding TargetToAdd}" ToolTip="{l:Tr 'Ziel der neuen Automationsspur'}" />
+                                <Button Content="{l:Tr '＋ Spur'}" Padding="8,1" Margin="4,0,10,0" Command="{Binding AddLaneCommand}" ToolTip="{l:Tr 'Automationsspur für das gewählte Ziel anlegen'}" />
+                                <Button Content="{l:Tr 'Noten löschen'}" Padding="8,1" Command="{Binding ClearNotesCommand}" />
                             </WrapPanel>
                             <!-- Audiospur: importierte Datei läuft synchron zur Timeline -->
                             <WrapPanel Margin="4,0,4,3" Orientation="Horizontal" DataContext="{Binding DataContext.Track, RelativeSource={RelativeSource AncestorType=TabControl}}">
-                                <TextBlock VerticalAlignment="Center" Foreground="{StaticResource MutedTextBrush}" Text="Audiospur" Margin="0,0,6,0" />
-                                <Button Content="Datei importieren…" Padding="8,1" Command="{Binding ImportCommand}" IsEnabled="{Binding IsLoading, Converter={StaticResource InverseBool}}"
-                                        ToolTip="WAV, MP3 oder FLAC laden – zum Anschauen oder zum Mischen. Die Datei wird im Projekt gespeichert." />
+                                <TextBlock VerticalAlignment="Center" Foreground="{StaticResource MutedTextBrush}" Text="{l:Tr 'Audiospur'}" Margin="0,0,6,0" />
+                                <Button Content="{l:Tr 'Datei importieren…'}" Padding="8,1" Command="{Binding ImportCommand}" IsEnabled="{Binding IsLoading, Converter={StaticResource InverseBool}}"
+                                        ToolTip="{l:Tr 'WAV, MP3 oder FLAC laden – zum Anschauen oder zum Mischen. Die Datei wird im Projekt gespeichert.'}" />
                                 <TextBlock VerticalAlignment="Center" Margin="8,0,4,0" MaxWidth="220" TextTrimming="CharacterEllipsis" Text="{Binding FileName}" ToolTip="{Binding FileName}" />
                                 <TextBlock VerticalAlignment="Center" Margin="0,0,10,0" FontSize="11" Foreground="{StaticResource MutedTextBrush}" Text="{Binding Info}" />
                                 <StackPanel Orientation="Horizontal" IsEnabled="{Binding HasFile}">
-                                    <CheckBox VerticalAlignment="Center" Content="aktiv" IsChecked="{Binding Enabled}" Margin="0,0,10,0" />
-                                    <RadioButton VerticalAlignment="Center" Content="Anschauen" IsChecked="{Binding Replace}" GroupName="TrackMode"
-                                                 ToolTip="Nur die Datei auf dem Scope zeigen und hören (ersetzt das Signal)" />
-                                    <RadioButton VerticalAlignment="Center" Content="Mischen" Margin="6,0,10,0" GroupName="TrackMode"
-                                                 IsChecked="{Binding Replace, Converter={StaticResource InverseBool}}" ToolTip="Datei zum eigenen Signal mischen" />
-                                    <TextBlock VerticalAlignment="Center" Foreground="{StaticResource MutedTextBrush}" Text="Pegel" />
+                                    <CheckBox VerticalAlignment="Center" Content="{l:Tr 'aktiv'}" IsChecked="{Binding Enabled}" Margin="0,0,10,0" />
+                                    <RadioButton VerticalAlignment="Center" Content="{l:Tr 'Anschauen'}" IsChecked="{Binding Replace}" GroupName="TrackMode"
+                                                 ToolTip="{l:Tr 'Nur die Datei auf dem Scope zeigen und hören (ersetzt das Signal)'}" />
+                                    <RadioButton VerticalAlignment="Center" Content="{l:Tr 'Mischen'}" Margin="6,0,10,0" GroupName="TrackMode"
+                                                 IsChecked="{Binding Replace, Converter={StaticResource InverseBool}}" ToolTip="{l:Tr 'Datei zum eigenen Signal mischen'}" />
+                                    <TextBlock VerticalAlignment="Center" Foreground="{StaticResource MutedTextBrush}" Text="{l:Tr 'Pegel'}" />
                                     <Slider Width="70" Margin="4,0,10,0" VerticalAlignment="Center" Minimum="0" Maximum="2" SmallChange="0.05" LargeChange="0.1"
-                                            Value="{Binding Gain}" ToolTip="{Binding Gain, StringFormat=Pegel {0:0.00}}" />
-                                    <TextBlock VerticalAlignment="Center" Foreground="{StaticResource MutedTextBrush}" Text="Versatz" />
+                                            Value="{Binding Gain}" ToolTip="{Binding Gain, StringFormat={l:Tr 'Pegel {0:0.00}'}}" />
+                                    <TextBlock VerticalAlignment="Center" Foreground="{StaticResource MutedTextBrush}" Text="{l:Tr 'Versatz'}" />
                                     <TextBox Width="44" Margin="4,0,2,0" VerticalAlignment="Center" Text="{Binding OffsetSeconds, StringFormat={}{0:0.###}, UpdateSourceTrigger=LostFocus}"
-                                             ToolTip="Die Datei beginnt so viele Sekunden nach dem Anfang der Timeline (negativ = früher)" />
-                                    <TextBlock VerticalAlignment="Center" Foreground="{StaticResource MutedTextBrush}" Text="s" Margin="0,0,10,0" />
-                                    <Button Content="✕" Padding="6,0" Command="{Binding RemoveCommand}" ToolTip="Audiodatei entfernen" />
+                                             ToolTip="{l:Tr 'Die Datei beginnt so viele Sekunden nach dem Anfang der Timeline (negativ = früher)'}" />
+                                    <TextBlock VerticalAlignment="Center" Foreground="{StaticResource MutedTextBrush}" Text="{l:Tr 's'}" Margin="0,0,10,0" />
+                                    <Button Content="✕" Padding="6,0" Command="{Binding RemoveCommand}" ToolTip="{l:Tr 'Audiodatei entfernen'}" />
                                 </StackPanel>
                             </WrapPanel>
                             </StackPanel>
 
                             <controls:TimelineRuler Grid.Row="1" SeekRequested="OnTimelineSeek"
-                                                    ToolTip="Klick: Abspielkopf setzen · Umschalt+Ziehen: Loop-Bereich · Strg+Mausrad: Zoom · Umschalt+Mausrad: scrollen" />
+                                                    ToolTip="{l:Tr 'Klick: Abspielkopf setzen · Umschalt+Ziehen: Loop-Bereich · Strg+Mausrad: Zoom · Umschalt+Mausrad: scrollen'}" />
                             <controls:PianoRollControl x:Name="PianoRoll" Grid.Row="2" Notes="{Binding Notes}"
                                                        Edited="OnPianoRollEdited" Preview="OnPianoRollPreview" SizeChanged="OnPianoRollSizeChanged"
-                                                       ToolTip="Klick: Note setzen · Ziehen: verschieben · rechter Rand: Länge · Rechtsklick: löschen · Mausrad: Tonhöhe" />
+                                                       ToolTip="{l:Tr 'Klick: Note setzen · Ziehen: verschieben · rechter Rand: Länge · Rechtsklick: löschen · Mausrad: Tonhöhe'}" />
 
                             <!-- Automationsspuren -->
                             <ScrollViewer Grid.Row="3" MaxHeight="120" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
@@ -756,10 +766,10 @@
                                         <DataTemplate>
                                             <Grid Height="46">
                                                 <controls:AutomationLaneControl Lane="{Binding Lane}" Title="{Binding Title}" Edited="OnLaneEdited"
-                                                                                ToolTip="Klick: Punkt setzen · Ziehen: verschieben · Doppelklick: linear/weich/Stufe · Rechtsklick: löschen" />
+                                                                                ToolTip="{l:Tr 'Klick: Punkt setzen · Ziehen: verschieben · Doppelklick: linear/weich/Stufe · Rechtsklick: löschen'}" />
                                                 <StackPanel Orientation="Horizontal" HorizontalAlignment="Left" VerticalAlignment="Bottom" Margin="6,0,0,3">
-                                                    <CheckBox Content="aktiv" FontSize="10" IsChecked="{Binding Enabled}" />
-                                                    <Button Content="✕" Padding="5,0" Margin="6,0,0,0" ToolTip="Spur löschen"
+                                                    <CheckBox Content="{l:Tr 'aktiv'}" FontSize="10" IsChecked="{Binding Enabled}" />
+                                                    <Button Content="✕" Padding="5,0" Margin="6,0,0,0" ToolTip="{l:Tr 'Spur löschen'}"
                                                             Command="{Binding Owner.RemoveLaneCommand}" CommandParameter="{Binding}" />
                                                 </StackPanel>
                                             </Grid>

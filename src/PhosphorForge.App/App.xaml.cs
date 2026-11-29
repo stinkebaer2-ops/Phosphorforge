@@ -3,6 +3,7 @@ using Microsoft.Extensions.DependencyInjection;
 using PhosphorForge.App.Services;
 using PhosphorForge.App.ViewModels;
 using PhosphorForge.App.Views;
+using PhosphorForge.Core.Localization;
 using Serilog;
 
 namespace PhosphorForge.App;
@@ -26,6 +27,11 @@ public partial class App : Application
         crashHandler.Install(this);
 
         _services = ServiceRegistration.Build(paths, logger, crashHandler);
+
+        // Sprache vor dem ersten ViewModel setzen: alle Texte werden beim Erzeugen übersetzt.
+        var settings = _services.GetRequiredService<SettingsService>();
+        L.SetLanguage(settings.Current.Language);
+        logger.Information("Sprache: {Language}", L.Language);
 
         var window = _services.GetRequiredService<MainWindow>();
         MainWindow = window;

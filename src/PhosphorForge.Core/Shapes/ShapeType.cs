@@ -1,3 +1,4 @@
+using PhosphorForge.Core.Localization;
 using PhosphorForge.Core.Geometry;
 
 namespace PhosphorForge.Core.Shapes;
@@ -8,6 +9,9 @@ public abstract class ShapeType
     public abstract string Id { get; }
 
     public abstract string DisplayName { get; }
+
+    /// <summary>Name in der eingestellten Sprache.</summary>
+    public string Title => L.T(DisplayName);
 
     public virtual string Category => "Primitive";
 
@@ -73,6 +77,6 @@ public static class ShapeRegistry
     public static ShapeDefinition Create(string typeId, string? name = null)
     {
         var type = Get(typeId);
-        return new ShapeDefinition { TypeId = type.Id, Name = name ?? type.DisplayName };
+        return new ShapeDefinition { TypeId = type.Id, Name = name ?? type.Title };
     }
 }

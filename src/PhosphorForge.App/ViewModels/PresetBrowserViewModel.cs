@@ -7,6 +7,7 @@ using PhosphorForge.App.Services;
 using PhosphorForge.Core.Infrastructure;
 using PhosphorForge.Core.Project;
 using PhosphorForge.Core.Timeline;
+using PhosphorForge.Core.Localization;
 
 namespace PhosphorForge.App.ViewModels;
 
@@ -19,13 +20,13 @@ public sealed partial class PresetItemViewModel(PresetInfo info, bool favorite) 
 
     public string Category => Info.Category;
 
-    public string KindText => Info.Kind == PresetKind.Scene ? "Szene" : "Shape";
+    public string KindText => Info.Kind == PresetKind.Scene ? L.T("Szene") : L.T("Shape");
 
     public string Details
     {
         get
         {
-            var origin = Info.IsBuiltIn ? "mitgeliefert" : "eigenes";
+            var origin = Info.IsBuiltIn ? L.T("mitgeliefert") : L.T("eigenes");
             var tags = Info.Tags.Count > 0 ? " · " + string.Join(", ", Info.Tags) : string.Empty;
             var desc = string.IsNullOrWhiteSpace(Info.Description) ? string.Empty : "\n" + Info.Description;
             return $"{KindText} · {Info.Category} · {origin}{tags}{desc}";
@@ -45,8 +46,8 @@ public sealed partial class PresetItemViewModel(PresetInfo info, bool favorite) 
 /// </summary>
 public sealed partial class PresetBrowserViewModel : ObservableObject
 {
-    public const string AllCategories = "Alle Kategorien";
-    public const string Favorites = "★ Favoriten";
+    public static string AllCategories { get; } = L.T("Alle Kategorien");
+    public static string Favorites { get; } = L.T("★ Favoriten");
 
     private readonly AppPaths _paths;
     private readonly SettingsService _settings;
@@ -115,12 +116,9 @@ public sealed partial class PresetBrowserViewModel : ObservableObject
         Items.Clear();
         foreach (var p in _all)
         {
-            var inCategory = SelectedCategory switch
-            {
-                AllCategories or null => true,
-                Favorites => p.IsFavorite,
-                var c => string.Equals(p.Category, c, StringComparison.CurrentCultureIgnoreCase),
-            };
+            var c = SelectedCategory;
+            var inCategory = c is null || c == AllCategories
+                || (c == Favorites ? p.IsFavorite : string.Equals(p.Category, c, StringComparison.CurrentCultureIgnoreCase));
             if (inCategory && p.Info.Matches(SearchText))
             {
                 Items.Add(p);
@@ -129,8 +127,8 @@ public sealed partial class PresetBrowserViewModel : ObservableObject
 
         Selected = Items.FirstOrDefault(i => i.Info.Path == keep);
         StatusText = _all.Count == 0
-            ? "Noch keine Presets vorhanden."
-            : $"{Items.Count} von {_all.Count} Presets";
+            ? L.T("Noch keine Presets vorhanden.")
+            : L.F("{0} von {1} Presets", Items.Count, _all.Count);
     }
 
     [RelayCommand(CanExecute = nameof(HasSelection))]
@@ -151,24 +149,24 @@ public sealed partial class PresetBrowserViewModel : ObservableObject
         catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or InvalidDataException)
         {
             _log.Warn("Preset {Path} konnte nicht geladen werden: {Message}", item.Info.Path, ex.Message);
-            _dialogs.Error($"Das Preset konnte nicht geladen werden:\n{ex.Message}", "Preset");
+            _dialogs.Error(L.F("Das Preset konnte nicht geladen werden:\n{0}", ex.Message), L.T("Preset"));
             return;
         }
 
         if (preset.Kind == PresetKind.Shape && preset.Shape is { } shape)
         {
-            _project.RunUndoable($"Preset „{item.Name}“", () => _scene.AddShapeCopy(shape, preset.Name));
-            StatusText = $"„{item.Name}“ zur Szene hinzugefügt.";
+            _project.RunUndoable(L.F("Preset „{0}“", item.Name), () => _scene.AddShapeCopy(shape, preset.Name));
+            StatusText = L.F("„{0}“ zur Szene hinzugefügt.", item.Name);
         }
         else if (preset.Project is { } doc)
         {
             _project.ApplyScenePreset(doc, item.Name);
-            StatusText = $"„{item.Name}“ geladen (Strg+Z macht es rückgängig).";
+            StatusText = L.F("„{0}“ geladen (Strg+Z macht es rückgängig).", item.Name);
         }
 
         if (warnings.Count > 0)
         {
-            _dialogs.Info("Einige Teile des Presets wurden übersprungen:\n\n• " + string.Join("\n• ", warnings), "Preset");
+            _dialogs.Info(L.T("Einige Teile des Presets wurden übersprungen:\n\n• ") + string.Join("\n• ", warnings), L.T("Preset"));
         }
     }
 
@@ -200,11 +198,11 @@ public sealed partial class PresetBrowserViewModel : ObservableObject
     {
         if (_scene.SelectedShape is not { } shape)
         {
-            _dialogs.Info("Bitte zuerst links eine Shape auswählen.", "Shape als Preset speichern");
+            _dialogs.Info(L.T("Bitte zuerst links eine Shape auswählen."), L.T("Shape als Preset speichern"));
             return;
         }
 
-        if (AskInfo("Shape als Preset speichern", shape.Name) is not { } info)
+        if (AskInfo(L.T("Shape als Preset speichern"), shape.Name) is not { } info)
         {
             return;
         }
@@ -217,7 +215,7 @@ public sealed partial class PresetBrowserViewModel : ObservableObject
     [RelayCommand]
     private void SaveScenePreset()
     {
-        if (AskInfo("Szene als Preset speichern", _scene.SceneName) is not { } info)
+        if (AskInfo(L.T("Szene als Preset speichern"), _scene.SceneName) is not { } info)
         {
             return;
         }
@@ -231,7 +229,7 @@ public sealed partial class PresetBrowserViewModel : ObservableObject
     }
 
     private PresetSaveInfo? AskInfo(string title, string name) =>
-        _dialogs.AskPresetInfo(title, name, _all.Select(p => p.Category).Append("Eigene").Distinct(StringComparer.CurrentCultureIgnoreCase).Order());
+        _dialogs.AskPresetInfo(title, name, _all.Select(p => p.Category).Append(L.T("Eigene")).Distinct(StringComparer.CurrentCultureIgnoreCase).Order());
 
     private void Write(PresetDocument preset, PresetSaveInfo info)
     {
@@ -248,11 +246,11 @@ public sealed partial class PresetBrowserViewModel : ObservableObject
             _log.Info("Preset gespeichert: {Path}", path);
             Refresh();
             Selected = Items.FirstOrDefault(i => i.Info.Path == path);
-            StatusText = $"„{info.Name}“ gespeichert.";
+            StatusText = L.F("„{0}“ gespeichert.", info.Name);
         }
         catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
         {
-            _dialogs.Error($"Das Preset konnte nicht gespeichert werden:\n{ex.Message}", "Preset speichern");
+            _dialogs.Error(L.F("Das Preset konnte nicht gespeichert werden:\n{0}", ex.Message), L.T("Preset speichern"));
         }
     }
 
@@ -260,7 +258,7 @@ public sealed partial class PresetBrowserViewModel : ObservableObject
     private void Delete(PresetItemViewModel? item)
     {
         item ??= Selected;
-        if (item is null || item.Info.IsBuiltIn || !_dialogs.AskYesNo($"Preset „{item.Name}“ löschen?", "Preset löschen"))
+        if (item is null || item.Info.IsBuiltIn || !_dialogs.AskYesNo(L.F("Preset „{0}“ löschen?", item.Name), L.T("Preset löschen")))
         {
             return;
         }
@@ -271,7 +269,7 @@ public sealed partial class PresetBrowserViewModel : ObservableObject
         }
         catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
         {
-            _dialogs.Error($"Das Preset konnte nicht gelöscht werden:\n{ex.Message}", "Preset löschen");
+            _dialogs.Error(L.F("Das Preset konnte nicht gelöscht werden:\n{0}", ex.Message), L.T("Preset löschen"));
             return;
         }
 
@@ -288,7 +286,7 @@ public sealed partial class PresetBrowserViewModel : ObservableObject
         }
         catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or System.ComponentModel.Win32Exception)
         {
-            _dialogs.Error($"Der Ordner konnte nicht geöffnet werden:\n{ex.Message}", "Presets");
+            _dialogs.Error(L.F("Der Ordner konnte nicht geöffnet werden:\n{0}", ex.Message), L.T("Presets"));
         }
     }
 

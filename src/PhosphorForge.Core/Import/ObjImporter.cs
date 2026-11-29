@@ -1,5 +1,6 @@
 using System.Globalization;
 using System.Numerics;
+using PhosphorForge.Core.Localization;
 
 namespace PhosphorForge.Core.Import;
 
@@ -50,7 +51,7 @@ public static class ObjImporter
                 case "v":
                     if (vertices.Count >= MaxVertices)
                     {
-                        warnings.Add($"Mehr als {MaxVertices:N0} Eckpunkte – der Rest wurde ignoriert.");
+                        warnings.Add(L.F("Mehr als {0:N0} Eckpunkte – der Rest wurde ignoriert.", MaxVertices));
                         return Result();
                     }
 
@@ -113,17 +114,17 @@ public static class ObjImporter
         {
             if (badLines > 0)
             {
-                warnings.Add($"{badLines} Eckpunkt-Zeile(n) unlesbar.");
+                warnings.Add(L.F("{0} Eckpunkt-Zeile(n) unlesbar.", badLines));
             }
 
             if (badIndices > 0)
             {
-                warnings.Add($"{badIndices} Fläche(n)/Linie(n) mit ungültigen Indizes übersprungen.");
+                warnings.Add(L.F("{0} Fläche(n)/Linie(n) mit ungültigen Indizes übersprungen.", badIndices));
             }
 
             if (faces.Count == 0 && lines.Count == 0)
             {
-                warnings.Add("Keine Flächen oder Linien gefunden.");
+                warnings.Add(L.T("Keine Flächen oder Linien gefunden."));
             }
 
             return new ObjData(vertices, faces, lines, warnings);

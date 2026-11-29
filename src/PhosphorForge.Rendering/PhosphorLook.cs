@@ -16,6 +16,9 @@ public readonly record struct LinearColor(float R, float G, float B)
 /// <summary>Ein benannter Look für den Scope (Strahlfarbe + Kernfarbe für sehr helle Stellen).</summary>
 public sealed record PhosphorLook(string Id, string DisplayName, LinearColor Beam, LinearColor Core)
 {
+    /// <summary>Name in der eingestellten Sprache.</summary>
+    public string Title => PhosphorForge.Core.Localization.L.T(DisplayName);
+
     public static PhosphorLook ClassicGreen { get; } = new("p31", "Klassisch Grün (P31)", LinearColor.FromSrgb(60, 255, 110), LinearColor.FromSrgb(220, 255, 220));
     public static PhosphorLook Amber { get; } = new("amber", "Bernstein", LinearColor.FromSrgb(255, 170, 30), LinearColor.FromSrgb(255, 235, 190));
     public static PhosphorLook Blue { get; } = new("blue", "Blau", LinearColor.FromSrgb(60, 150, 255), LinearColor.FromSrgb(210, 230, 255));

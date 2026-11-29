@@ -20,7 +20,7 @@ public sealed partial class EffectParamViewModel(EffectDefinition effect, ParamD
 
     public ParamDescriptor Descriptor { get; } = descriptor;
 
-    public string Label => Descriptor.DisplayName;
+    public string Label => Descriptor.Label;
 
     public double Min => Descriptor.Min;
 
@@ -32,7 +32,7 @@ public sealed partial class EffectParamViewModel(EffectDefinition effect, ParamD
 
     public bool HasChoices => Descriptor.Choices is { Count: > 0 };
 
-    public IReadOnlyList<string>? Choices => Descriptor.Choices;
+    public IReadOnlyList<string>? Choices { get; } = descriptor.ChoiceTitles;
 
     public double Value
     {
@@ -64,7 +64,7 @@ public sealed partial class EffectParamViewModel(EffectDefinition effect, ParamD
     }
 
     public string DisplayValue => HasChoices
-        ? Descriptor.Choices![Math.Clamp((int)Math.Round(Value), 0, Descriptor.Choices.Count - 1)]
+        ? Descriptor.ChoiceTitles![Math.Clamp((int)Math.Round(Value), 0, Descriptor.Choices!.Count - 1)]
         : IsInteger ? $"{Value:0}{Descriptor.Unit}" : $"{Value:0.###}{Descriptor.Unit}";
 
     public void Reset() => Value = Descriptor.Default;
@@ -88,9 +88,9 @@ public sealed partial class EffectViewModel : ObservableObject
 
     public EffectDefinition Model { get; }
 
-    public string Title => Model.Type.DisplayName;
+    public string Title => Model.Type.Title;
 
-    public string Description => Model.Type.Description;
+    public string Description => Model.Type.DescriptionText;
 
     public ObservableCollection<EffectParamViewModel> Params { get; } = [];
 

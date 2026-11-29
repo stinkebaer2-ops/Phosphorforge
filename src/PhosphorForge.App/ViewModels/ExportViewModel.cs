@@ -7,6 +7,7 @@ using PhosphorForge.Core.AudioFiles;
 using PhosphorForge.Core.Infrastructure;
 using PhosphorForge.Core.Rendering;
 using PhosphorForge.Rendering.Video;
+using PhosphorForge.Core.Localization;
 
 namespace PhosphorForge.App.ViewModels;
 
@@ -40,7 +41,7 @@ public sealed partial class ExportViewModel : ObservableObject
 
     public IReadOnlyList<string> AudioFormats { get; } = ["WAV", "FLAC"];
 
-    public IReadOnlyList<string> SampleFormats { get; } = ["16 Bit", "24 Bit", "32 Bit float"];
+    public IReadOnlyList<string> SampleFormats { get; } = [L.T("16 Bit"), L.T("24 Bit"), L.T("32 Bit float")];
 
     public IReadOnlyList<int> SampleRates => AudioExport.SampleRates;
 
@@ -96,7 +97,7 @@ public sealed partial class ExportViewModel : ObservableObject
     private string _statusText = string.Empty;
 
     public string FormatHint => AudioFormatIndex == 1 && SampleFormatIndex == 2
-        ? "FLAC kennt kein Float – es wird mit 24 Bit gespeichert."
+        ? L.T("FLAC kennt kein Float – es wird mit 24 Bit gespeichert.")
         : string.Empty;
 
     /// <summary>Wird beim Öffnen des Dialogs aufgerufen: Länge aus Timeline bzw. Audiodatei vorschlagen.</summary>
@@ -120,13 +121,13 @@ public sealed partial class ExportViewModel : ObservableObject
 
     private void UpdateFfmpegStatus() =>
         FfmpegStatus = FfmpegLocator.Find(FfmpegPath) is { } found
-            ? $"ffmpeg gefunden: {found}"
-            : "ffmpeg nicht gefunden. Für den Video-Export ffmpeg herunterladen (z. B. von ffmpeg.org) und hier den Pfad zu ffmpeg.exe angeben oder es in den PATH legen.";
+            ? L.F("ffmpeg gefunden: {0}", found)
+            : L.T("ffmpeg nicht gefunden. Für den Video-Export ffmpeg herunterladen (z. B. von ffmpeg.org) und hier den Pfad zu ffmpeg.exe angeben oder es in den PATH legen.");
 
     [RelayCommand]
     private void BrowseFfmpeg()
     {
-        if (_dialogs.OpenFile("ffmpeg.exe auswählen", "ffmpeg (ffmpeg.exe)|ffmpeg.exe|Programme (*.exe)|*.exe") is { } path)
+        if (_dialogs.OpenFile(L.T("ffmpeg.exe auswählen"), L.T("ffmpeg (ffmpeg.exe)|ffmpeg.exe|Programme (*.exe)|*.exe")) is { } path)
         {
             FfmpegPath = path;
         }
@@ -138,14 +139,14 @@ public sealed partial class ExportViewModel : ObservableObject
         sampleRate = VideoSampleRate;
         if (!(Seconds > 0) || Seconds > 6 * 3600 || (IsVideo && Seconds > 3 * 3600))
         {
-            return IsVideo ? "Die Länge muss zwischen 0 und 3 Stunden liegen." : "Die Länge muss zwischen 0 und 6 Stunden liegen.";
+            return IsVideo ? L.T("Die Länge muss zwischen 0 und 3 Stunden liegen.") : L.T("Die Länge muss zwischen 0 und 6 Stunden liegen.");
         }
 
         if (!IsVideo
             && (!int.TryParse(SampleRateText.Trim(), NumberStyles.Integer, CultureInfo.CurrentCulture, out sampleRate)
                 || sampleRate is < MinSampleRate or > MaxSampleRate))
         {
-            return $"Die Samplerate muss eine ganze Zahl zwischen {MinSampleRate} und {MaxSampleRate} Hz sein.";
+            return L.F("Die Samplerate muss eine ganze Zahl zwischen {0} und {1} Hz sein.", MinSampleRate, MaxSampleRate);
         }
 
         return null;
@@ -156,7 +157,7 @@ public sealed partial class ExportViewModel : ObservableObject
     {
         if (Validate(out var rate) is { } problem)
         {
-            _dialogs.Error(problem, "Exportieren");
+            _dialogs.Error(problem, L.T("Exportieren"));
             return;
         }
 
@@ -164,18 +165,14 @@ public sealed partial class ExportViewModel : ObservableObject
         if (IsVideo && (ffmpeg = FfmpegLocator.Find(FfmpegPath)) is null)
         {
             _dialogs.Error(
-                "Für den Video-Export wird ffmpeg benötigt, es wurde aber nicht gefunden.\n\n"
-                + "1. ffmpeg für Windows herunterladen (z. B. über ffmpeg.org → Download → Windows builds).\n"
-                + "2. Das Archiv entpacken.\n"
-                + "3. Hier im Export-Dialog über „Durchsuchen…“ die Datei bin\\ffmpeg.exe auswählen.\n\n"
-                + "Alternativ ffmpeg.exe neben PhosphorForge.exe legen oder in den PATH aufnehmen.",
-                "ffmpeg fehlt");
+                L.T("Für den Video-Export wird ffmpeg benötigt, es wurde aber nicht gefunden.\n\n1. ffmpeg für Windows herunterladen (z. B. über ffmpeg.org → Download → Windows builds).\n2. Das Archiv entpacken.\n3. Hier im Export-Dialog über „Durchsuchen…“ die Datei bin\\ffmpeg.exe auswählen.\n\nAlternativ ffmpeg.exe neben PhosphorForge.exe legen oder in den PATH aufnehmen."),
+                L.T("ffmpeg fehlt"));
             return;
         }
 
         var ext = IsVideo ? "mp4" : AudioFormatIndex == 1 ? "flac" : "wav";
-        var filter = IsVideo ? "MP4-Video (*.mp4)|*.mp4" : AudioFormatIndex == 1 ? "FLAC-Datei (*.flac)|*.flac" : "WAV-Datei (*.wav)|*.wav";
-        if (_dialogs.SaveFile("Exportieren", filter, $"{_project.Name}.{ext}") is not { } path)
+        var filter = IsVideo ? L.T("MP4-Video (*.mp4)|*.mp4") : AudioFormatIndex == 1 ? L.T("FLAC-Datei (*.flac)|*.flac") : L.T("WAV-Datei (*.wav)|*.wav");
+        if (_dialogs.SaveFile(L.T("Exportieren"), filter, $"{_project.Name}.{ext}") is not { } path)
         {
             return;
         }
@@ -194,7 +191,7 @@ public sealed partial class ExportViewModel : ObservableObject
         var progress = new Progress<double>(p => Progress = p);
         IsBusy = true;
         Progress = 0;
-        StatusText = isVideo ? "Video wird gerendert …" : "Audio wird gerendert …";
+        StatusText = isVideo ? L.T("Video wird gerendert …") : L.T("Audio wird gerendert …");
         var started = DateTime.UtcNow;
         try
         {
@@ -216,21 +213,21 @@ public sealed partial class ExportViewModel : ObservableObject
 
             var took = DateTime.UtcNow - started;
             Progress = 1;
-            StatusText = $"Fertig: {Path.GetFileName(path)} ({took.TotalSeconds:0.0} s)";
+            StatusText = L.F("Fertig: {0} ({1:0.0} s)", Path.GetFileName(path), took.TotalSeconds);
             _log.Info("Export fertig: {Path} ({Seconds:0.0} s Material in {Took:0.0} s)", path, seconds, took.TotalSeconds);
         }
         catch (OperationCanceledException)
         {
             Progress = 0;
-            StatusText = "Export abgebrochen.";
+            StatusText = L.T("Export abgebrochen.");
             _log.Info("Export abgebrochen: {Path}", path);
         }
         catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or ArgumentOutOfRangeException or InvalidDataException)
         {
             Progress = 0;
-            StatusText = "Export fehlgeschlagen.";
+            StatusText = L.T("Export fehlgeschlagen.");
             _log.Warn("Export fehlgeschlagen ({Path}): {Message}", path, ex.Message);
-            _dialogs.Error($"Der Export ist fehlgeschlagen:\n{ex.Message}", "Exportieren");
+            _dialogs.Error(L.F("Der Export ist fehlgeschlagen:\n{0}", ex.Message), L.T("Exportieren"));
         }
         finally
         {

@@ -1,3 +1,4 @@
+using PhosphorForge.Core.Localization;
 using System.Numerics;
 
 namespace PhosphorForge.Core.Shapes;
@@ -14,6 +15,13 @@ public sealed record ParamDescriptor(
     string Group = "Form",
     IReadOnlyList<string>? Choices = null)
 {
+    /// <summary>Anzeigename in der eingestellten Sprache.</summary>
+    public string Label => L.T(DisplayName);
+
+    public string GroupTitle => L.T(Group);
+
+    public IReadOnlyList<string>? ChoiceTitles => Choices?.Select(L.T).ToArray();
+
     public double Clamp(double v) => double.IsFinite(v) ? Math.Clamp(IsInteger ? Math.Round(v) : v, Min, Max) : Default;
 
     /// <summary>Auswahlparameter: ganzzahlig 0..Choices.Count-1, im Inspector als Liste.</summary>
@@ -31,7 +39,10 @@ public enum TextParamKind
 }
 
 /// <summary>Beschreibt einen Text-Parameter (Formel, Schrifttext).</summary>
-public sealed record TextParamDescriptor(string Key, string DisplayName, string Default, TextParamKind Kind = TextParamKind.Text);
+public sealed record TextParamDescriptor(string Key, string DisplayName, string Default, TextParamKind Kind = TextParamKind.Text)
+{
+    public string Label => L.T(DisplayName);
+}
 
 /// <summary>
 /// Eine Shape in einer Szene: Typ + Parameterwerte. Reines Datenobjekt (serialisierbar, UI-frei).

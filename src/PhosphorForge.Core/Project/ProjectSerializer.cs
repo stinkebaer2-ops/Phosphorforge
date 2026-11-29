@@ -5,6 +5,7 @@ using System.Text.Json.Nodes;
 using System.Text.Json.Serialization;
 using PhosphorForge.Core.Effects;
 using PhosphorForge.Core.Shapes;
+using PhosphorForge.Core.Localization;
 
 namespace PhosphorForge.Core.Project;
 
@@ -51,12 +52,12 @@ public static class ProjectSerializer
         }
         catch (JsonException ex)
         {
-            throw new InvalidDataException($"Die Projektdaten sind beschädigt: {ex.Message}", ex);
+            throw new InvalidDataException(L.F("Die Projektdaten sind beschädigt: {0}", ex.Message), ex);
         }
 
         if (node is not JsonObject root)
         {
-            throw new InvalidDataException("Die Projektdaten sind beschädigt (kein JSON-Objekt).");
+            throw new InvalidDataException(L.T("Die Projektdaten sind beschädigt (kein JSON-Objekt)."));
         }
 
         return FromNode(root, null, warnings);
@@ -118,12 +119,12 @@ public static class ProjectSerializer
         }
         catch (InvalidDataException ex)
         {
-            throw new InvalidDataException("Die Datei ist kein PhosphorForge-Projekt (kein gültiges ZIP-Archiv).", ex);
+            throw new InvalidDataException(L.T("Die Datei ist kein PhosphorForge-Projekt (kein gültiges ZIP-Archiv)."), ex);
         }
 
         using (zip)
         {
-            var entry = zip.GetEntry(ProjectEntry) ?? throw new InvalidDataException($"Im Projekt fehlt „{ProjectEntry}“.");
+            var entry = zip.GetEntry(ProjectEntry) ?? throw new InvalidDataException(L.F("Im Projekt fehlt „{0}“.", ProjectEntry));
             JsonNode? node;
             try
             {
@@ -131,12 +132,12 @@ public static class ProjectSerializer
             }
             catch (JsonException ex)
             {
-                throw new InvalidDataException($"„{ProjectEntry}“ ist beschädigt: {ex.Message}", ex);
+                throw new InvalidDataException(L.F("„{0}“ ist beschädigt: {1}", ProjectEntry, ex.Message), ex);
             }
 
             if (node is not JsonObject root)
             {
-                throw new InvalidDataException($"„{ProjectEntry}“ ist beschädigt (kein JSON-Objekt).");
+                throw new InvalidDataException(L.F("„{0}“ ist beschädigt (kein JSON-Objekt).", ProjectEntry));
             }
 
             var doc = FromNode(root, zip, warnings);
@@ -148,7 +149,7 @@ public static class ProjectSerializer
                 }
                 else
                 {
-                    warnings?.Add($"Die Audiodatei „{track.FileName}“ fehlt im Projekt.");
+                    warnings?.Add(L.F("Die Audiodatei „{0}“ fehlt im Projekt.", track.FileName));
                     doc.AudioTrack = null;
                 }
             }
@@ -185,10 +186,10 @@ public static class ProjectSerializer
         }
         catch (JsonException ex)
         {
-            throw new InvalidDataException($"Die Projektdaten passen nicht zum erwarteten Aufbau: {ex.Message}", ex);
+            throw new InvalidDataException(L.F("Die Projektdaten passen nicht zum erwarteten Aufbau: {0}", ex.Message), ex);
         }
 
-        return Normalize(doc ?? throw new InvalidDataException("Die Projektdaten sind leer."), warnings);
+        return Normalize(doc ?? throw new InvalidDataException(L.T("Die Projektdaten sind leer.")), warnings);
     }
 
     /// <summary>Fehlende Teile ergänzen, unbekannte Shape- und Effekttypen (z. B. aus neueren Versionen) entfernen.</summary>
@@ -239,7 +240,7 @@ public static class ProjectSerializer
 
             if (!ShapeRegistry.TryGet(s.TypeId ?? string.Empty, out _))
             {
-                warnings?.Add($"Shape „{s.Name}“ hat einen unbekannten Typ ({s.TypeId}) und wurde übersprungen.");
+                warnings?.Add(L.F("Shape „{0}“ hat einen unbekannten Typ ({1}) und wurde übersprungen.", s.Name, s.TypeId));
                 continue;
             }
 
@@ -265,7 +266,7 @@ public static class ProjectSerializer
 
             if (!EffectRegistry.TryGet(e.TypeId ?? string.Empty, out var type) || (master ? !type.ForMaster : !type.ForShapes))
             {
-                warnings?.Add($"Effekt „{e.TypeId}“ ({owner}) ist hier nicht verfügbar und wurde übersprungen.");
+                warnings?.Add(L.F("Effekt „{0}“ ({1}) ist hier nicht verfügbar und wurde übersprungen.", e.TypeId, owner));
                 continue;
             }
 
@@ -322,7 +323,7 @@ public static class ProjectSerializer
                     }
                     else
                     {
-                        warnings?.Add($"Eingebettete Datei „{name}“ fehlt im Projekt.");
+                        warnings?.Add(L.F("Eingebettete Datei „{0}“ fehlt im Projekt.", name));
                         texts.Remove(key);
                     }
                 }
@@ -353,7 +354,7 @@ public static class ProjectSerializer
     {
         if (entry.Length > MaxEntryBytes)
         {
-            throw new InvalidDataException($"„{entry.FullName}“ ist zu groß ({entry.Length / (1024 * 1024)} MB).");
+            throw new InvalidDataException(L.F("„{0}“ ist zu groß ({1} MB).", entry.FullName, entry.Length / (1024 * 1024)));
         }
 
         using var s = entry.Open();
@@ -365,7 +366,7 @@ public static class ProjectSerializer
             ms.Write(buffer, 0, n);
             if (ms.Length > MaxEntryBytes)
             {
-                throw new InvalidDataException($"„{entry.FullName}“ ist zu groß.");
+                throw new InvalidDataException(L.F("„{0}“ ist zu groß.", entry.FullName));
             }
         }
 
@@ -393,19 +394,19 @@ public static class ProjectMigrations
         if (version > target)
         {
             throw new InvalidDataException(
-                $"Das Projekt wurde mit einer neueren PhosphorForge-Version gespeichert (Format {version}, unterstützt bis {target}). Bitte das Programm aktualisieren.");
+                L.F("Das Projekt wurde mit einer neueren PhosphorForge-Version gespeichert (Format {0}, unterstützt bis {1}). Bitte das Programm aktualisieren.", version, target));
         }
 
         if (version < 1)
         {
-            throw new InvalidDataException($"Unbekannte Formatversion {version}.");
+            throw new InvalidDataException(L.F("Unbekannte Formatversion {0}.", version));
         }
 
         for (var v = version; v < target; v++)
         {
             if (!steps.TryGetValue(v, out var step))
             {
-                throw new InvalidDataException($"Für Formatversion {v} gibt es keine Migration.");
+                throw new InvalidDataException(L.F("Für Formatversion {0} gibt es keine Migration.", v));
             }
 
             step(root);
