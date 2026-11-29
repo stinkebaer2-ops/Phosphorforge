@@ -22,8 +22,9 @@ public static class BuiltinEffects
 
     internal static void Rotate(ref float x, ref float y, double radians)
     {
-        var c = (float)Math.Cos(radians);
-        var s = (float)Math.Sin(radians);
+        Dsp.FastMath.SinCos(radians, out var sd, out var cd);
+        var c = (float)cd;
+        var s = (float)sd;
         var nx = (x * c) - (y * s);
         y = (x * s) + (y * c);
         x = nx;
@@ -55,7 +56,7 @@ internal sealed class SpinEffect : EffectType
         public override void Process(ref float x, ref float y, int copy, ref readonly SampleContext c)
         {
             var a = _angle + (_speed * c.Time);
-            BuiltinEffects.Rotate(ref x, ref y, a % Math.Tau);
+            BuiltinEffects.Rotate(ref x, ref y, a);
         }
     }
 }
@@ -80,11 +81,19 @@ internal sealed class TwistEffect : EffectType
     private sealed class Processor(double amount, double speed) : EffectProcessor
     {
         private readonly double _amount = amount * Math.PI / 180;
+        private double _kTime = double.NaN;
+        private double _k = 1;
 
         public override void Process(ref float x, ref float y, int copy, ref readonly SampleContext c)
         {
             var r = Math.Sqrt((x * x) + (y * y));
-            var k = speed > 0 ? Math.Sin(Math.Tau * speed * c.Time) : 1;
+            if (speed > 0 && c.Time != _kTime)
+            {
+                _k = Dsp.FastMath.SinTurns(speed * c.Time); // gleiche Zeit für alle Stimmen: einmal rechnen
+                _kTime = c.Time;
+            }
+
+            var k = _k;
             BuiltinEffects.Rotate(ref x, ref y, _amount * r * k);
         }
     }
@@ -117,12 +126,12 @@ internal sealed class WaveEffect : EffectType
             var t = speed * c.Time;
             if (axis != 1)
             {
-                y += (float)(amount * Math.Sin(Math.Tau * ((frequency * x * 0.5) + t)));
+                y += (float)(amount * Dsp.FastMath.SinTurns((frequency * x * 0.5) + t));
             }
 
             if (axis != 0)
             {
-                x += (float)(amount * Math.Sin(Math.Tau * ((frequency * y * 0.5) + t + 0.25)));
+                x += (float)(amount * Dsp.FastMath.SinTurns((frequency * y * 0.5) + t + 0.25));
             }
         }
     }
@@ -151,7 +160,8 @@ internal sealed class KaleidoscopeEffect : EffectType
 
     private sealed class Processor(int copies, bool mirror, double offset) : EffectProcessor
     {
-        private readonly double _step = Math.Tau / copies;
+        private readonly float[] _cos = [.. Enumerable.Range(0, copies).Select(i => (float)Math.Cos(i * Math.Tau / copies))];
+        private readonly float[] _sin = [.. Enumerable.Range(0, copies).Select(i => (float)Math.Sin(i * Math.Tau / copies))];
 
         public override bool RemapsPhase => true;
 
@@ -170,7 +180,10 @@ internal sealed class KaleidoscopeEffect : EffectType
             }
 
             y += (float)offset;
-            BuiltinEffects.Rotate(ref x, ref y, copy * _step);
+            var k = (uint)copy < (uint)_cos.Length ? copy : 0;
+            var rc = _cos[k];
+            var rs = _sin[k];
+            (x, y) = ((x * rc) - (y * rs), (x * rs) + (y * rc));
         }
     }
 }
@@ -260,7 +273,7 @@ internal sealed class SaturationEffect : EffectType
 
     private sealed class Processor(float drive, bool fold) : EffectProcessor
     {
-        private readonly float _norm = 1f / MathF.Tanh(drive);
+        private readonly float _norm = 1f / Dsp.FastMath.Tanh(drive);
 
         public override void Process(ref float x, ref float y, int copy, ref readonly SampleContext c)
         {
@@ -271,8 +284,8 @@ internal sealed class SaturationEffect : EffectType
             }
             else
             {
-                x = MathF.Tanh(x * drive) * _norm;
-                y = MathF.Tanh(y * drive) * _norm;
+                x = Dsp.FastMath.Tanh(x * drive) * _norm;
+                y = Dsp.FastMath.Tanh(y * drive) * _norm;
             }
         }
 

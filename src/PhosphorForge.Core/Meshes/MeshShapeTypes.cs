@@ -183,6 +183,9 @@ public sealed class MeshPart : ScenePart
 {
     public const int DefaultLutSize = 1 << 14;
 
+    /// <summary>Aktualisierungen der Drehmatrix pro Sekunde.</summary>
+    public const double RotationRate = 4000;
+
     private readonly Vector3[] _lut;
     private readonly MeshShapeTypeBase.View _view;
     private readonly Matrix3x2 _m;
@@ -192,7 +195,7 @@ public sealed class MeshPart : ScenePart
     private readonly Matrix4x4 _staticRotation;
 
     // Nur vom Audio-Thread benutzt: Drehmatrix wird je Zeitpunkt einmal berechnet.
-    private double _cachedTime = double.NaN;
+    private double _cachedTime = double.NaN; // Index des Drehschritts
     private Matrix4x4 _cachedRotation;
 
     public MeshPart(Vector3[] lut, MeshShapeTypeBase.View view, Matrix3x2 transform, double traceStart, double traceEnd)
@@ -230,15 +233,18 @@ public sealed class MeshPart : ScenePart
         {
             rot = _staticRotation;
         }
-        else if (context.Time == _cachedTime)
-        {
-            rot = _cachedRotation;
-        }
         else
         {
-            rot = _view.RotationAt(context.Time);
-            _cachedRotation = rot;
-            _cachedTime = context.Time;
+            // Drehung in 0,25-ms-Schritten (4 kHz): bei 720 °/s höchstens 0,18° je Schritt – unsichtbar,
+            // spart aber die Matrix je Sample (Stimmen und Oversampling teilen sich denselben Schritt).
+            var step = Math.Floor(context.Time * RotationRate);
+            if (step != _cachedTime)
+            {
+                _cachedRotation = _view.RotationAt(step / RotationRate);
+                _cachedTime = step;
+            }
+
+            rot = _cachedRotation;
         }
 
         var q = Project(Vector3.Transform(p, rot), _view.Size, _view.Perspective);

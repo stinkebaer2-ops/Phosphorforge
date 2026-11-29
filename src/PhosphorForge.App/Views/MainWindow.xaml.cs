@@ -429,6 +429,44 @@ public partial class MainWindow : Window
             MessageBoxButton.OK,
             MessageBoxImage.Information);
 
+    /// <summary>Lasttest der Spezifikation (8 Stimmen, 10 Effekte, 96 kHz, 256 Samples) auf diesem Rechner.</summary>
+    private async void OnBenchmarkClick(object sender, RoutedEventArgs e)
+    {
+        if (!UserConfirmsBenchmark())
+        {
+            return;
+        }
+
+        var previous = Cursor;
+        Cursor = Cursors.Wait;
+        IsEnabled = false;
+        try
+        {
+            var r = await Task.Run(() => PhosphorForge.Core.Rendering.EngineBenchmark.Run(PhosphorForge.Core.Rendering.EngineBenchmark.StressProject()));
+            var passed = r.MeanLoad < PhosphorForge.Core.Rendering.EngineBenchmark.TargetLoad && r.OverloadedBlocks == 0;
+            MessageBox.Show(
+                this,
+                L.F("8 Stimmen, 10 Effekte, {0} kHz, Puffer {1} Samples:\n\nDurchschnitt: {2:0.0} %\nSpitze (99,9 %): {3:0.0} %\nBlöcke über dem Zeitbudget: {4} von {5}\n\nZiel: unter {6:0} % im Durchschnitt, keine Aussetzer.", r.SampleRate / 1000, r.BlockSize, r.MeanLoad * 100, r.P999Load * 100, r.OverloadedBlocks, r.Blocks, PhosphorForge.Core.Rendering.EngineBenchmark.TargetLoad * 100)
+                    + "\n\n" + (passed ? L.T("✓ Ziel erreicht.") : L.T("✗ Ziel nicht erreicht. Tipp: Oversampling verringern oder einen größeren Puffer wählen.")),
+                L.T("Leistungstest"),
+                MessageBoxButton.OK,
+                passed ? MessageBoxImage.Information : MessageBoxImage.Warning);
+        }
+        finally
+        {
+            IsEnabled = true;
+            Cursor = previous;
+        }
+    }
+
+    private bool UserConfirmsBenchmark() =>
+        MessageBox.Show(
+            this,
+            L.T("Der Leistungstest rechnet etwa 5 Sekunden lang ein anspruchsvolles Testprojekt durch und misst, wie viel Rechenzeit die Klang-Engine braucht. Die laufende Ausgabe wird dabei nicht verändert.\n\nJetzt starten?"),
+            L.T("Leistungstest"),
+            MessageBoxButton.YesNo,
+            MessageBoxImage.Question) == MessageBoxResult.Yes;
+
     /// <summary>Fensterzustand vor dem Vollbild.</summary>
     private sealed record FullscreenState(WindowStyle Style, ResizeMode Resize, WindowState State, Rect Bounds);
 }

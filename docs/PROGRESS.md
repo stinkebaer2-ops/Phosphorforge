@@ -119,7 +119,14 @@ Diese Punkte sind pro Meilenstein unter „Auf Windows prüfen“ gelistet.
   - [x] Preset-Namen, Kategorien, Beschreibungen, Tags und Demo-Namen übersetzt
   - Verifiziert (Linux): Build 0 Warnungen, 302 Tests grün; alle Presets und Demos offline gerendert und als XY-Bild begutachtet
   - **Auf Windows prüfen:** Klang und Bild jedes Presets am echten Gerät
-- [ ] **M15** Performance, Stresstests, Fehlerbehandlung, Golden-Tests
+- [x] **M15** Performance, Stresstests, Fehlerbehandlung, Golden-Tests
+  - [x] Lasttest nach Spezifikation (8 Stimmen, 10 Effekte, 96 kHz, Puffer 256) als Test und als „Hilfe → Leistungstest“ in der App
+  - [x] Engine optimiert (schnelles sin/cos/tanh, geteilte 3D-Drehung): 26 % → ca. 20 % auf der Build-Maschine, 0 Allokationen, keine Aussetzer
+  - [x] Golden-Tests: 8 Referenz-WAVs (Presets + Demo)
+  - [x] Stresstests: Zufallsprojekte mit Extremwerten, NaN/∞-Formeln, Befehlsflut aus 4 Threads, schnelle Szenenwechsel
+  - [x] Fehler im Audio-Thread → Stille + Protokoll statt Absturz; globale Fehlerbehandlung (seit M1) bleibt
+  - Verifiziert (Linux): Build 0 Warnungen, 334 Tests grün
+  - **Auf Windows prüfen:** „Hilfe → Leistungstest“ muss „Ziel erreicht“ (unter 15 %) melden
 - [ ] **M16** Installer, Icon, Doku, Release-Build
 
 ## Log
@@ -138,3 +145,4 @@ Diese Punkte sind pro Meilenstein unter „Auf Windows prüfen“ gelistet.
 - 2026-11-29: M12 abgeschlossen (273 Tests grün).
 - 2026-11-29: M13 abgeschlossen (277 Tests grün).
 - 2026-11-29: M14 abgeschlossen (302 Tests grün).
+- 2026-11-29: M15 abgeschlossen (334 Tests grün).

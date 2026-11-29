@@ -331,8 +331,9 @@ public sealed class CompiledShapeScene : CompiledScene
                     var px = (x - pv.X) * (float)(1 + sx);
                     var py = (y - pv.Y) * (float)(1 + sy);
                     var a = rot * (Math.PI / 180);
-                    var c = (float)Math.Cos(a);
-                    var s = (float)Math.Sin(a);
+                    Dsp.FastMath.SinCos(a, out var sa, out var ca);
+                    var c = (float)ca;
+                    var s = (float)sa;
                     x = pv.X + ((px * c) - (py * s));
                     y = pv.Y + ((px * s) + (py * c));
                 }

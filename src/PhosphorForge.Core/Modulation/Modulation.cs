@@ -171,7 +171,7 @@ public struct Lfo
         ph -= Math.Floor(ph);
         double v = Shape switch
         {
-            LfoShape.Sine => Math.Sin(ph * Math.Tau),
+            LfoShape.Sine => Dsp.FastMath.SinTurns(ph),
             LfoShape.Triangle => ph < 0.25 ? ph * 4 : (ph < 0.75 ? 2 - (ph * 4) : (ph * 4) - 4),
             LfoShape.SawUp => (ph * 2) - 1,
             LfoShape.SawDown => 1 - (ph * 2),

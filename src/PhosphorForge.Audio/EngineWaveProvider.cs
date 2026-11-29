@@ -12,6 +12,7 @@ public sealed class EngineWaveProvider : IWaveProvider
 {
     private readonly SignalEngine _engine;
     private bool _threadPrepared;
+    private bool _faulted;
 
     public EngineWaveProvider(SignalEngine engine, int sampleRate)
     {
@@ -20,6 +21,12 @@ public sealed class EngineWaveProvider : IWaveProvider
     }
 
     public WaveFormat WaveFormat { get; }
+
+    /// <summary>
+    /// Ein Fehler beim Rendern (Audio-Thread). Wird einmal je Fehlerserie gemeldet; bis zum nächsten
+    /// erfolgreichen Block wird Stille ausgegeben. Der Prozess stürzt nie im Audio-Thread ab.
+    /// </summary>
+    public event Action<Exception>? RenderFailed;
 
     public int Read(byte[] buffer, int offset, int count)
     {
@@ -32,7 +39,21 @@ public sealed class EngineWaveProvider : IWaveProvider
         // Nur ganze Stereo-Frames (8 Byte) rendern; Rest mit Stille füllen.
         var frameBytes = count & ~7;
         var floats = MemoryMarshal.Cast<byte, float>(buffer.AsSpan(offset, frameBytes));
-        _engine.Render(floats);
+        try
+        {
+            _engine.Render(floats);
+            _faulted = false;
+        }
+        catch (Exception ex)
+        {
+            // Ein unbehandelter Fehler hier würde den ganzen Prozess beenden (NAudio-Thread).
+            floats.Clear();
+            if (!_faulted)
+            {
+                _faulted = true;
+                RenderFailed?.Invoke(ex);
+            }
+        }
         if (frameBytes < count)
         {
             buffer.AsSpan(offset + frameBytes, count - frameBytes).Clear();

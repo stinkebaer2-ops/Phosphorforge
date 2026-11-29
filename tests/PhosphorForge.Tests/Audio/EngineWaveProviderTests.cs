@@ -36,3 +36,49 @@ public class EngineWaveProviderTests
         buffer.AsSpan(8 + (8 * 64), 3).ToArray().Should().OnlyContain(b => b == 0, "angebrochene Frames werden mit Stille gefüllt");
     }
 }
+
+public class EngineWaveProviderFaultTests
+{
+    private sealed class ThrowingScene : CompiledScene
+    {
+        public bool Throw { get; set; } = true;
+
+        public override void Sample(double phase, ref readonly SampleContext context, out float x, out float y)
+        {
+            if (Throw)
+            {
+                throw new InvalidOperationException("Testfehler");
+            }
+
+            x = 0.5f;
+            y = 0.5f;
+        }
+    }
+
+    [Fact]
+    public void Render_errors_become_silence_and_are_reported_once()
+    {
+        var engine = new SignalEngine();
+        var scene = new ThrowingScene();
+        engine.SetScene(scene);
+        engine.SetImmediate(EngineParam.Oversampling, 1);
+        var provider = new EngineWaveProvider(engine, 48000);
+        var reports = new List<Exception>();
+        provider.RenderFailed += reports.Add;
+
+        var buffer = new byte[8 * 128];
+        buffer.AsSpan().Fill(0x7F);
+        provider.Read(buffer, 0, buffer.Length).Should().Be(buffer.Length);
+        provider.Read(buffer, 0, buffer.Length);
+        buffer.Should().OnlyContain(b => b == 0);
+        reports.Should().ContainSingle().Which.Message.Should().Be("Testfehler");
+
+        scene.Throw = false;
+        for (var i = 0; i < 20; i++)
+        {
+            provider.Read(buffer, 0, buffer.Length);
+        }
+
+        MemoryMarshal.Cast<byte, float>(buffer).ToArray().Should().Contain(v => v != 0, "nach dem Fehler läuft die Ausgabe weiter");
+    }
+}

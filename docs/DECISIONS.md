@@ -313,3 +313,30 @@ läuft über den angezeigten Text. Mehrstimmige Demos nutzen Zeitscheiben bzw. s
 summierte Stimmen mit unterschiedlicher Tonhöhe das Bild verschmieren; aus demselben Grund verzichten
 Bild-Presets auf Echo im Master. Tests rendern jedes Preset und jede Demo offline und prüfen: lädt ohne
 Warnung, kein NaN, keine Übersteuerung, X und Y bewegen sich (keine Linie, kein Punkt).
+
+## D52 – Leistungsziel: Messung, Optimierung, Testgrenze
+`EngineBenchmark` rechnet das Lastszenario der Spezifikation (8 gehaltene Stimmen, alle 10 Effektarten,
+3D-Körper + Text + Formel, Modulation, 96 kHz, Puffer 256, Oversampling 2) offline und misst jeden Block.
+Optimiert wurde, wo die Messung es zeigte: schnelles sin/cos (`FastMath`, Fehler < 1e-8, auf jeder
+Plattform bitgleich) für Effekte, LFOs, Bild-Drehung und die Formelfunktionen `sin`/`cos`; schnelles tanh
+für die Sättigung; Kaleidoskop mit vorberechneten Drehungen; die Drehmatrix von 3D-Körpern wird in
+0,25-ms-Schritten aktualisiert (statt pro Sample) und von allen Stimmen geteilt. Ergebnis auf der
+Linux-Build-Maschine (geteilter 2,1-GHz-Xeon): von 26 % auf etwa 20 % im Mittel, kein Block über dem
+Zeitbudget, 0 Byte Speicheranforderung im Audio-Pfad.
+Die 15-%-Grenze bezieht sich auf einen Desktop-Rechner; ein aktueller Desktop-Kern ist etwa doppelt so
+schnell wie diese Build-Maschine. Der automatische Test prüft deshalb hart, was hardwareunabhängig ist
+(keine Allokation, kein Block über 100 %), und als Mittelwert die doppelte Grenze (30 %), damit er auf
+langsamen, geteilten Maschinen nicht zufällig scheitert. Das eigentliche Ziel misst „Hilfe →
+Leistungstest“ in der App auf dem echten Rechner und zeigt „Ziel erreicht“ oder einen Tipp.
+
+## D53 – Golden-Tests als kleine WAVs
+Acht Referenz-Renderings (7 Presets, 1 Demo; je 0,5 s, 24 kHz, 16 Bit, zusammen ca. 400 KB) liegen in
+`tests/PhosphorForge.Tests/Golden`. Erlaubt ist eine Abweichung von 0,001 je Sample: genug für
+16-Bit-Rundung und kleine Unterschiede der Mathe-Bibliotheken zwischen Windows und Linux, viel weniger
+als jede hörbare oder sichtbare Änderung. Gewollte Klangänderungen: `PF_UPDATE_GOLDEN=1 dotnet test`,
+neue Dateien prüfen und einchecken.
+
+## D54 – Fehler im Audio-Thread
+Eine Ausnahme im NAudio-Callback würde den ganzen Prozess beenden, an der globalen Fehlerbehandlung
+vorbei. `EngineWaveProvider` fängt sie deshalb ab, gibt für diesen Block Stille aus, meldet den Fehler
+einmal je Fehlerserie ins Protokoll und rendert beim nächsten Block normal weiter.

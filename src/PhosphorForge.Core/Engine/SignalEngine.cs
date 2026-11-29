@@ -343,8 +343,9 @@ public sealed class SignalEngine
             {
                 var a = mRot * (Math.PI / 180);
                 var sc = 1 + mScale;
-                var c = (float)(Math.Cos(a) * sc);
-                var s = (float)(Math.Sin(a) * sc);
+                Dsp.FastMath.SinCos(a, out var sa, out var ca);
+                var c = (float)(ca * sc);
+                var s = (float)(sa * sc);
                 (x, y) = ((x * c) - (y * s), (x * s) + (y * c));
             }
 

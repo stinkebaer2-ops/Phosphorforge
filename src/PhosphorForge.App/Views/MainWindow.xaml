@@ -144,6 +144,7 @@
             <MenuItem Header="{l:Tr '_Hilfe'}">
                 <MenuItem Header="{l:Tr '_Tastenkürzel'}" InputGestureText="F1" Click="OnShortcutsClick" />
                 <MenuItem Header="{l:Tr '_Startbildschirm'}" Click="OnWelcomeClick" />
+                <MenuItem Header="{l:Tr '_Leistungstest …'}" Click="OnBenchmarkClick" />
                 <Separator />
                 <MenuItem Header="{l:Tr '_Über PhosphorForge'}" Click="OnAboutClick" />
             </MenuItem>

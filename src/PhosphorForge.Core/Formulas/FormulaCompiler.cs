@@ -274,8 +274,8 @@ public static partial class FormulaCompiler
 
             return name switch
             {
-                "sin" => MathCall(nameof(Math.Sin), a),
-                "cos" => MathCall(nameof(Math.Cos), a),
+                "sin" => Linq.Expression.Call(typeof(Dsp.FastMath).GetMethod(nameof(Dsp.FastMath.Sin))!, a),
+                "cos" => Linq.Expression.Call(typeof(Dsp.FastMath).GetMethod(nameof(Dsp.FastMath.Cos))!, a),
                 "tan" => MathCall(nameof(Math.Tan), a),
                 "asin" => MathCall(nameof(Math.Asin), a),
                 "acos" => MathCall(nameof(Math.Acos), a),

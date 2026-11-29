@@ -149,6 +149,7 @@ public sealed class WasapiOutputService : IAudioOutputService
 
             _engine.Prepare(rate);
             var provider = new EngineWaveProvider(_engine, rate);
+            provider.RenderFailed += ex => _log.Error(ex, "Fehler in der Klang-Engine – Block durch Stille ersetzt");
             var shareMode = settings.Exclusive ? AudioClientShareMode.Exclusive : AudioClientShareMode.Shared;
             var output = new WasapiOut(_device, shareMode, useEventSync: true, latency: latencyMs);
             var generation = ++_generation;
