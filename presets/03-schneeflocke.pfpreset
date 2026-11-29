@@ -1,0 +1,244 @@
+{
+  "formatVersion": 1,
+  "kind": "Scene",
+  "name": "Schneeflocke",
+  "category": "Geometrie",
+  "tags": [
+    "Winter",
+    "Kristall",
+    "Symmetrie"
+  ],
+  "author": "PhosphorForge",
+  "description": "Sechsstrahliger Eiskristall aus gespiegelten Linien, der sich langsam dreht.",
+  "shape": null,
+  "project": {
+    "formatVersion": 1,
+    "appVersion": "0.1.0",
+    "name": "Schneeflocke",
+    "scene": {
+      "id": "58d7d9e6-83bd-4ff5-b161-ee3af1877802",
+      "name": "Schneeflocke",
+      "shapes": [
+        {
+          "id": "13ddc17c-8fbd-4da9-909a-614dd556cd5d",
+          "typeId": "line",
+          "name": "Arm",
+          "enabled": true,
+          "values": {
+            "x1": 0,
+            "y1": 0.12,
+            "x2": 0,
+            "y2": 0.88
+          },
+          "texts": {},
+          "effects": [
+            {
+              "id": "90e48f64-1537-4ca7-8f86-1450d9d35e18",
+              "typeId": "kaleido",
+              "bypass": false,
+              "values": {
+                "copies": 6,
+                "mirror": 1,
+                "offset": 0.55
+              }
+            }
+          ]
+        },
+        {
+          "id": "f72410fd-c9cc-4d8d-b9f5-fe56d59302d8",
+          "typeId": "line",
+          "name": "Zweig au\u00DFen",
+          "enabled": true,
+          "values": {
+            "x1": 0,
+            "y1": 0.62,
+            "x2": 0.2,
+            "y2": 0.8
+          },
+          "texts": {},
+          "effects": [
+            {
+              "id": "4131f2c5-9e0d-437e-b019-860d3ee39ca0",
+              "typeId": "kaleido",
+              "bypass": false,
+              "values": {
+                "copies": 6,
+                "mirror": 1,
+                "offset": 0
+              }
+            }
+          ]
+        },
+        {
+          "id": "e5553576-57d8-4c2a-ac35-bd921946710f",
+          "typeId": "line",
+          "name": "Zweig innen",
+          "enabled": true,
+          "values": {
+            "x1": 0,
+            "y1": 0.36,
+            "x2": 0.14,
+            "y2": 0.5
+          },
+          "texts": {},
+          "effects": [
+            {
+              "id": "d8e79def-570a-4879-8422-db77265d6705",
+              "typeId": "kaleido",
+              "bypass": false,
+              "values": {
+                "copies": 6,
+                "mirror": 1,
+                "offset": 0
+              }
+            }
+          ]
+        },
+        {
+          "id": "f83dd306-68a7-4f01-9881-04d38f1852ef",
+          "typeId": "polygon",
+          "name": "Mitte",
+          "enabled": true,
+          "values": {
+            "sides": 6,
+            "radius": 0.13,
+            "rotation": 30
+          },
+          "texts": {},
+          "effects": []
+        }
+      ],
+      "render": {
+        "optimizePaths": true,
+        "blankingSpeed": 6,
+        "cornerDwell": 0,
+        "lutSize": 8192
+      }
+    },
+    "signal": {
+      "frequency": 62,
+      "shapeSize": 0.8,
+      "volume": 0.5,
+      "oversampling": 2,
+      "swapXY": false,
+      "invertX": false,
+      "invertY": false,
+      "dcBlocker": true,
+      "limiter": true
+    },
+    "synth": {
+      "drone": true,
+      "voiceLimit": 8,
+      "timeSlice": false,
+      "sliceMs": 2,
+      "attackMs": 5,
+      "decayMs": 200,
+      "sustain": 0.8,
+      "releaseMs": 300,
+      "glideMs": 0,
+      "glideLegato": false,
+      "unison": 1,
+      "unisonDetune": 12,
+      "velocitySensitivity": 0.5,
+      "pitchBendRange": 2
+    },
+    "modulation": {
+      "lfos": [
+        {
+          "shape": "Sine",
+          "rate": 0.08,
+          "phase": 0,
+          "bipolar": true
+        },
+        {
+          "shape": "Sine",
+          "rate": 1,
+          "phase": 0,
+          "bipolar": true
+        },
+        {
+          "shape": "Sine",
+          "rate": 1,
+          "phase": 0,
+          "bipolar": true
+        },
+        {
+          "shape": "Sine",
+          "rate": 1,
+          "phase": 0,
+          "bipolar": true
+        }
+      ],
+      "macros": [
+        {
+          "name": "Makro 1",
+          "value": 0
+        },
+        {
+          "name": "Makro 2",
+          "value": 0
+        },
+        {
+          "name": "Makro 3",
+          "value": 0
+        },
+        {
+          "name": "Makro 4",
+          "value": 0
+        },
+        {
+          "name": "Makro 5",
+          "value": 0
+        },
+        {
+          "name": "Makro 6",
+          "value": 0
+        },
+        {
+          "name": "Makro 7",
+          "value": 0
+        },
+        {
+          "name": "Makro 8",
+          "value": 0
+        }
+      ],
+      "routes": [
+        {
+          "source": "Lfo1",
+          "engine": "Rotation",
+          "shapeId": "00000000-0000-0000-0000-000000000000",
+          "key": null,
+          "amount": 0.17
+        }
+      ],
+      "midiMappings": []
+    },
+    "masterEffects": [],
+    "look": {
+      "lookId": "white",
+      "customColor": "#FF8C3C",
+      "usePhosphor": true,
+      "intensity": 1,
+      "beamWidth": 2.2,
+      "glow": 0.8,
+      "persistenceMs": 90,
+      "zoom": 1,
+      "showGrid": true,
+      "crt": false,
+      "curvature": 0.35,
+      "noise": 0.25
+    },
+    "timeline": {
+      "bpm": 120,
+      "beatsPerBar": 4,
+      "lengthBeats": 32,
+      "loopEnabled": true,
+      "loopStart": 0,
+      "loopEnd": 16,
+      "notes": [],
+      "lanes": []
+    },
+    "audioTrack": null
+  }
+}

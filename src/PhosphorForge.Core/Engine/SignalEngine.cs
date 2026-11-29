@@ -33,6 +33,7 @@ public sealed class SignalEngine
     private double _crossfadeMs = 12;
     private int _oversampling = 2;
     private double _time;
+    private double _clock;
     private SampleContext _context;
     private readonly HalfbandDecimator _decX1 = new();
     private readonly HalfbandDecimator _decY1 = new();
@@ -135,6 +136,12 @@ public sealed class SignalEngine
 
     public int SampleRate => _sampleRate;
 
+    /// <summary>
+    /// Liefert die Ortszeit (Sekunden seit Mitternacht) für die Formelvariable <c>clock</c>; wird einmal pro
+    /// Block gelesen und dann sampleweise fortgeschrieben. Offline-Rendering setzt eine feste Startzeit.
+    /// </summary>
+    public Func<double> ClockSource { get; set; } = static () => DateTime.Now.TimeOfDay.TotalSeconds;
+
     /// <summary>Aktueller Oversampling-Faktor (1, 2, 4).</summary>
     public int Oversampling => _oversampling;
 
@@ -216,6 +223,7 @@ public sealed class SignalEngine
     {
         var start = Stopwatch.GetTimestamp();
         var frames = interleaved.Length >> 1;
+        _clock = ClockSource() % 86400;
 
         DrainCommands();
         var pending = Interlocked.Exchange(ref _pendingScene, null);
@@ -483,6 +491,7 @@ public sealed class SignalEngine
     private void Generate(double droneFreq, double droneAmp, double droneNote, double invInternalRate, out float x, out float y)
     {
         _context.Time = _time;
+        _context.Clock = _clock;
         var voices = _voiceArray;
         var unison = _synth.Unison;
         var invUnison = 1f / unison;
@@ -606,6 +615,7 @@ public sealed class SignalEngine
         }
 
         _time += invInternalRate;
+        _clock += invInternalRate;
     }
 
     private double SlotAmplitude(int slot, double droneAmp) => slot == 0 ? droneAmp : _voiceArray[slot - 1].Amplitude;

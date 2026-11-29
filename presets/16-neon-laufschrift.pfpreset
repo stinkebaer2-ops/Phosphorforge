@@ -1,0 +1,164 @@
+{
+  "formatVersion": 1,
+  "kind": "Scene",
+  "name": "Neon-Text-Laufschrift",
+  "category": "Text",
+  "tags": [
+    "Text",
+    "Neon",
+    "Laufschrift"
+  ],
+  "author": "PhosphorForge",
+  "description": "Leuchtende Laufschrift wie eine Neonreklame. Text im Inspector \u00E4ndern.",
+  "shape": null,
+  "project": {
+    "formatVersion": 1,
+    "appVersion": "0.1.0",
+    "name": "Neon-Text-Laufschrift",
+    "scene": {
+      "id": "e473ca0d-a04e-4572-91f7-d69c942c1f3d",
+      "name": "Neon-Text-Laufschrift",
+      "shapes": [
+        {
+          "id": "9c3c38d6-ab6b-4525-9727-5107b6a03f0b",
+          "typeId": "text",
+          "name": "Laufschrift",
+          "enabled": true,
+          "values": {
+            "size": 0.45,
+            "marquee": 1,
+            "marqueeSpeed": 2.2,
+            "marqueeWidth": 1.8
+          },
+          "texts": {
+            "text": "PHOSPHORFORGE * OSZILLOSKOP-MUSIK *"
+          },
+          "effects": []
+        }
+      ],
+      "render": {
+        "optimizePaths": true,
+        "blankingSpeed": 6,
+        "cornerDwell": 0,
+        "lutSize": 8192
+      }
+    },
+    "signal": {
+      "frequency": 42,
+      "shapeSize": 0.8,
+      "volume": 0.5,
+      "oversampling": 2,
+      "swapXY": false,
+      "invertX": false,
+      "invertY": false,
+      "dcBlocker": true,
+      "limiter": true
+    },
+    "synth": {
+      "drone": true,
+      "voiceLimit": 8,
+      "timeSlice": false,
+      "sliceMs": 2,
+      "attackMs": 5,
+      "decayMs": 200,
+      "sustain": 0.8,
+      "releaseMs": 300,
+      "glideMs": 0,
+      "glideLegato": false,
+      "unison": 1,
+      "unisonDetune": 12,
+      "velocitySensitivity": 0.5,
+      "pitchBendRange": 2
+    },
+    "modulation": {
+      "lfos": [
+        {
+          "shape": "Sine",
+          "rate": 1,
+          "phase": 0,
+          "bipolar": true
+        },
+        {
+          "shape": "Sine",
+          "rate": 1,
+          "phase": 0,
+          "bipolar": true
+        },
+        {
+          "shape": "Sine",
+          "rate": 1,
+          "phase": 0,
+          "bipolar": true
+        },
+        {
+          "shape": "Sine",
+          "rate": 1,
+          "phase": 0,
+          "bipolar": true
+        }
+      ],
+      "macros": [
+        {
+          "name": "Makro 1",
+          "value": 0
+        },
+        {
+          "name": "Makro 2",
+          "value": 0
+        },
+        {
+          "name": "Makro 3",
+          "value": 0
+        },
+        {
+          "name": "Makro 4",
+          "value": 0
+        },
+        {
+          "name": "Makro 5",
+          "value": 0
+        },
+        {
+          "name": "Makro 6",
+          "value": 0
+        },
+        {
+          "name": "Makro 7",
+          "value": 0
+        },
+        {
+          "name": "Makro 8",
+          "value": 0
+        }
+      ],
+      "routes": [],
+      "midiMappings": []
+    },
+    "masterEffects": [],
+    "look": {
+      "lookId": "neon",
+      "customColor": "#FF8C3C",
+      "usePhosphor": true,
+      "intensity": 1,
+      "beamWidth": 2.6,
+      "glow": 1.4,
+      "persistenceMs": 60,
+      "zoom": 1,
+      "showGrid": true,
+      "crt": false,
+      "curvature": 0.35,
+      "noise": 0.25
+    },
+    "timeline": {
+      "bpm": 120,
+      "beatsPerBar": 4,
+      "lengthBeats": 32,
+      "loopEnabled": true,
+      "loopStart": 0,
+      "loopEnd": 16,
+      "notes": [],
+      "lanes": []
+    },
+    "audioTrack": null
+  }
+}

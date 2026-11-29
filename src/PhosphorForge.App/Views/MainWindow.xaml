@@ -408,7 +408,7 @@
                                         </ItemsControl.ItemTemplate>
                                     </ItemsControl>
                                     <TextBlock FontSize="10" TextWrapping="Wrap" Margin="0,4,0,0" Foreground="{StaticResource MutedTextBrush}"
-                                               Text="{l:Tr 't läuft von 0 bis 1. Variablen: time, freq, note, velocity, lfo1–4, env, macro1–8, pi, tau. Funktionen: sin cos tan abs pow sqrt exp log noise saw tri square clamp lerp min max floor frac if.'}">
+                                               Text="{l:Tr 't läuft von 0 bis 1. Variablen: time, freq, note, velocity, lfo1–4, env, macro1–8, clock (Uhrzeit in s), pi, tau. Funktionen: sin cos tan abs pow sqrt exp log noise saw tri square clamp lerp min max floor frac if.'}">
                                         <TextBlock.Style>
                                             <Style TargetType="TextBlock">
                                                 <Setter Property="Visibility" Value="Collapsed" />

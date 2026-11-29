@@ -1,0 +1,163 @@
+{
+  "formatVersion": 1,
+  "kind": "Scene",
+  "name": "Tunnel",
+  "category": "Formeln",
+  "tags": [
+    "Tunnel",
+    "Perspektive",
+    "Formel"
+  ],
+  "author": "PhosphorForge",
+  "description": "Acht Kreise fliegen mit Perspektive auf dich zu \u2013 ein endloser Flug durch einen Tunnel.",
+  "shape": null,
+  "project": {
+    "formatVersion": 1,
+    "appVersion": "0.1.0",
+    "name": "Tunnel",
+    "scene": {
+      "id": "320e1312-5a85-4b44-94cb-2c042ed98b1c",
+      "name": "Tunnel",
+      "shapes": [
+        {
+          "id": "07f9ab97-e1f1-4452-86eb-2807bc7038f0",
+          "typeId": "formula",
+          "name": "Tunnel",
+          "enabled": true,
+          "values": {
+            "resolution": 2048,
+            "closed": 0
+          },
+          "texts": {
+            "x": "(0.04 \u002B 0.96*pow(frac(floor(t*8)/8 \u002B time*0.22), 2))*cos(tau*frac(t*8)) \u002B 0.18*(1 - frac(floor(t*8)/8 \u002B time*0.22))*sin(time*0.7)",
+            "y": "(0.04 \u002B 0.96*pow(frac(floor(t*8)/8 \u002B time*0.22), 2))*sin(tau*frac(t*8)) \u002B 0.14*(1 - frac(floor(t*8)/8 \u002B time*0.22))*cos(time*0.53)"
+          },
+          "effects": []
+        }
+      ],
+      "render": {
+        "optimizePaths": true,
+        "blankingSpeed": 6,
+        "cornerDwell": 0,
+        "lutSize": 8192
+      }
+    },
+    "signal": {
+      "frequency": 55,
+      "shapeSize": 0.8,
+      "volume": 0.5,
+      "oversampling": 2,
+      "swapXY": false,
+      "invertX": false,
+      "invertY": false,
+      "dcBlocker": true,
+      "limiter": true
+    },
+    "synth": {
+      "drone": true,
+      "voiceLimit": 8,
+      "timeSlice": false,
+      "sliceMs": 2,
+      "attackMs": 5,
+      "decayMs": 200,
+      "sustain": 0.8,
+      "releaseMs": 300,
+      "glideMs": 0,
+      "glideLegato": false,
+      "unison": 1,
+      "unisonDetune": 12,
+      "velocitySensitivity": 0.5,
+      "pitchBendRange": 2
+    },
+    "modulation": {
+      "lfos": [
+        {
+          "shape": "Sine",
+          "rate": 1,
+          "phase": 0,
+          "bipolar": true
+        },
+        {
+          "shape": "Sine",
+          "rate": 1,
+          "phase": 0,
+          "bipolar": true
+        },
+        {
+          "shape": "Sine",
+          "rate": 1,
+          "phase": 0,
+          "bipolar": true
+        },
+        {
+          "shape": "Sine",
+          "rate": 1,
+          "phase": 0,
+          "bipolar": true
+        }
+      ],
+      "macros": [
+        {
+          "name": "Makro 1",
+          "value": 0
+        },
+        {
+          "name": "Makro 2",
+          "value": 0
+        },
+        {
+          "name": "Makro 3",
+          "value": 0
+        },
+        {
+          "name": "Makro 4",
+          "value": 0
+        },
+        {
+          "name": "Makro 5",
+          "value": 0
+        },
+        {
+          "name": "Makro 6",
+          "value": 0
+        },
+        {
+          "name": "Makro 7",
+          "value": 0
+        },
+        {
+          "name": "Makro 8",
+          "value": 0
+        }
+      ],
+      "routes": [],
+      "midiMappings": []
+    },
+    "masterEffects": [],
+    "look": {
+      "lookId": "blue",
+      "customColor": "#FF8C3C",
+      "usePhosphor": true,
+      "intensity": 1,
+      "beamWidth": 2.2,
+      "glow": 0.8,
+      "persistenceMs": 45,
+      "zoom": 1,
+      "showGrid": true,
+      "crt": false,
+      "curvature": 0.35,
+      "noise": 0.25
+    },
+    "timeline": {
+      "bpm": 120,
+      "beatsPerBar": 4,
+      "lengthBeats": 32,
+      "loopEnabled": true,
+      "loopStart": 0,
+      "loopEnd": 16,
+      "notes": [],
+      "lanes": []
+    },
+    "audioTrack": null
+  }
+}

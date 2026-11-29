@@ -1,0 +1,196 @@
+{
+  "formatVersion": 1,
+  "kind": "Scene",
+  "name": "Bass-Drone",
+  "category": "Klang",
+  "tags": [
+    "Bass",
+    "Drone",
+    "Ambient"
+  ],
+  "author": "PhosphorForge",
+  "description": "Tiefer, warmer Dauerton (55 Hz) mit sanfter S\u00E4ttigung \u2013 eine dreibl\u00E4ttrige Rose, die langsam kreist.",
+  "shape": null,
+  "project": {
+    "formatVersion": 1,
+    "appVersion": "0.1.0",
+    "name": "Bass-Drone",
+    "scene": {
+      "id": "ed75ceb7-9f0a-42b9-a778-92065053e76c",
+      "name": "Bass-Drone",
+      "shapes": [
+        {
+          "id": "38825260-2c63-4dda-b1e6-ab6d8cd346de",
+          "typeId": "rose",
+          "name": "Drone",
+          "enabled": true,
+          "values": {
+            "n": 3,
+            "d": 1,
+            "radius": 0.88
+          },
+          "texts": {},
+          "effects": [
+            {
+              "id": "8e0fcd01-dd7f-4bb3-bd25-dc0d0a0cd70b",
+              "typeId": "saturate",
+              "bypass": false,
+              "values": {
+                "drive": 3.5,
+                "mode": 0
+              }
+            }
+          ]
+        }
+      ],
+      "render": {
+        "optimizePaths": true,
+        "blankingSpeed": 6,
+        "cornerDwell": 0,
+        "lutSize": 8192
+      }
+    },
+    "signal": {
+      "frequency": 55,
+      "shapeSize": 0.8,
+      "volume": 0.5,
+      "oversampling": 2,
+      "swapXY": false,
+      "invertX": false,
+      "invertY": false,
+      "dcBlocker": true,
+      "limiter": true
+    },
+    "synth": {
+      "drone": true,
+      "voiceLimit": 8,
+      "timeSlice": false,
+      "sliceMs": 2,
+      "attackMs": 5,
+      "decayMs": 200,
+      "sustain": 0.8,
+      "releaseMs": 300,
+      "glideMs": 0,
+      "glideLegato": false,
+      "unison": 2,
+      "unisonDetune": 7,
+      "velocitySensitivity": 0.5,
+      "pitchBendRange": 2
+    },
+    "modulation": {
+      "lfos": [
+        {
+          "shape": "Sine",
+          "rate": 0.04,
+          "phase": 0,
+          "bipolar": true
+        },
+        {
+          "shape": "Triangle",
+          "rate": 0.09,
+          "phase": 0,
+          "bipolar": true
+        },
+        {
+          "shape": "Sine",
+          "rate": 1,
+          "phase": 0,
+          "bipolar": true
+        },
+        {
+          "shape": "Sine",
+          "rate": 1,
+          "phase": 0,
+          "bipolar": true
+        }
+      ],
+      "macros": [
+        {
+          "name": "Makro 1",
+          "value": 0
+        },
+        {
+          "name": "Makro 2",
+          "value": 0
+        },
+        {
+          "name": "Makro 3",
+          "value": 0
+        },
+        {
+          "name": "Makro 4",
+          "value": 0
+        },
+        {
+          "name": "Makro 5",
+          "value": 0
+        },
+        {
+          "name": "Makro 6",
+          "value": 0
+        },
+        {
+          "name": "Makro 7",
+          "value": 0
+        },
+        {
+          "name": "Makro 8",
+          "value": 0
+        }
+      ],
+      "routes": [
+        {
+          "source": "Lfo1",
+          "engine": "Rotation",
+          "shapeId": "00000000-0000-0000-0000-000000000000",
+          "key": null,
+          "amount": 0.25
+        },
+        {
+          "source": "Lfo2",
+          "engine": null,
+          "shapeId": "38825260-2c63-4dda-b1e6-ab6d8cd346de",
+          "key": "scaleX",
+          "amount": 0.1
+        }
+      ],
+      "midiMappings": []
+    },
+    "masterEffects": [
+      {
+        "id": "3674c437-087c-411b-a37f-f501869236c9",
+        "typeId": "lowpass",
+        "bypass": false,
+        "values": {
+          "cutoff": 2200,
+          "poles": 1
+        }
+      }
+    ],
+    "look": {
+      "lookId": "amber",
+      "customColor": "#FF8C3C",
+      "usePhosphor": true,
+      "intensity": 1,
+      "beamWidth": 2.2,
+      "glow": 0.8,
+      "persistenceMs": 60,
+      "zoom": 1,
+      "showGrid": true,
+      "crt": false,
+      "curvature": 0.35,
+      "noise": 0.25
+    },
+    "timeline": {
+      "bpm": 120,
+      "beatsPerBar": 4,
+      "lengthBeats": 32,
+      "loopEnabled": true,
+      "loopStart": 0,
+      "loopEnd": 16,
+      "notes": [],
+      "lanes": []
+    },
+    "audioTrack": null
+  }
+}

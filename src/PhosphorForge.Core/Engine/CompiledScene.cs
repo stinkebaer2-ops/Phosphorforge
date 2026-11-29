@@ -6,6 +6,9 @@ public struct SampleContext
     /// <summary>Laufzeit in Sekunden seit Start der Engine.</summary>
     public double Time;
 
+    /// <summary>Ortszeit in Sekunden seit Mitternacht (läuft mit dem Audio weiter).</summary>
+    public double Clock;
+
     /// <summary>Aktuelle Wiederholfrequenz in Hz.</summary>
     public double Freq;
 

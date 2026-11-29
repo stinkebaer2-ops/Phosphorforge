@@ -212,7 +212,7 @@ public static partial class FormulaCompiler
                 return Linq.Expression.Constant(c);
             }
 
-            throw new FormulaException(L.F("Unbekannte Variable „{0}“. Erlaubt: t, time, freq, note, velocity, lfo1–lfo4, env, macro1–macro8, pi, tau, e.", name), name);
+            throw new FormulaException(L.F("Unbekannte Variable „{0}“. Erlaubt: t, time, freq, note, velocity, lfo1–lfo4, env, macro1–macro8, clock, pi, tau, e.", name), name);
         }
 
         private Linq.Expression Unary(UnaryExpression u)

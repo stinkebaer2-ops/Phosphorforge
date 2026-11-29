@@ -1,0 +1,201 @@
+{
+  "formatVersion": 1,
+  "kind": "Scene",
+  "name": "Kaleidoskop-Stern",
+  "category": "Geometrie",
+  "tags": [
+    "Stern",
+    "Kaleidoskop",
+    "Symmetrie"
+  ],
+  "author": "PhosphorForge",
+  "description": "Ein Stern, sechsfach gespiegelt und gedreht, mit gegenl\u00E4ufigem Kern.",
+  "shape": null,
+  "project": {
+    "formatVersion": 1,
+    "appVersion": "0.1.0",
+    "name": "Kaleidoskop-Stern",
+    "scene": {
+      "id": "3c04b8f5-9fac-4b50-82ad-bc6739f82efa",
+      "name": "Kaleidoskop-Stern",
+      "shapes": [
+        {
+          "id": "fffe9c04-4b13-4730-a1b9-4e25b488e3f3",
+          "typeId": "star",
+          "name": "Zacken",
+          "enabled": true,
+          "values": {
+            "points": 5,
+            "inner": 0.45,
+            "radius": 0.2
+          },
+          "texts": {},
+          "effects": [
+            {
+              "id": "f05a36ed-d71f-45ca-a67e-c7a927335bf2",
+              "typeId": "kaleido",
+              "bypass": false,
+              "values": {
+                "copies": 6,
+                "mirror": 1,
+                "offset": 0.55
+              }
+            },
+            {
+              "id": "b9393d9d-84cd-45f4-b38b-c90785a4c60d",
+              "typeId": "spin",
+              "bypass": false,
+              "values": {
+                "speed": 24
+              }
+            }
+          ]
+        },
+        {
+          "id": "c6b0ad23-f6a4-4dd8-a465-c3966ac7ebab",
+          "typeId": "polygon",
+          "name": "Kern",
+          "enabled": true,
+          "values": {
+            "sides": 6,
+            "radius": 0.16
+          },
+          "texts": {},
+          "effects": [
+            {
+              "id": "1577c052-0cbd-40b8-8b9f-02691851e74e",
+              "typeId": "spin",
+              "bypass": false,
+              "values": {
+                "speed": -40
+              }
+            }
+          ]
+        }
+      ],
+      "render": {
+        "optimizePaths": true,
+        "blankingSpeed": 6,
+        "cornerDwell": 0,
+        "lutSize": 8192
+      }
+    },
+    "signal": {
+      "frequency": 70,
+      "shapeSize": 0.8,
+      "volume": 0.5,
+      "oversampling": 2,
+      "swapXY": false,
+      "invertX": false,
+      "invertY": false,
+      "dcBlocker": true,
+      "limiter": true
+    },
+    "synth": {
+      "drone": true,
+      "voiceLimit": 8,
+      "timeSlice": false,
+      "sliceMs": 2,
+      "attackMs": 5,
+      "decayMs": 200,
+      "sustain": 0.8,
+      "releaseMs": 300,
+      "glideMs": 0,
+      "glideLegato": false,
+      "unison": 1,
+      "unisonDetune": 12,
+      "velocitySensitivity": 0.5,
+      "pitchBendRange": 2
+    },
+    "modulation": {
+      "lfos": [
+        {
+          "shape": "Sine",
+          "rate": 1,
+          "phase": 0,
+          "bipolar": true
+        },
+        {
+          "shape": "Sine",
+          "rate": 1,
+          "phase": 0,
+          "bipolar": true
+        },
+        {
+          "shape": "Sine",
+          "rate": 1,
+          "phase": 0,
+          "bipolar": true
+        },
+        {
+          "shape": "Sine",
+          "rate": 1,
+          "phase": 0,
+          "bipolar": true
+        }
+      ],
+      "macros": [
+        {
+          "name": "Makro 1",
+          "value": 0
+        },
+        {
+          "name": "Makro 2",
+          "value": 0
+        },
+        {
+          "name": "Makro 3",
+          "value": 0
+        },
+        {
+          "name": "Makro 4",
+          "value": 0
+        },
+        {
+          "name": "Makro 5",
+          "value": 0
+        },
+        {
+          "name": "Makro 6",
+          "value": 0
+        },
+        {
+          "name": "Makro 7",
+          "value": 0
+        },
+        {
+          "name": "Makro 8",
+          "value": 0
+        }
+      ],
+      "routes": [],
+      "midiMappings": []
+    },
+    "masterEffects": [],
+    "look": {
+      "lookId": "white",
+      "customColor": "#FF8C3C",
+      "usePhosphor": true,
+      "intensity": 1,
+      "beamWidth": 2.2,
+      "glow": 0.8,
+      "persistenceMs": 60,
+      "zoom": 1,
+      "showGrid": true,
+      "crt": false,
+      "curvature": 0.35,
+      "noise": 0.25
+    },
+    "timeline": {
+      "bpm": 120,
+      "beatsPerBar": 4,
+      "lengthBeats": 32,
+      "loopEnabled": true,
+      "loopStart": 0,
+      "loopEnd": 16,
+      "notes": [],
+      "lanes": []
+    },
+    "audioTrack": null
+  }
+}

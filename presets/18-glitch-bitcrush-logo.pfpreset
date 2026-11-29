@@ -1,0 +1,225 @@
+{
+  "formatVersion": 1,
+  "kind": "Scene",
+  "name": "Glitch-Bitcrush-Logo",
+  "category": "Text",
+  "tags": [
+    "Glitch",
+    "Bitcrush",
+    "Logo"
+  ],
+  "author": "PhosphorForge",
+  "description": "Ein Schriftzug, grob gerastert und zuf\u00E4llig verrutscht \u2013 digitaler Glitch-Look mit rauem Klang.",
+  "shape": null,
+  "project": {
+    "formatVersion": 1,
+    "appVersion": "0.1.0",
+    "name": "Glitch-Bitcrush-Logo",
+    "scene": {
+      "id": "e06676ee-0962-4b80-8129-3758dd5e1db4",
+      "name": "Glitch-Bitcrush-Logo",
+      "shapes": [
+        {
+          "id": "616e46c2-0ee9-4fe8-be07-0d23b65e3e7d",
+          "typeId": "text",
+          "name": "Logo",
+          "enabled": true,
+          "values": {
+            "size": 0.5,
+            "letterSpacing": 0.08
+          },
+          "texts": {
+            "text": "GLITCH"
+          },
+          "effects": [
+            {
+              "id": "e6b650b0-ce0b-43da-b71e-955540117de1",
+              "typeId": "quantize",
+              "bypass": false,
+              "values": {
+                "steps": 56,
+                "mix": 0.7
+              }
+            },
+            {
+              "id": "1621d7f5-f44f-47d0-a3a5-df805628e2ed",
+              "typeId": "jitter",
+              "bypass": false,
+              "values": {
+                "amount": 0.012
+              }
+            }
+          ]
+        },
+        {
+          "id": "a23c3078-c384-449f-9016-6560e86a7a83",
+          "typeId": "rectangle",
+          "name": "Rahmen",
+          "enabled": true,
+          "values": {
+            "width": 1.9,
+            "height": 0.75,
+            "weight": 0.5
+          },
+          "texts": {},
+          "effects": [
+            {
+              "id": "5d7ac3f0-d334-4866-99fb-725c10309e2d",
+              "typeId": "quantize",
+              "bypass": false,
+              "values": {
+                "steps": 28,
+                "mix": 1
+              }
+            }
+          ]
+        }
+      ],
+      "render": {
+        "optimizePaths": true,
+        "blankingSpeed": 6,
+        "cornerDwell": 0,
+        "lutSize": 8192
+      }
+    },
+    "signal": {
+      "frequency": 46,
+      "shapeSize": 0.8,
+      "volume": 0.5,
+      "oversampling": 2,
+      "swapXY": false,
+      "invertX": false,
+      "invertY": false,
+      "dcBlocker": true,
+      "limiter": true
+    },
+    "synth": {
+      "drone": true,
+      "voiceLimit": 8,
+      "timeSlice": false,
+      "sliceMs": 2,
+      "attackMs": 5,
+      "decayMs": 200,
+      "sustain": 0.8,
+      "releaseMs": 300,
+      "glideMs": 0,
+      "glideLegato": false,
+      "unison": 1,
+      "unisonDetune": 12,
+      "velocitySensitivity": 0.5,
+      "pitchBendRange": 2
+    },
+    "modulation": {
+      "lfos": [
+        {
+          "shape": "SampleHold",
+          "rate": 7,
+          "phase": 0,
+          "bipolar": true
+        },
+        {
+          "shape": "SampleHold",
+          "rate": 3.3,
+          "phase": 0,
+          "bipolar": true
+        },
+        {
+          "shape": "Sine",
+          "rate": 1,
+          "phase": 0,
+          "bipolar": true
+        },
+        {
+          "shape": "Sine",
+          "rate": 1,
+          "phase": 0,
+          "bipolar": true
+        }
+      ],
+      "macros": [
+        {
+          "name": "Makro 1",
+          "value": 0
+        },
+        {
+          "name": "Makro 2",
+          "value": 0
+        },
+        {
+          "name": "Makro 3",
+          "value": 0
+        },
+        {
+          "name": "Makro 4",
+          "value": 0
+        },
+        {
+          "name": "Makro 5",
+          "value": 0
+        },
+        {
+          "name": "Makro 6",
+          "value": 0
+        },
+        {
+          "name": "Makro 7",
+          "value": 0
+        },
+        {
+          "name": "Makro 8",
+          "value": 0
+        }
+      ],
+      "routes": [
+        {
+          "source": "Lfo1",
+          "engine": null,
+          "shapeId": "616e46c2-0ee9-4fe8-be07-0d23b65e3e7d",
+          "key": "posX",
+          "amount": 0.025
+        },
+        {
+          "source": "Lfo2",
+          "engine": null,
+          "shapeId": "616e46c2-0ee9-4fe8-be07-0d23b65e3e7d",
+          "key": "scaleY",
+          "amount": 0.12
+        },
+        {
+          "source": "Lfo2",
+          "engine": "OffsetY",
+          "shapeId": "00000000-0000-0000-0000-000000000000",
+          "key": null,
+          "amount": 0.02
+        }
+      ],
+      "midiMappings": []
+    },
+    "masterEffects": [],
+    "look": {
+      "lookId": "custom",
+      "customColor": "#FF3C5A",
+      "usePhosphor": true,
+      "intensity": 1,
+      "beamWidth": 2.2,
+      "glow": 0.8,
+      "persistenceMs": 60,
+      "zoom": 1,
+      "showGrid": true,
+      "crt": false,
+      "curvature": 0.35,
+      "noise": 0.25
+    },
+    "timeline": {
+      "bpm": 120,
+      "beatsPerBar": 4,
+      "lengthBeats": 32,
+      "loopEnabled": true,
+      "loopStart": 0,
+      "loopEnd": 16,
+      "notes": [],
+      "lanes": []
+    },
+    "audioTrack": null
+  }
+}

@@ -2,6 +2,7 @@ using System.Net;
 using System.Text.RegularExpressions;
 using PhosphorForge.Core.Effects;
 using PhosphorForge.Core.Localization;
+using PhosphorForge.Core.Project;
 using PhosphorForge.Core.Shapes;
 using PhosphorForge.Rendering;
 
@@ -64,6 +65,21 @@ public static partial class LocalizationKeys
         foreach (var look in PhosphorLook.BuiltIn.Append(PhosphorLook.Custom(1, 1, 1)))
         {
             keys.Add(look.DisplayName);
+        }
+
+        // Mitgelieferte Presets (Kopfdaten) und Demo-Projekte (Dateinamen) werden ebenfalls übersetzt.
+        foreach (var file in Directory.EnumerateFiles(Path.Combine(RepoRoot(), "presets"), "*.pfpreset", SearchOption.AllDirectories))
+        {
+            var info = PresetSerializer.ReadInfo(file, builtIn: false) ?? throw new InvalidDataException(file);
+            keys.Add(info.Name);
+            keys.Add(info.Category);
+            keys.Add(info.Description);
+            keys.UnionWith(info.Tags);
+        }
+
+        foreach (var file in Directory.EnumerateFiles(Path.Combine(RepoRoot(), "demos"), "*.pfproj"))
+        {
+            keys.Add(Path.GetFileNameWithoutExtension(file));
         }
 
         keys.Remove(string.Empty);

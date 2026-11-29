@@ -238,6 +238,7 @@ public sealed class FormulaPart : ScenePart
         v[FormulaVariables.Note] = c.Note;
         v[FormulaVariables.Velocity] = c.Velocity;
         v[FormulaVariables.Env] = c.Env;
+        v[FormulaVariables.Clock] = c.Clock;
         for (var i = 0; i < 4; i++)
         {
             v[FormulaVariables.Lfo1 + i] = c.Lfo[i];

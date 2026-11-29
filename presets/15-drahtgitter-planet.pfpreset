@@ -1,0 +1,204 @@
+{
+  "formatVersion": 1,
+  "kind": "Scene",
+  "name": "Drahtgitter-Planet",
+  "category": "3D",
+  "tags": [
+    "Planet",
+    "3D",
+    "Weltraum"
+  ],
+  "author": "PhosphorForge",
+  "description": "Eine Drahtgitter-Kugel mit schr\u00E4gem Ring und einem kreisenden Mond.",
+  "shape": null,
+  "project": {
+    "formatVersion": 1,
+    "appVersion": "0.1.0",
+    "name": "Drahtgitter-Planet",
+    "scene": {
+      "id": "031218d7-9ecd-4874-8e89-154447d83435",
+      "name": "Drahtgitter-Planet",
+      "shapes": [
+        {
+          "id": "562673bf-53a8-4151-ac67-8bf253b4a563",
+          "typeId": "mesh",
+          "name": "Planet",
+          "enabled": true,
+          "values": {
+            "model": 5,
+            "size": 0.52,
+            "rotX": 15,
+            "spinY": 28,
+            "perspective": 0.25
+          },
+          "texts": {},
+          "effects": []
+        },
+        {
+          "id": "85195e4c-e54d-4f62-8604-a5975d6cfabd",
+          "typeId": "ellipse",
+          "name": "Ring",
+          "enabled": true,
+          "values": {
+            "radiusX": 0.95,
+            "radiusY": 0.2,
+            "rotation": -16,
+            "weight": 0.5
+          },
+          "texts": {},
+          "effects": []
+        },
+        {
+          "id": "e0548494-702a-416c-b2e6-87008a31609a",
+          "typeId": "circle",
+          "name": "Mond",
+          "enabled": true,
+          "values": {
+            "radius": 0.06,
+            "weight": 0.15
+          },
+          "texts": {},
+          "effects": []
+        }
+      ],
+      "render": {
+        "optimizePaths": true,
+        "blankingSpeed": 6,
+        "cornerDwell": 0,
+        "lutSize": 8192
+      }
+    },
+    "signal": {
+      "frequency": 58,
+      "shapeSize": 0.8,
+      "volume": 0.5,
+      "oversampling": 2,
+      "swapXY": false,
+      "invertX": false,
+      "invertY": false,
+      "dcBlocker": true,
+      "limiter": true
+    },
+    "synth": {
+      "drone": true,
+      "voiceLimit": 8,
+      "timeSlice": false,
+      "sliceMs": 2,
+      "attackMs": 5,
+      "decayMs": 200,
+      "sustain": 0.8,
+      "releaseMs": 300,
+      "glideMs": 0,
+      "glideLegato": false,
+      "unison": 1,
+      "unisonDetune": 12,
+      "velocitySensitivity": 0.5,
+      "pitchBendRange": 2
+    },
+    "modulation": {
+      "lfos": [
+        {
+          "shape": "Sine",
+          "rate": 0.12,
+          "phase": 0,
+          "bipolar": true
+        },
+        {
+          "shape": "Sine",
+          "rate": 0.12,
+          "phase": 0.25,
+          "bipolar": true
+        },
+        {
+          "shape": "Sine",
+          "rate": 1,
+          "phase": 0,
+          "bipolar": true
+        },
+        {
+          "shape": "Sine",
+          "rate": 1,
+          "phase": 0,
+          "bipolar": true
+        }
+      ],
+      "macros": [
+        {
+          "name": "Makro 1",
+          "value": 0
+        },
+        {
+          "name": "Makro 2",
+          "value": 0
+        },
+        {
+          "name": "Makro 3",
+          "value": 0
+        },
+        {
+          "name": "Makro 4",
+          "value": 0
+        },
+        {
+          "name": "Makro 5",
+          "value": 0
+        },
+        {
+          "name": "Makro 6",
+          "value": 0
+        },
+        {
+          "name": "Makro 7",
+          "value": 0
+        },
+        {
+          "name": "Makro 8",
+          "value": 0
+        }
+      ],
+      "routes": [
+        {
+          "source": "Lfo1",
+          "engine": null,
+          "shapeId": "e0548494-702a-416c-b2e6-87008a31609a",
+          "key": "posX",
+          "amount": 0.4
+        },
+        {
+          "source": "Lfo2",
+          "engine": null,
+          "shapeId": "e0548494-702a-416c-b2e6-87008a31609a",
+          "key": "posY",
+          "amount": 0.12
+        }
+      ],
+      "midiMappings": []
+    },
+    "masterEffects": [],
+    "look": {
+      "lookId": "white",
+      "customColor": "#FF8C3C",
+      "usePhosphor": true,
+      "intensity": 1,
+      "beamWidth": 2.2,
+      "glow": 0.8,
+      "persistenceMs": 60,
+      "zoom": 1,
+      "showGrid": true,
+      "crt": false,
+      "curvature": 0.35,
+      "noise": 0.25
+    },
+    "timeline": {
+      "bpm": 120,
+      "beatsPerBar": 4,
+      "lengthBeats": 32,
+      "loopEnabled": true,
+      "loopStart": 0,
+      "loopEnd": 16,
+      "notes": [],
+      "lanes": []
+    },
+    "audioTrack": null
+  }
+}

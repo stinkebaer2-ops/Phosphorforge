@@ -1,0 +1,163 @@
+{
+  "formatVersion": 1,
+  "kind": "Scene",
+  "name": "Morph: Kreis \u2192 Quadrat \u2192 Dreieck",
+  "category": "Formeln",
+  "tags": [
+    "Morph",
+    "Formel",
+    "Grundformen"
+  ],
+  "author": "PhosphorForge",
+  "description": "Eine Formel \u00FCberblendet flie\u00DFend zwischen Kreis, Quadrat und Dreieck \u2013 der Klang wird dabei immer obertonreicher.",
+  "shape": null,
+  "project": {
+    "formatVersion": 1,
+    "appVersion": "0.1.0",
+    "name": "Morph: Kreis \u2192 Quadrat \u2192 Dreieck",
+    "scene": {
+      "id": "660d9e1a-de20-4f45-af36-1cffa11ba45d",
+      "name": "Morph: Kreis \u2192 Quadrat \u2192 Dreieck",
+      "shapes": [
+        {
+          "id": "c1f1bb02-3beb-47ed-991d-af7aa912d58f",
+          "typeId": "formula",
+          "name": "Morph",
+          "enabled": true,
+          "values": {
+            "resolution": 1536,
+            "closed": 1
+          },
+          "texts": {
+            "x": "0.8*if((frac(time/9)*3) \u003C 1, lerp(1, (cos(pi/4)/cos(mod(tau*t \u002B tau - pi/4, tau/4) - pi/4)), (frac(time/9)*3)), if((frac(time/9)*3) \u003C 2, lerp((cos(pi/4)/cos(mod(tau*t \u002B tau - pi/4, tau/4) - pi/4)), (cos(pi/3)/cos(mod(tau*t \u002B tau - pi/2, tau/3) - pi/3)), (frac(time/9)*3) - 1), lerp((cos(pi/3)/cos(mod(tau*t \u002B tau - pi/2, tau/3) - pi/3)), 1, (frac(time/9)*3) - 2)))*cos(tau*t)",
+            "y": "0.8*if((frac(time/9)*3) \u003C 1, lerp(1, (cos(pi/4)/cos(mod(tau*t \u002B tau - pi/4, tau/4) - pi/4)), (frac(time/9)*3)), if((frac(time/9)*3) \u003C 2, lerp((cos(pi/4)/cos(mod(tau*t \u002B tau - pi/4, tau/4) - pi/4)), (cos(pi/3)/cos(mod(tau*t \u002B tau - pi/2, tau/3) - pi/3)), (frac(time/9)*3) - 1), lerp((cos(pi/3)/cos(mod(tau*t \u002B tau - pi/2, tau/3) - pi/3)), 1, (frac(time/9)*3) - 2)))*sin(tau*t)"
+          },
+          "effects": []
+        }
+      ],
+      "render": {
+        "optimizePaths": true,
+        "blankingSpeed": 6,
+        "cornerDwell": 0,
+        "lutSize": 8192
+      }
+    },
+    "signal": {
+      "frequency": 100,
+      "shapeSize": 0.8,
+      "volume": 0.5,
+      "oversampling": 2,
+      "swapXY": false,
+      "invertX": false,
+      "invertY": false,
+      "dcBlocker": true,
+      "limiter": true
+    },
+    "synth": {
+      "drone": true,
+      "voiceLimit": 8,
+      "timeSlice": false,
+      "sliceMs": 2,
+      "attackMs": 5,
+      "decayMs": 200,
+      "sustain": 0.8,
+      "releaseMs": 300,
+      "glideMs": 0,
+      "glideLegato": false,
+      "unison": 1,
+      "unisonDetune": 12,
+      "velocitySensitivity": 0.5,
+      "pitchBendRange": 2
+    },
+    "modulation": {
+      "lfos": [
+        {
+          "shape": "Sine",
+          "rate": 1,
+          "phase": 0,
+          "bipolar": true
+        },
+        {
+          "shape": "Sine",
+          "rate": 1,
+          "phase": 0,
+          "bipolar": true
+        },
+        {
+          "shape": "Sine",
+          "rate": 1,
+          "phase": 0,
+          "bipolar": true
+        },
+        {
+          "shape": "Sine",
+          "rate": 1,
+          "phase": 0,
+          "bipolar": true
+        }
+      ],
+      "macros": [
+        {
+          "name": "Makro 1",
+          "value": 0
+        },
+        {
+          "name": "Makro 2",
+          "value": 0
+        },
+        {
+          "name": "Makro 3",
+          "value": 0
+        },
+        {
+          "name": "Makro 4",
+          "value": 0
+        },
+        {
+          "name": "Makro 5",
+          "value": 0
+        },
+        {
+          "name": "Makro 6",
+          "value": 0
+        },
+        {
+          "name": "Makro 7",
+          "value": 0
+        },
+        {
+          "name": "Makro 8",
+          "value": 0
+        }
+      ],
+      "routes": [],
+      "midiMappings": []
+    },
+    "masterEffects": [],
+    "look": {
+      "lookId": "p31",
+      "customColor": "#FF8C3C",
+      "usePhosphor": true,
+      "intensity": 1,
+      "beamWidth": 2.2,
+      "glow": 0.8,
+      "persistenceMs": 60,
+      "zoom": 1,
+      "showGrid": true,
+      "crt": false,
+      "curvature": 0.35,
+      "noise": 0.25
+    },
+    "timeline": {
+      "bpm": 120,
+      "beatsPerBar": 4,
+      "lengthBeats": 32,
+      "loopEnabled": true,
+      "loopStart": 0,
+      "loopEnd": 16,
+      "notes": [],
+      "lanes": []
+    },
+    "audioTrack": null
+  }
+}

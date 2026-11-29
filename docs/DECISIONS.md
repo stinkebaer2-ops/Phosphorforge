@@ -294,3 +294,22 @@ unbenannte Kopie, damit das Original nicht überschrieben wird. F11 schaltet ein
 der Taskleiste ein und blendet das Menü aus; Esc oder F11 beendet es. Fenstergröße, Aufteilung und die
 zuletzt benutzten Geräte stehen in `settings.json`; eine gespeicherte Position außerhalb aller
 Bildschirme wird verworfen.
+
+## D50 – Formelvariable `clock` für die echte Uhrzeit
+Die „Uhr mit echter Uhrzeit“ braucht die Ortszeit im Signal. Statt eines eigenen Uhr-Shapes gibt es die
+Formelvariable `clock` (Sekunden seit Mitternacht, läuft sample-genau weiter). Die Engine liest die Zeit
+einmal pro Audio-Block über `ClockSource` und zählt innerhalb des Blocks weiter – kein Systemaufruf pro
+Sample, keine Allokation. Der Offline-Export setzt `ClockStart` auf die Ortszeit beim Exportstart und
+rechnet dann rein aus der Sample-Anzahl, damit Exporte deterministisch und testbar bleiben.
+
+## D51 – Presets und Demos werden aus C#-Code erzeugt
+Die 20 Presets und 3 Demo-Projekte entstehen durch `build/PresetFactory.cs` (dotnet-Datei-App,
+`dotnet run build/PresetFactory.cs` im Repo-Ordner) über dieselben Modellklassen wie die App. So kann
+keine Datei ein veraltetes Format haben, jede Formel wird beim Erzeugen kompiliert, und Änderungen an den
+Presets sind als Code nachvollziehbar. Die erzeugten Dateien liegen im Repo, damit der Build sie ohne
+Zwischenschritt mitliefert. Name, Kategorie, Beschreibung und Tags mitgelieferter Presets sowie die
+Dateinamen der Demos sind deutsche Übersetzungsschlüssel (eigene Presets bleiben, wie sie sind); die Suche
+läuft über den angezeigten Text. Mehrstimmige Demos nutzen Zeitscheiben bzw. sind einstimmig, weil
+summierte Stimmen mit unterschiedlicher Tonhöhe das Bild verschmieren; aus demselben Grund verzichten
+Bild-Presets auf Echo im Master. Tests rendern jedes Preset und jede Demo offline und prüfen: lädt ohne
+Warnung, kein NaN, keine Übersteuerung, X und Y bewegen sich (keine Linie, kein Punkt).

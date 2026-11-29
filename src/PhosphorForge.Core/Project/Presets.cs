@@ -185,14 +185,17 @@ public static class PresetSerializer
                 : [];
             var name = Str("name");
             var category = Str("category");
+
+            // Mitgelieferte Presets haben deutsche Kopfdaten als Übersetzungsschlüssel (Suche läuft dann über die Anzeige-Sprache).
+            string Tr(string s) => builtIn ? L.T(s) : s;
             return new PresetInfo(
                 path,
-                string.IsNullOrWhiteSpace(name) ? Path.GetFileNameWithoutExtension(path) : name,
-                string.IsNullOrWhiteSpace(category) ? "Eigene" : category,
+                string.IsNullOrWhiteSpace(name) ? Path.GetFileNameWithoutExtension(path) : Tr(name),
+                string.IsNullOrWhiteSpace(category) ? L.T("Eigene") : Tr(category),
                 kind,
-                tags,
+                [.. tags.Select(Tr)],
                 Str("author"),
-                Str("description"),
+                Tr(Str("description")),
                 builtIn);
         }
         catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or JsonException)

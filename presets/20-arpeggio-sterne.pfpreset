@@ -1,0 +1,210 @@
+{
+  "formatVersion": 1,
+  "kind": "Scene",
+  "name": "Arpeggio-Sterne",
+  "category": "Klang",
+  "tags": [
+    "Arpeggio",
+    "Stern",
+    "Melodie"
+  ],
+  "author": "PhosphorForge",
+  "description": "Zwei Sterne, deren Tonh\u00F6he ein Arpeggio spielt (Grundton, Quinte, Oktave) und die sich gegenl\u00E4ufig drehen.",
+  "shape": null,
+  "project": {
+    "formatVersion": 1,
+    "appVersion": "0.1.0",
+    "name": "Arpeggio-Sterne",
+    "scene": {
+      "id": "6f435d74-ea55-4047-bfe2-79b096a4b3ac",
+      "name": "Arpeggio-Sterne",
+      "shapes": [
+        {
+          "id": "548f6543-9dcb-492d-9792-5fc3e312c432",
+          "typeId": "star",
+          "name": "Stern",
+          "enabled": true,
+          "values": {
+            "points": 5,
+            "inner": 0.42,
+            "radius": 0.62,
+            "posX": -0.25
+          },
+          "texts": {},
+          "effects": [
+            {
+              "id": "4119977b-ca3a-479c-9baa-134103bff189",
+              "typeId": "spin",
+              "bypass": false,
+              "values": {
+                "speed": 30
+              }
+            }
+          ]
+        },
+        {
+          "id": "83e654b2-7f50-433c-9589-936362228b64",
+          "typeId": "star",
+          "name": "Sternchen",
+          "enabled": true,
+          "values": {
+            "points": 7,
+            "inner": 0.5,
+            "radius": 0.26,
+            "posX": 0.55,
+            "posY": 0.4
+          },
+          "texts": {},
+          "effects": [
+            {
+              "id": "748d0809-8363-4a04-a107-8296d089f700",
+              "typeId": "spin",
+              "bypass": false,
+              "values": {
+                "speed": -60
+              }
+            }
+          ]
+        }
+      ],
+      "render": {
+        "optimizePaths": true,
+        "blankingSpeed": 6,
+        "cornerDwell": 0,
+        "lutSize": 8192
+      }
+    },
+    "signal": {
+      "frequency": 110,
+      "shapeSize": 0.8,
+      "volume": 0.5,
+      "oversampling": 2,
+      "swapXY": false,
+      "invertX": false,
+      "invertY": false,
+      "dcBlocker": true,
+      "limiter": true
+    },
+    "synth": {
+      "drone": true,
+      "voiceLimit": 8,
+      "timeSlice": false,
+      "sliceMs": 2,
+      "attackMs": 5,
+      "decayMs": 200,
+      "sustain": 0.8,
+      "releaseMs": 300,
+      "glideMs": 0,
+      "glideLegato": false,
+      "unison": 1,
+      "unisonDetune": 12,
+      "velocitySensitivity": 0.5,
+      "pitchBendRange": 2
+    },
+    "modulation": {
+      "lfos": [
+        {
+          "shape": "Square",
+          "rate": 4,
+          "phase": 0,
+          "bipolar": false
+        },
+        {
+          "shape": "Square",
+          "rate": 2,
+          "phase": 0,
+          "bipolar": false
+        },
+        {
+          "shape": "Sine",
+          "rate": 1,
+          "phase": 0,
+          "bipolar": true
+        },
+        {
+          "shape": "Sine",
+          "rate": 1,
+          "phase": 0,
+          "bipolar": true
+        }
+      ],
+      "macros": [
+        {
+          "name": "Makro 1",
+          "value": 0
+        },
+        {
+          "name": "Makro 2",
+          "value": 0
+        },
+        {
+          "name": "Makro 3",
+          "value": 0
+        },
+        {
+          "name": "Makro 4",
+          "value": 0
+        },
+        {
+          "name": "Makro 5",
+          "value": 0
+        },
+        {
+          "name": "Makro 6",
+          "value": 0
+        },
+        {
+          "name": "Makro 7",
+          "value": 0
+        },
+        {
+          "name": "Makro 8",
+          "value": 0
+        }
+      ],
+      "routes": [
+        {
+          "source": "Lfo1",
+          "engine": "Pitch",
+          "shapeId": "00000000-0000-0000-0000-000000000000",
+          "key": null,
+          "amount": 0.2916666666666667
+        },
+        {
+          "source": "Lfo2",
+          "engine": "Pitch",
+          "shapeId": "00000000-0000-0000-0000-000000000000",
+          "key": null,
+          "amount": 0.5
+        }
+      ],
+      "midiMappings": []
+    },
+    "masterEffects": [],
+    "look": {
+      "lookId": "p31",
+      "customColor": "#FF8C3C",
+      "usePhosphor": true,
+      "intensity": 1,
+      "beamWidth": 2.2,
+      "glow": 0.8,
+      "persistenceMs": 60,
+      "zoom": 1,
+      "showGrid": true,
+      "crt": false,
+      "curvature": 0.35,
+      "noise": 0.25
+    },
+    "timeline": {
+      "bpm": 120,
+      "beatsPerBar": 4,
+      "lengthBeats": 32,
+      "loopEnabled": true,
+      "loopStart": 0,
+      "loopEnd": 16,
+      "notes": [],
+      "lanes": []
+    },
+    "audioTrack": null
+  }
+}

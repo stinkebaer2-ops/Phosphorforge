@@ -20,5 +20,7 @@
   <ItemGroup>
     <!-- Mitgelieferte Presets neben die exe kopieren (Ordner presets\). -->
     <Content Include="..\..\presets\**\*.pfpreset" Link="presets\%(RecursiveDir)%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" />
+    <!-- Demo-Projekte für den Startbildschirm (Ordner demos\). -->
+    <Content Include="..\..\demos\*.pfproj" Link="demos\%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" />
   </ItemGroup>
 </Project>

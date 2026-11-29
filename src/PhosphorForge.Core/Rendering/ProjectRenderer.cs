@@ -33,6 +33,7 @@ public sealed class ProjectRenderer
         _doc = doc;
         SampleRate = sampleRate;
         Engine = new SignalEngine(sampleRate);
+        Engine.ClockSource = () => ClockStart + (_framesRendered / (double)SampleRate);
         _controlFrames = Math.Max(1, sampleRate / ControlRate);
         _lanes = [.. doc.Timeline.Lanes.Where(l => l.Enabled && l.Points.Count > 0)];
         foreach (var lane in _lanes)
@@ -44,6 +45,9 @@ public sealed class ProjectRenderer
         Array.Fill(_lastLaneValues, double.NaN);
         Setup(clip);
     }
+
+    /// <summary>Ortszeit beim ersten Sample (Sekunden seit Mitternacht) – für Uhren im Export.</summary>
+    public double ClockStart { get; set; } = DateTime.Now.TimeOfDay.TotalSeconds;
 
     public SignalEngine Engine { get; }
 

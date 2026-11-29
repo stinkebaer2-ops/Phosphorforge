@@ -1,0 +1,211 @@
+{
+  "formatVersion": 1,
+  "kind": "Scene",
+  "name": "Uhr mit echter Uhrzeit",
+  "category": "Animation",
+  "tags": [
+    "Uhr",
+    "Zeit",
+    "Formel"
+  ],
+  "author": "PhosphorForge",
+  "description": "Eine analoge Uhr, die die Uhrzeit deines Computers zeigt \u2013 mit tickendem Sekundenzeiger.",
+  "shape": null,
+  "project": {
+    "formatVersion": 1,
+    "appVersion": "0.1.0",
+    "name": "Uhr mit echter Uhrzeit",
+    "scene": {
+      "id": "7b4f1b5b-5cd1-48cc-9688-dedb8afcd3b6",
+      "name": "Uhr mit echter Uhrzeit",
+      "shapes": [
+        {
+          "id": "c5cea7b0-7c75-47cf-9d2e-5fdd93124fa0",
+          "typeId": "formula",
+          "name": "Zifferblatt",
+          "enabled": true,
+          "values": {
+            "resolution": 1024,
+            "closed": 1
+          },
+          "texts": {
+            "x": "(0.9 - 0.1*max(0, 1 - abs(frac(t*12 \u002B 0.5) - 0.5)*30))*sin(tau*t)",
+            "y": "(0.9 - 0.1*max(0, 1 - abs(frac(t*12 \u002B 0.5) - 0.5)*30))*cos(tau*t)"
+          },
+          "effects": []
+        },
+        {
+          "id": "2512a4a3-6367-40c7-a411-f35005df9129",
+          "typeId": "formula",
+          "name": "Stundenzeiger",
+          "enabled": true,
+          "values": {
+            "resolution": 64,
+            "closed": 1,
+            "weight": 0.35
+          },
+          "texts": {
+            "x": "0.45*t*sin(tau*frac(clock/43200))",
+            "y": "0.45*t*cos(tau*frac(clock/43200))"
+          },
+          "effects": []
+        },
+        {
+          "id": "cd6d2350-4189-48bc-87a3-c215fbe55268",
+          "typeId": "formula",
+          "name": "Minutenzeiger",
+          "enabled": true,
+          "values": {
+            "resolution": 64,
+            "closed": 1,
+            "weight": 0.4
+          },
+          "texts": {
+            "x": "0.68*t*sin(tau*frac(clock/3600))",
+            "y": "0.68*t*cos(tau*frac(clock/3600))"
+          },
+          "effects": []
+        },
+        {
+          "id": "42fa2d0e-57b4-484b-b2b8-bb65fad6b736",
+          "typeId": "formula",
+          "name": "Sekundenzeiger",
+          "enabled": true,
+          "values": {
+            "resolution": 64,
+            "closed": 1,
+            "weight": 0.35
+          },
+          "texts": {
+            "x": "0.8*t*sin(tau*frac(floor(clock)/60))",
+            "y": "0.8*t*cos(tau*frac(floor(clock)/60))"
+          },
+          "effects": []
+        }
+      ],
+      "render": {
+        "optimizePaths": true,
+        "blankingSpeed": 6,
+        "cornerDwell": 0,
+        "lutSize": 8192
+      }
+    },
+    "signal": {
+      "frequency": 60,
+      "shapeSize": 0.8,
+      "volume": 0.5,
+      "oversampling": 2,
+      "swapXY": false,
+      "invertX": false,
+      "invertY": false,
+      "dcBlocker": true,
+      "limiter": true
+    },
+    "synth": {
+      "drone": true,
+      "voiceLimit": 8,
+      "timeSlice": false,
+      "sliceMs": 2,
+      "attackMs": 5,
+      "decayMs": 200,
+      "sustain": 0.8,
+      "releaseMs": 300,
+      "glideMs": 0,
+      "glideLegato": false,
+      "unison": 1,
+      "unisonDetune": 12,
+      "velocitySensitivity": 0.5,
+      "pitchBendRange": 2
+    },
+    "modulation": {
+      "lfos": [
+        {
+          "shape": "Sine",
+          "rate": 1,
+          "phase": 0,
+          "bipolar": true
+        },
+        {
+          "shape": "Sine",
+          "rate": 1,
+          "phase": 0,
+          "bipolar": true
+        },
+        {
+          "shape": "Sine",
+          "rate": 1,
+          "phase": 0,
+          "bipolar": true
+        },
+        {
+          "shape": "Sine",
+          "rate": 1,
+          "phase": 0,
+          "bipolar": true
+        }
+      ],
+      "macros": [
+        {
+          "name": "Makro 1",
+          "value": 0
+        },
+        {
+          "name": "Makro 2",
+          "value": 0
+        },
+        {
+          "name": "Makro 3",
+          "value": 0
+        },
+        {
+          "name": "Makro 4",
+          "value": 0
+        },
+        {
+          "name": "Makro 5",
+          "value": 0
+        },
+        {
+          "name": "Makro 6",
+          "value": 0
+        },
+        {
+          "name": "Makro 7",
+          "value": 0
+        },
+        {
+          "name": "Makro 8",
+          "value": 0
+        }
+      ],
+      "routes": [],
+      "midiMappings": []
+    },
+    "masterEffects": [],
+    "look": {
+      "lookId": "amber",
+      "customColor": "#FF8C3C",
+      "usePhosphor": true,
+      "intensity": 1,
+      "beamWidth": 2.2,
+      "glow": 0.8,
+      "persistenceMs": 60,
+      "zoom": 1,
+      "showGrid": true,
+      "crt": false,
+      "curvature": 0.35,
+      "noise": 0.25
+    },
+    "timeline": {
+      "bpm": 120,
+      "beatsPerBar": 4,
+      "lengthBeats": 32,
+      "loopEnabled": true,
+      "loopStart": 0,
+      "loopEnd": 16,
+      "notes": [],
+      "lanes": []
+    },
+    "audioTrack": null
+  }
+}

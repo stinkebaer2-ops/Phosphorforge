@@ -45,7 +45,7 @@ public partial class WelcomeWindow : Window
         }
 
         return Directory.EnumerateFiles(folder, "*.pfproj").Order(StringComparer.CurrentCultureIgnoreCase)
-            .Select(p => new FileEntry(p, Path.GetFileNameWithoutExtension(p), folder));
+            .Select(p => new FileEntry(p, L.T(Path.GetFileNameWithoutExtension(p)), folder));
     }
 
     protected override void OnClosed(EventArgs e)

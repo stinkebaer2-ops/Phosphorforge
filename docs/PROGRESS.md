@@ -112,7 +112,13 @@ Diese Punkte sind pro Meilenstein unter „Auf Windows prüfen“ gelistet.
   - [x] Gespeichertes Layout: Fensterposition/-größe/maximiert, Breite der Seitenleisten, Höhe und Sichtbarkeit der Timeline; zuletzt benutzte Audio- und MIDI-Geräte, MIDI-Kanal, Oktave
   - Verifiziert (Linux): Build 0 Warnungen, 277 Tests grün (u. a. jeder Text im Quelltext und in den Registern hat eine englische Übersetzung, keine verwaisten Einträge, Platzhalter und Zugriffstasten stimmen überein)
   - **Auf Windows prüfen:** Sprache auf English stellen und neu starten, Startbildschirm, F1/F11, Fenster verschieben → nach Neustart gleiche Position, Audio-Gerät bleibt gewählt
-- [ ] **M14** 20 Presets + 3 Demo-Projekte
+- [x] **M14** 20 Presets + 3 Demo-Projekte
+  - [x] 20 Szenen-Presets (Animation, Geometrie, Formeln, 3D, Text, Klang) mit Beschreibung und Tags, alle Wunsch-Motive der Spezifikation
+  - [x] Uhr mit echter Uhrzeit über neue Formelvariable `clock`
+  - [x] 3 Demo-Projekte mit Noten, Wiederholung, Automation und Makros (Startbildschirm)
+  - [x] Preset-Namen, Kategorien, Beschreibungen, Tags und Demo-Namen übersetzt
+  - Verifiziert (Linux): Build 0 Warnungen, 302 Tests grün; alle Presets und Demos offline gerendert und als XY-Bild begutachtet
+  - **Auf Windows prüfen:** Klang und Bild jedes Presets am echten Gerät
 - [ ] **M15** Performance, Stresstests, Fehlerbehandlung, Golden-Tests
 - [ ] **M16** Installer, Icon, Doku, Release-Build
 
@@ -131,3 +137,4 @@ Diese Punkte sind pro Meilenstein unter „Auf Windows prüfen“ gelistet.
 - 2026-11-28: M11 abgeschlossen (249 Tests grün).
 - 2026-11-29: M12 abgeschlossen (273 Tests grün).
 - 2026-11-29: M13 abgeschlossen (277 Tests grün).
+- 2026-11-29: M14 abgeschlossen (302 Tests grün).

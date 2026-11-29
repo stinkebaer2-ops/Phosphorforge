@@ -1,0 +1,188 @@
+{
+  "formatVersion": 1,
+  "kind": "Scene",
+  "name": "Spirale ins Unendliche",
+  "category": "Animation",
+  "tags": [
+    "Spirale",
+    "Hypnose",
+    "Zoom"
+  ],
+  "author": "PhosphorForge",
+  "description": "Eine Spirale, die sich immer weiter in sich hineindreht und dabei w\u00E4chst.",
+  "shape": null,
+  "project": {
+    "formatVersion": 1,
+    "appVersion": "0.1.0",
+    "name": "Spirale ins Unendliche",
+    "scene": {
+      "id": "5bb336b2-f0f5-49e7-a232-4238ba15c969",
+      "name": "Spirale ins Unendliche",
+      "shapes": [
+        {
+          "id": "c61e3f1e-f232-4e25-8f42-80dfffe94b27",
+          "typeId": "spiral",
+          "name": "Spirale",
+          "enabled": true,
+          "values": {
+            "turns": 9,
+            "inner": 0.02,
+            "radius": 0.92,
+            "pingpong": 1
+          },
+          "texts": {},
+          "effects": [
+            {
+              "id": "9f37d393-56bd-4b1a-8d29-26b78b2687b1",
+              "typeId": "twist",
+              "bypass": false,
+              "values": {
+                "amount": 220,
+                "speed": 1.2
+              }
+            },
+            {
+              "id": "64eb062a-025d-45ee-accc-8c70ae704fa9",
+              "typeId": "spin",
+              "bypass": false,
+              "values": {
+                "speed": -45
+              }
+            }
+          ]
+        }
+      ],
+      "render": {
+        "optimizePaths": true,
+        "blankingSpeed": 6,
+        "cornerDwell": 0,
+        "lutSize": 8192
+      }
+    },
+    "signal": {
+      "frequency": 58,
+      "shapeSize": 0.8,
+      "volume": 0.5,
+      "oversampling": 2,
+      "swapXY": false,
+      "invertX": false,
+      "invertY": false,
+      "dcBlocker": true,
+      "limiter": true
+    },
+    "synth": {
+      "drone": true,
+      "voiceLimit": 8,
+      "timeSlice": false,
+      "sliceMs": 2,
+      "attackMs": 5,
+      "decayMs": 200,
+      "sustain": 0.8,
+      "releaseMs": 300,
+      "glideMs": 0,
+      "glideLegato": false,
+      "unison": 1,
+      "unisonDetune": 12,
+      "velocitySensitivity": 0.5,
+      "pitchBendRange": 2
+    },
+    "modulation": {
+      "lfos": [
+        {
+          "shape": "SawUp",
+          "rate": 0.25,
+          "phase": 0,
+          "bipolar": false
+        },
+        {
+          "shape": "Sine",
+          "rate": 1,
+          "phase": 0,
+          "bipolar": true
+        },
+        {
+          "shape": "Sine",
+          "rate": 1,
+          "phase": 0,
+          "bipolar": true
+        },
+        {
+          "shape": "Sine",
+          "rate": 1,
+          "phase": 0,
+          "bipolar": true
+        }
+      ],
+      "macros": [
+        {
+          "name": "Makro 1",
+          "value": 0
+        },
+        {
+          "name": "Makro 2",
+          "value": 0
+        },
+        {
+          "name": "Makro 3",
+          "value": 0
+        },
+        {
+          "name": "Makro 4",
+          "value": 0
+        },
+        {
+          "name": "Makro 5",
+          "value": 0
+        },
+        {
+          "name": "Makro 6",
+          "value": 0
+        },
+        {
+          "name": "Makro 7",
+          "value": 0
+        },
+        {
+          "name": "Makro 8",
+          "value": 0
+        }
+      ],
+      "routes": [
+        {
+          "source": "Lfo1",
+          "engine": "Scale",
+          "shapeId": "00000000-0000-0000-0000-000000000000",
+          "key": null,
+          "amount": 0.35
+        }
+      ],
+      "midiMappings": []
+    },
+    "masterEffects": [],
+    "look": {
+      "lookId": "p31",
+      "customColor": "#FF8C3C",
+      "usePhosphor": true,
+      "intensity": 1,
+      "beamWidth": 2.2,
+      "glow": 0.8,
+      "persistenceMs": 140,
+      "zoom": 1,
+      "showGrid": true,
+      "crt": false,
+      "curvature": 0.35,
+      "noise": 0.25
+    },
+    "timeline": {
+      "bpm": 120,
+      "beatsPerBar": 4,
+      "lengthBeats": 32,
+      "loopEnabled": true,
+      "loopStart": 0,
+      "loopEnd": 16,
+      "notes": [],
+      "lanes": []
+    },
+    "audioTrack": null
+  }
+}

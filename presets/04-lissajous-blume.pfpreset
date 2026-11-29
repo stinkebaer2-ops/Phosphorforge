@@ -1,0 +1,206 @@
+{
+  "formatVersion": 1,
+  "kind": "Scene",
+  "name": "Lissajous-Blume",
+  "category": "Geometrie",
+  "tags": [
+    "Lissajous",
+    "Rose",
+    "Blume"
+  ],
+  "author": "PhosphorForge",
+  "description": "Eine Lissajous-Figur 5:4 als Bl\u00FCte, deren Phase langsam wandert, mit einer Rosenkurve als Stempel.",
+  "shape": null,
+  "project": {
+    "formatVersion": 1,
+    "appVersion": "0.1.0",
+    "name": "Lissajous-Blume",
+    "scene": {
+      "id": "b04db74e-45f0-4efa-b63e-1417e4e66b63",
+      "name": "Lissajous-Blume",
+      "shapes": [
+        {
+          "id": "4a0f5b87-a9d8-49a7-a27d-4c301e99cec4",
+          "typeId": "lissajous",
+          "name": "Bl\u00FCte",
+          "enabled": true,
+          "values": {
+            "a": 5,
+            "b": 4,
+            "phase": 90,
+            "radius": 0.85
+          },
+          "texts": {},
+          "effects": []
+        },
+        {
+          "id": "a8a48297-ae0b-45ba-aedb-12df161b02e9",
+          "typeId": "rose",
+          "name": "Stempel",
+          "enabled": true,
+          "values": {
+            "n": 7,
+            "d": 3,
+            "radius": 0.28
+          },
+          "texts": {},
+          "effects": [
+            {
+              "id": "0bb19d19-51f5-4439-803b-c27daf5f4b0a",
+              "typeId": "spin",
+              "bypass": false,
+              "values": {
+                "speed": -30
+              }
+            }
+          ]
+        }
+      ],
+      "render": {
+        "optimizePaths": true,
+        "blankingSpeed": 6,
+        "cornerDwell": 0,
+        "lutSize": 8192
+      }
+    },
+    "signal": {
+      "frequency": 75,
+      "shapeSize": 0.8,
+      "volume": 0.5,
+      "oversampling": 2,
+      "swapXY": false,
+      "invertX": false,
+      "invertY": false,
+      "dcBlocker": true,
+      "limiter": true
+    },
+    "synth": {
+      "drone": true,
+      "voiceLimit": 8,
+      "timeSlice": false,
+      "sliceMs": 2,
+      "attackMs": 5,
+      "decayMs": 200,
+      "sustain": 0.8,
+      "releaseMs": 300,
+      "glideMs": 0,
+      "glideLegato": false,
+      "unison": 1,
+      "unisonDetune": 12,
+      "velocitySensitivity": 0.5,
+      "pitchBendRange": 2
+    },
+    "modulation": {
+      "lfos": [
+        {
+          "shape": "Triangle",
+          "rate": 0.05,
+          "phase": 0,
+          "bipolar": true
+        },
+        {
+          "shape": "Sine",
+          "rate": 0.13,
+          "phase": 0,
+          "bipolar": true
+        },
+        {
+          "shape": "Sine",
+          "rate": 1,
+          "phase": 0,
+          "bipolar": true
+        },
+        {
+          "shape": "Sine",
+          "rate": 1,
+          "phase": 0,
+          "bipolar": true
+        }
+      ],
+      "macros": [
+        {
+          "name": "Makro 1",
+          "value": 0
+        },
+        {
+          "name": "Makro 2",
+          "value": 0
+        },
+        {
+          "name": "Makro 3",
+          "value": 0
+        },
+        {
+          "name": "Makro 4",
+          "value": 0
+        },
+        {
+          "name": "Makro 5",
+          "value": 0
+        },
+        {
+          "name": "Makro 6",
+          "value": 0
+        },
+        {
+          "name": "Makro 7",
+          "value": 0
+        },
+        {
+          "name": "Makro 8",
+          "value": 0
+        }
+      ],
+      "routes": [
+        {
+          "source": "Lfo1",
+          "engine": null,
+          "shapeId": "4a0f5b87-a9d8-49a7-a27d-4c301e99cec4",
+          "key": "phase",
+          "amount": 0.25
+        },
+        {
+          "source": "Lfo2",
+          "engine": null,
+          "shapeId": "a8a48297-ae0b-45ba-aedb-12df161b02e9",
+          "key": "scaleX",
+          "amount": 0.15
+        },
+        {
+          "source": "Lfo2",
+          "engine": null,
+          "shapeId": "a8a48297-ae0b-45ba-aedb-12df161b02e9",
+          "key": "scaleY",
+          "amount": 0.15
+        }
+      ],
+      "midiMappings": []
+    },
+    "masterEffects": [],
+    "look": {
+      "lookId": "amber",
+      "customColor": "#FF8C3C",
+      "usePhosphor": true,
+      "intensity": 1,
+      "beamWidth": 2.2,
+      "glow": 0.8,
+      "persistenceMs": 60,
+      "zoom": 1,
+      "showGrid": true,
+      "crt": false,
+      "curvature": 0.35,
+      "noise": 0.25
+    },
+    "timeline": {
+      "bpm": 120,
+      "beatsPerBar": 4,
+      "lengthBeats": 32,
+      "loopEnabled": true,
+      "loopStart": 0,
+      "loopEnd": 16,
+      "notes": [],
+      "lanes": []
+    },
+    "audioTrack": null
+  }
+}

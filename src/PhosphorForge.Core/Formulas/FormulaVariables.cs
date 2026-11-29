@@ -14,7 +14,10 @@ public static class FormulaVariables
     public const int Lfo1 = 5; // lfo1..lfo4 = 5..8
     public const int Env = 9;
     public const int Macro1 = 10; // macro1..macro8 = 10..17
-    public const int Count = 18;
+
+    /// <summary>Ortszeit in Sekunden seit Mitternacht (für Uhren).</summary>
+    public const int Clock = 18;
+    public const int Count = 19;
 
     /// <summary>Name → Slot (Groß-/Kleinschreibung egal).</summary>
     public static IReadOnlyDictionary<string, int> Slots { get; } = BuildSlots();
@@ -32,6 +35,7 @@ public static class FormulaVariables
             ["note"] = Note,
             ["velocity"] = Velocity,
             ["env"] = Env,
+            ["clock"] = Clock,
         };
         for (var i = 0; i < 4; i++)
         {
